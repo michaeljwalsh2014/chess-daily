@@ -1,7 +1,7 @@
 import {Chess} from './vendor/chess.js';
 import {botTiming} from './game-core.js?v=20261116-megalodon-v2';
-const $=id=>document.getElementById(id),choices=[['human','You'],['12','Megalodon V1'],['13','Megalodon V2'],['4','Stockfish · 1800'],['5','Stockfish · 2000'],['11','Stockfish · full strength']];
-for(const id of ['white','black'])$(id).innerHTML=choices.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');$('black').value='13';
+const $=id=>document.getElementById(id),choices=[['12','Megalodon V1'],['13','Megalodon V2'],['4','Stockfish · 1800'],['5','Stockfish · 2000'],['11','Stockfish · full strength']];
+for(const id of ['white','black'])$(id).innerHTML=choices.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');$('white').value='12';$('black').value='13';
 let chess=new Chess(),players={},clock={w:600,b:600},worker=null,active=false,selected=null,last=Date.now(),token=0;
 function draw(){const board=$('board');board.innerHTML='';for(let rank=8;rank>=1;rank--)for(let file=0;file<8;file++){const sq='abcdefgh'[file]+rank,p=chess.get(sq),button=document.createElement('button');button.className='lab-square'+((file+rank)%2===0?' dark':'')+(selected===sq?' selected':'');button.setAttribute('aria-label',sq+(p?' '+(p.color==='w'?'white ':'black ')+p.type:''));if(p){const img=document.createElement('img');img.src=`pieces/${p.color}${p.type.toUpperCase()}.svg`;img.alt='';button.append(img)}button.onclick=()=>clickSquare(sq);board.append(button)}$('moves').textContent=chess.history().map((m,i)=>(i%2===0?`${Math.floor(i/2)+1}. `:'')+m).join(' ');$('clocks').textContent=`White ${display(clock.w)}  ·  Black ${display(clock.b)}`}
 function display(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
