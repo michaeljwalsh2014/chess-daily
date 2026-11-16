@@ -1,0 +1,72 @@
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "1"]
+[White "Megalodon V3"]
+[Black "Megalodon V2"]
+[Result "1/2-1/2"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Nxe4 6. Nxe4 d5 7. dxe5 dxe4 8. Qe2 Qd5 9. Qxe4 Qxe4+ 10. Kd1 Qxe5 11. f4 Qxf4 12. Bxf4 Bd6 13. g3 O-O 14. a4 a5 15. h4 Be6 16. Bg2 Rab8 17. Be4 Bxf4 18. gxf4 f5 19. Bd3 Bd5 20. Re1 c5 21. c4 Bc6 22. Re5 Rbd8 23. Ra3 Rxd3+ 24. Rxd3 Be4 25. Rd7 Bc6 26. Rd3 Be4 27. Rd7 Bc6 28. Rd2 Bxa4+ 29. Kc1 b6 30. Rd6 Rb8 31. Rxf5 g6 32. Re5 Bb3 33. Re4 b5 34. cxb5 Rxb5 35. Kb1 Rb4 36. Re5 Rc4 37. Rd3 Bc2+ 38. Kc1 Bxd3+ 39. Kd2 Rxf4 40. Kxd3 Rf5 41. Re7 Rf2 42. b3 Rb2 43. Kc3 Rh2 44. Kc4 h5 45. Re4 Rxh4 46. Rxh4 Kf7 47. Kxc5 Ke6 48. Ra4 g5 49. Rxa5 g4 50. Kd4 Kd7 51. Rxh5 g3 52. b4 g2 53. Rg5 Ke6 54. Rxg2 Kf5 55. b5 Ke6 56. b6 Kf5 57. b7 Kf4 58. b8=Q+ Kf3 59. Qc8 Kxg2 60. Qe6 Kf3 61. Qd7 Kf4 62. Qf7+ Kg5 63. Qe6 Kf4 64. Qe5+ Kg4 65. Qe4+ Kg5 66. Kc5 Kf6 67. Kd5 Kg5 68. Ke5 Kh5 69. Kd4 Kg5 70. Kd5 Kf6 71. Qe5+ Kg6 72. Ke4 Kf7 1/2-1/2
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "2"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1/2-1/2"]
+
+1. d4 Nf6 2. c4 e6 3. Nc3 Nc6 4. c5 a5 5. d5 exd5 6. Nxd5 Bxc5 7. Nxf6+ Qxf6 8. Qxd7+ Bxd7 9. a3 Bxf2+ 10. Kd1 Bxg1 11. Rxg1 Qxf1+ 12. Rxf1 O-O 13. Bf4 Rac8 14. h4 Nd4 15. Be5 Nxe2 16. Kxe2 Bb5+ 17. Kf2 Bxf1 18. Rxf1 Rfe8 19. Bc3 b6 20. Kg1 Re4 21. h5 g6 22. h6 c5 23. Rf6 Rb8 24. b3 Rc8 25. Rxb6 a4 26. b4 Re3 27. bxc5 Rxc3 28. Rxg6+ fxg6 29. g4 R8xc5 30. Kf2 Rxa3 31. Ke2 Rg3 32. g5 Re5+ 33. Kd2 Rgxg5 34. Kd3 a3 35. Kd4 a2 36. Kc3 a1=Q+ 37. Kb3 Qh1 38. Ka2 Rg2+ 39. Ka3 Qxh6 40. Ka4 g5 41. Ka3 g4 42. Ka4 Kh8 43. Ka3 Kg7 44. Ka4 g3 45. Ka3 Kf8 46. Ka4 Kg8 47. Ka3 Qe3+ 48. Ka4 Kh8 49. Kb4 Kg7 50. Ka4 Kf8 51. Kb4 Kg8 52. Ka4 Kh8 53. Kb4 Kg7 54. Ka4 Kf8 55. Kb4 Kg8 56. Ka4 1/2-1/2
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "3"]
+[White "Megalodon V3"]
+[Black "Megalodon V2"]
+[Result "1/2-1/2"]
+
+1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. a4 a5 5. h4 h5 6. b3 Bd6 7. d4 exd4 8. Nxd4 Bb4 9. Nxc6 Bxc3+ 10. Bd2 Bxd2+ 11. Qxd2 bxc6 12. Qg5 Rb8 13. Qxg7 Rxb3 14. Qxh8+ Ke7 15. Qh6 d5 16. Qxf6+ Kxf6 17. c5 Kg6 18. Rd1 f5 19. f4 Rb4 20. Rxd5 cxd5 21. g3 Rxa4 22. c6 Qd6 23. g4 fxg4 24. e3 Qxc6 25. Bd3+ Kh6 26. f5 Bxf5 27. Bxf5 Ra1+ 28. Kf2 Rxh1 29. Kg3 Rh3+ 30. Kg2 Rxe3 31. Kf2 Rf3+ 32. Ke2 Rxf5 33. Kd3 Qf6 34. Ke3 Rf3+ 35. Ke2 Rf2+ 36. Kd3 Qxh4 37. Kd4 c6 38. Kc5 Qf6 39. Kb6 a4 40. Ka5 a3 41. Kb4 a2 42. Ka5 a1=Q+ 43. Kb6 c5+ 44. Kxc5 Qe7+ 45. Kxd5 Qd8+ 46. Kc6 Qe8+ 47. Kb7 Qf8 48. Kb6 Qg8 49. Kb7 Qgh8 50. Kb6 Qh7 51. Kb5 Qg8 52. Kb6 Qgh8 53. Kb7 Qh7+ 54. Kb8 Qg8+ 55. Kb7 Qgh8 56. Kb6 Qh7 57. Kb5 Qg8 58. Kb6 Qgh8 59. Kb7 Qh7+ 60. Kb8 Qg8+ 61. Kc7 Qgh8 62. Kd7 Qh7+ 63. Kc8 Qg8+ 64. Kc7 Qgh8 65. Kd7 Qh7+ 66. Kc8 Qg8+ 67. Kd7 Qgh8 68. Kc7 Qh7+ 69. Kd8 Qg8+ 70. Ke7 Qgh8 71. Ke6 Qh7 72. Kd6 Qg8 1/2-1/2
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "4"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1/2-1/2"]
+
+1. Nf3 d5 2. g3 c5 3. Nc3 Nc6 4. a4 Nf6 5. Nxd5 Nxd5 6. c4 Rb8 7. cxd5 Qxd5 8. h4 Ne5 9. Nxe5 Qxh1 10. d4 Qxf1+ 11. Kxf1 cxd4 12. Qxd4 a5 13. Qa7 Bh3+ 14. Kg1 Rd8 15. Kh2 Rd7 16. Kxh3 Kd8 17. Nxd7 Kxd7 18. Qxa5 Ke8 19. Qb5+ Kd8 20. Qxb7 f5 21. Qxe7+ Bxe7 22. g4 g6 23. a5 Bc5 24. f4 Re8 25. gxf5 Rxe2 26. f6 Bd4 27. f7 Ke7 28. f8=Q+ Kxf8 29. Ra2 Rc2 30. Ra4 Bxb2 31. Be3 Re2 32. Re4 Bc3 33. Bc5+ Kf7 34. Rxe2 Bxa5 35. Ra2 Bc7 36. Ra7 h5 37. Rxc7+ Kf6 38. Kg3 Kf5 39. Kf3 Ke6 40. Rg7 Kf6 41. Re7 Kf5 42. Ke3 Kg4 43. Rg7 Kf5 44. Bd4 Kg4 45. Bf6 Kf5 46. Be5 Kg4 47. Bf6 Kf5 48. Be5 Kg4 49. Kd4 Kf5 50. Re7 Kg4 51. Rg7 Kf5 52. Re7 Kg4 53. Re6 Kf5 54. Rf6+ Kg4 55. Re6 Kf5 56. Rf6+ Kg4 57. Rd6 Kf5 58. Rd7 Kg4 59. Rd6 Kf5 60. Rd7 Ke6 61. Rg7 g5 62. hxg5 h4 63. Rh7 h3 64. Rxh3 Kf5 65. Rh7 Kg6 66. Re7 Kf5 67. Rh7 Kg6 68. Re7 Kf5 69. Rd7 Ke6 70. Rh7 Kf5 71. Re7 Kg6 72. Rd7 Kf5 1/2-1/2
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "5"]
+[White "Megalodon V3"]
+[Black "Megalodon V2"]
+[Result "1/2-1/2"]
+
+1. e4 c5 2. Nf3 d6 3. Nc3 Nd7 4. Nd5 Ngf6 5. Nxf6+ Nxf6 6. Bd3 a5 7. O-O h5 8. a4 Be6 9. c4 b6 10. b3 g6 11. h4 Rc8 12. e5 dxe5 13. Nxe5 Qxd3 14. Nxd3 Rd8 15. Ne5 Bxc4 16. Nxc4 Nd5 17. Bb2 Rd7 18. Bxh8 f5 19. Ne5 Kd8 20. Nxg6 Ke8 21. Qxh5 Kf7 22. Nxf8+ Kxf8 23. Qxf5+ Ke8 24. g4 Nb4 25. Qg6+ Kf8 26. Qxb6 Rxd2 27. Bc3 Rxf2 28. Kxf2 Kg8 29. Bxb4 cxb4 30. Qxa5 e5 31. Qxe5 Kh7 32. Qe7+ Kh8 33. Qf8+ Kh7 34. Qxb4 Kh8 35. Kg3 Kh7 36. a5 Kh8 37. a6 Kh7 38. a7 Kg8 39. a8=Q+ Kh7 40. Qab8 Kh6 41. Qc8 Kh7 42. Qd8 Kh6 43. Qe8 Kh7 44. Qef8 Kg6 45. Qg8+ Kh6 46. Qh8+ Kg6 47. Qh7+ Kxh7 48. g5 Kh8 49. g6 Kg7 50. h5 Kh6 51. g7 Kxg7 52. h6+ Kxh6 53. Qa5 Kh7 54. Qa6 Kh8 55. Qa7 Kg8 56. Qa8+ Kh7 57. Qb8 Kh6 58. Qc8 Kh7 59. Qd8 Kh6 60. Qe8 Kh7 61. Qf8 Kg6 62. Qg8+ Kh6 63. Qh8+ Kg6 64. Qh7+ Kxh7 65. b4 Kg6 66. b5 Kg5 67. b6 Kg6 68. b7 Kh7 69. b8=Q Kh6 70. Qc8 Kh7 71. Qd8 Kh6 72. Qe8 Kh7 1/2-1/2
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "6"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1-0"]
+
+1. d4 d5 2. c4 e6 3. cxd5 exd5 4. Nc3 Nc6 5. Nf3 Nf6 6. a4 a5 7. h4 h5 8. Be3 Be6 9. Qb3 Nxd4 10. Nxd4 Rb8 11. Nxe6 fxe6 12. Nxd5 Nxd5 13. Qxd5 exd5 14. Bd2 c5 15. Rd1 b5 16. b3 bxa4 17. bxa4 c4 18. f4 Rb2 19. Bc3 Rxe2+ 20. Bxe2 Qxh4+ 21. Rxh4 Kf7 22. Bxh5+ Ke6 23. Bg4+ Kf7 24. Rxh8 Be7 25. Rxd5 Bb4 26. Rd7+ Be7 27. Bxa5 g6 28. Rh7+ Kf6 29. Bc3# 1-0
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "7"]
+[White "Megalodon V3"]
+[Black "Megalodon V2"]
+[Result "1-0"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nc6 4. exd5 exd5 5. Nxd5 Qxd5 6. a3 Nxd4 7. Qxd4 Qxd4 8. a4 Qxf2+ 9. Kxf2 Bf5 10. Bd3 Bxd3 11. cxd3 O-O-O 12. Ke2 Nf6 13. Be3 Kb8 14. Nf3 Rxd3 15. Kxd3 Nd5 16. Ne5 Nxe3 17. Kxe3 f6 18. Nf7 Rg8 19. g4 g5 20. Raf1 Be7 21. Nh6 Rg6 22. Nf5 Bb4 23. h4 gxh4 24. Rxh4 a5 25. Kf3 Rxg4 26. Kxg4 c5 27. Rxh7 Kc8 28. Nd6+ Kd8 29. Nxb7+ Ke8 30. Rxf6 c4 31. Rf4 c3 32. Rxb4 axb4 33. Nd6+ Kd8 34. bxc3 bxc3 35. Ne4 c2 36. Rh8+ Ke7 37. Rc8 Ke6 38. Rxc2 Ke5 39. Rc4 Kd5 40. Rb4 Ke5 41. a5 Kd5 42. a6 Ke5 43. a7 Ke6 44. a8=Q Kf7 45. Qb8 Kg7 46. Qc8 Kh7 47. Qd8 Kh6 48. Qe8 Kh7 49. Qf8 Kg6 50. Qg8+ Kh6 51. Qh8+ Kg6 52. Qh7+ Kxh7 53. Kf5 Kh6 54. Rb7 Kh5 55. Rh7# 1-0
+
+[Event "Megalodon V2 vs V3 self-play training"]
+[Site "local"]
+[Round "8"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "0-1"]
+
+1. c4 c5 2. Nc3 Nc6 3. Ne4 d5 4. Nxc5 dxc4 5. b3 cxb3 6. axb3 Qxd2+ 7. Bxd2 b6 8. Ne4 Bf5 9. Rxa7 Rxa7 10. Qc2 Bxe4 11. Qxe4 Ra1+ 12. Bc1 Rxc1+ 13. Kd2 Nf6 14. Kxc1 Nxe4 15. f3 Nf2 16. Kb2 Nxh1 17. e4 Nf2 18. Bb5 Kd7 19. Bc4 Ke8 20. Bd5 Ne5 21. f4 Nxe4 22. fxe5 f5 23. Ne2 g5 24. Nd4 Bg7 25. Nxf5 Bxe5+ 26. Kc2 Nf6 27. Bc6+ Kf7 28. g3 e6 29. Bb7 exf5 30. Kd3 Rb8 31. Bc6 Rc8 32. Bb7 Rc3+ 33. Ke2 Rc2+ 34. Kf3 g4+ 35. Ke3 Rxh2 36. Bc8 Kg6 37. Be6 Bxg3 38. b4 h5 39. Kd4 Re2 40. Bc4 Rb2 41. Kc3 Be5+ 42. Kd3 Rxb4 43. Be6 g3 44. Bc4 g2 45. Bf7+ Kxf7 46. Kc2 Rb2+ 47. Kd3 g1=Q 48. Kc4 Qd4# 0-1
+

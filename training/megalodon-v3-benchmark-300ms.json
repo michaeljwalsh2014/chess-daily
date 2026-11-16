@@ -1,0 +1,66 @@
+{
+  "budgetMsPerMove": 300,
+  "games": 8,
+  "v3Wins": 1,
+  "v2Wins": 6,
+  "draws": 1,
+  "score": 1.5,
+  "results": [
+    {
+      "game": 1,
+      "opening": "e4 e5 Nf3 Nc6",
+      "v3Color": "w",
+      "result": "V2 win",
+      "plies": 90
+    },
+    {
+      "game": 2,
+      "opening": "d4 Nf6 c4 e6",
+      "v3Color": "w",
+      "result": "V2 win",
+      "plies": 68
+    },
+    {
+      "game": 3,
+      "opening": "c4 e5 Nc3 Nf6",
+      "v3Color": "w",
+      "result": "V3 win",
+      "plies": 73
+    },
+    {
+      "game": 4,
+      "opening": "Nf3 d5 g3 c5",
+      "v3Color": "w",
+      "result": "V2 win",
+      "plies": 108
+    },
+    {
+      "game": 5,
+      "opening": "e4 c5 Nf3 d6",
+      "v3Color": "b",
+      "result": "draw",
+      "plies": 140
+    },
+    {
+      "game": 6,
+      "opening": "d4 d5 c4 e6",
+      "v3Color": "b",
+      "result": "V2 win",
+      "plies": 115
+    },
+    {
+      "game": 7,
+      "opening": "e4 e6 d4 d5",
+      "v3Color": "b",
+      "result": "V2 win",
+      "plies": 85
+    },
+    {
+      "game": 8,
+      "opening": "c4 c5 Nc3 Nc6",
+      "v3Color": "b",
+      "result": "V2 win",
+      "plies": 67
+    }
+  ]
+}
