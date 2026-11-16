@@ -1,0 +1,135 @@
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "1"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Bb4 4. Nd5 Bd6 5. a4 Nf6 6. Nxf6+ gxf6 7. c4 a5 8. g4 Bc5 9. h4 d6 10. Rg1 Rg8 11. g5 fxg5 12. Nxg5 Nd4 13. Nxf7 Rxg1 14. Nxd8 Kxd8 15. Qh5 Bh3 16. Qxh7 Bxf1 17. Qh8+ Ke7 18. Qh7+ Ke6 19. Qh6+ Kd7 20. f4 Be2+ 21. Kf2 Rag8 22. fxe5 Rf1+ 23. Ke3 Rf3# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "2"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1-0"]
+
+1. d4 Nf6 2. c4 e6 3. Nc3 Nc6 4. Nf3 a5 5. a4 h5 6. h4 Bd6 7. Be3 O-O 8. b3 Bb4 9. c5 Bxc3+ 10. Bd2 Bxd4 11. Rc1 Bxc5 12. Rxc5 b6 13. Rc4 Nd5 14. e4 Qxh4 15. Rxh4 Rb8 16. exd5 exd5 17. Rc3 g6 18. Bf4 Rb7 19. Qxd5 Re8+ 20. Be2 Rxe2+ 21. Kxe2 Kh8 22. Rxc6 dxc6 23. Qd8+ Kh7 24. Ng5+ Kg7 25. Be5+ Kh6 26. Nxf7+ Kh7 27. Qh8# 1-0
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "3"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. c4 e5 2. Nc3 Nf6 3. Nf3 e4 4. Nd4 c6 5. a4 Na6 6. h4 h5 7. b3 Ng4 8. Nxe4 Qe7 9. d3 d6 10. Bf4 Qd8 11. g3 d5 12. cxd5 Bb4+ 13. Nd2 O-O 14. dxc6 Qxd4 15. cxb7 Qxf2# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "4"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1-0"]
+
+1. Nf3 d5 2. g3 c5 3. Nc3 Nc6 4. a4 Nf6 5. h4 a5 6. d4 b6 7. Be3 cxd4 8. Nxd4 Ne5 9. f4 Rb8 10. fxe5 Rb7 11. exf6 gxf6 12. b3 Bd7 13. Nxd5 Bxa4 14. Nxf6+ exf6 15. Rxa4 Qd5 16. Rxa5 bxa5 17. Rh3 Qxd4 18. Qxd4 Be7 19. Qd5 Rc7 20. c4 Bb4+ 21. Kf2 O-O 22. Bf4 Rc5 23. Qd4 f5 24. Kg2 Re8 25. Qd7 Re4 26. Qd8+ Kg7 27. e3 f6 28. Bd3 Re6 29. Qd7+ Re7 30. Qxe7+ Kg6 31. h5# 1-0
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "5"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "1-0"]
+
+1. e4 c5 2. Nf3 d6 3. Nc3 e5 4. Nd5 Nf6 5. Nxf6+ gxf6 6. a4 f5 7. Bd3 f4 8. O-O Bg4 9. c4 h5 10. Qb3 Rg8 11. Be2 Qd7 12. d3 Be7 13. Nxe5 Bxe2 14. Nxd7 Kxd7 15. Bxf4 Ke8 16. Bxd6 Bxd6 17. Qxb7 Rxg2+ 18. Kxg2 Bc7 19. Qxa8 Bf4 20. Qxa7 Na6 21. Rfe1 Bxd3 22. Qxa6 Bxh2 23. Kxh2 Ke7 24. Qa7+ Kf8 25. Qxc5+ Ke8 26. Rad1 Bc2 27. Qb5+ Kf8 28. Rd2 Kg8 29. Rg1+ Kf8 30. Qc5+ Ke8 31. Rg8# 1-0
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "6"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1-0"]
+
+1. d4 d5 2. c4 e6 3. Nd2 Nc6 4. Ngf3 Nf6 5. a4 a5 6. h4 h5 7. b3 Bd6 8. g3 O-O 9. c5 Be7 10. e3 Bd7 11. Bd3 Nb4 12. Bb5 b6 13. Bxd7 Qxd7 14. Ne5 bxc5 15. Nxd7 Nxd7 16. Qxh5 Nc2+ 17. Kf1 Nxa1 18. Bb2 Nf6 19. Qe5 Bd6 20. Qg5 cxd4 21. Bxa1 dxe3 22. Bxf6 exd2 23. Qxg7# 1-0
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "7"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. exd5 exd5 5. Nge2 Bf5 6. Ng3 Bg4 7. Qxg4 Nxg4 8. Be2 h5 9. Nxh5 Rxh5 10. Bxg4 Rh7 11. Bf5 Rh8 12. O-O Bd6 13. Nxd5 c6 14. Nb6 axb6 15. Be6 fxe6 16. d5 Rxh2 17. dxe6 Qh4 18. Rd1 Rh1# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "8"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1/2-1/2"]
+
+1. c4 c5 2. Nc3 Nc6 3. Ne4 d5 4. Nxc5 dxc4 5. b3 Qd4 6. bxc4 Qxa1 7. a4 Qd4 8. Nd3 Qxc4 9. Nb2 Qd5 10. Nd3 Nf6 11. Nf3 Ne4 12. Nf4 Nxf2 13. Kxf2 Qxf3+ 14. Kxf3 a5 15. e4 g5 16. Bb2 e5 17. Bb5 g4+ 18. Kg3 exf4+ 19. Kxf4 Rg8 20. d4 h5 21. Kg3 f5 22. Bc4 fxe4 23. Bxg8 Ne7 24. Bh7 e3 25. Re1 Nd5 26. Bg6+ Kd8 27. Bxh5 Bd6+ 28. Kh4 Bxh2 29. Bxg4 Bf4 30. Qf3 Bxg4 31. Qxd5+ Bd7 32. Qxd7+ Kxd7 33. g3 Bh6 34. Kh5 Ra6 35. d5 Rb6 36. Bd4 Rd6 37. Bxe3 Bxe3 38. Rxe3 Rxd5+ 39. Kg4 Rd4+ 40. Kf5 Rxa4 41. Rb3 Rb4 42. Rd3+ Ke7 43. Rd5 b5 44. g4 a4 45. g5 a3 46. g6 a2 47. g7 Kf7 48. Rd7+ Kg8 49. Ra7 Ra4 50. Rxa4 bxa4 51. Ke4 a1=Q 52. Kd5 Qd1+ 53. Ke5 Kxg7 54. Ke4 a3 55. Ke5 a2 56. Ke6 a1=Q 57. Kf5 Kf8 1/2-1/2
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "9"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. e4 e5 2. Bc4 Nf6 3. Nc3 Bc5 4. Bxf7+ Kxf7 5. Na4 Bf8 6. Nc3 Ke8 7. Nf3 Qe7 8. O-O c6 9. a4 Na6 10. d4 d6 11. dxe5 dxe5 12. Be3 Bg4 13. Nxe5 Qxe5 14. Qxg4 Nxg4 15. Bxa7 Rxa7 16. a5 Qxh2# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "10"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "0-1"]
+
+1. d4 Nf6 2. Nf3 g6 3. Nc3 Nc6 4. a4 a5 5. h4 h5 6. Be3 b6 7. b3 d5 8. g3 Be6 9. Qd3 Qd6 10. Nxd5 Nxd5 11. Qxg6 fxg6 12. b4 Nxe3 13. fxe3 axb4 14. a5 bxa5 15. Rxa5 Qxg3+ 16. Kd1 Rxa5 17. d5 Ra1+ 18. Kd2 Bxd5 19. e4 Rxf1 20. Rxf1 Qxf3 21. exf3 Bc4 22. Rg1 Ne5 23. f4 Nf3+ 24. Ke3 Nxg1 25. Kd4 Be6 26. Ke5 Kd7 27. f5 Bg7+ 28. Kf4 Nh3+ 29. Kg3 gxf5 30. Kxh3 fxe4+ 31. Kg3 e3 32. Kf4 e2 33. Kg5 Bf6+ 34. Kg6 e1=Q 35. c3 Qe4# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "11"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. e4 c6 2. d4 d5 3. Nc3 e6 4. Nge2 a5 5. a4 Na6 6. g4 Bb4 7. exd5 exd5 8. h3 Bd6 9. Be3 Ne7 10. Nf4 O-O 11. Bxa6 bxa6 12. Nfxd5 Nxd5 13. O-O Qe8 14. Nxd5 cxd5 15. Qd2 h5 16. gxh5 Bxh3 17. Qxa5 Qe6 18. Qxa6 Rxa6 19. h6 Qg4+ 20. Kh1 Qg2# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "12"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "1-0"]
+
+1. Nf3 Nf6 2. c4 g6 3. Nc3 Nc6 4. a4 a5 5. h4 h5 6. b3 b6 7. d4 d5 8. cxd5 Nxd5 9. Ne4 Bf5 10. Qc2 Bxe4 11. Qxc6+ Qd7 12. Qxa8+ Qd8 13. Qc6+ Qd7 14. Qxd7+ Kxd7 15. Ng5 f5 16. Nf7 Rh7 17. Ng5 Rg7 18. Nxe4 fxe4 19. Bd2 Kd8 20. Rc1 Rf7 21. Rc6 Rf6 22. Rc4 Rf5 23. Rc6 Rf6 24. Rc4 Rf5 25. Rc6 Rf7 26. Rxg6 Rf6 27. Rg5 Rxf2 28. Rxd5+ Kc8 29. Kxf2 Bg7 30. Rxh5 Kb8 31. Ke3 Bf6 32. Kxe4 Ka7 33. g4 c6 34. g5 Bg7 35. Rh7 Bf8 36. Rf7 c5 37. Rxf8 cxd4 38. Kxd4 e6 39. Rf6 Kb7 40. Rxe6 Kc7 41. e4 Kb7 42. g6 Kc7 43. g7 Kb8 44. g8=Q+ Ka7 45. Re7# 1-0
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "13"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. d4 d5 2. Nf3 Nf6 3. Nc3 g6 4. Ne5 Bg7 5. a4 Bf5 6. b4 Qc8 7. Nxf7 Kxf7 8. h4 h5 9. Be3 Qd7 10. f4 e6 11. g3 Ng4 12. Nxd5 exd5 13. Kd2 Qe8 14. a5 Nxe3 15. a6 Nxd1 16. axb7 Qe3+ 17. Kxd1 Qxd4+ 18. Ke1 Qxa1+ 19. Kd2 Qd4+ 20. Ke1 Nc6 21. bxa8=Q Rxa8 22. b5 Qb4+ 23. Kd1 Bxc2+ 24. Kxc2 Nd4+ 25. Kd1 Qxb5 26. Rh3 Qa4+ 27. Ke1 Nc2+ 28. Kf2 Re8 29. Kg2 Re4 30. Kh2 Ne3 31. f5 Nxf1+ 32. Kg2 Ne3+ 33. Kh2 Nxf5 34. Kg2 Ke6 35. g4 hxg4 36. h5 Qd4 37. hxg6 Rxe2+ 38. Kf1 gxh3 39. Kxe2 h2 40. Kf3 Qg1 41. Kf4 Qg3# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "14"]
+[White "Megalodon V2"]
+[Black "Megalodon V3"]
+[Result "0-1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. a4 a5 5. h4 h5 6. Nxe5 Nxe5 7. Qxh5 Rxh5 8. Nb5 Nxe4 9. Nxc7+ Qxc7 10. b3 Qxc2 11. b4 axb4 12. a5 Qxc1+ 13. Rxc1 b3 14. Rxc8+ Rxc8 15. Be2 Nxf2 16. Kxf2 Rxh4 17. Rxh4 g5 18. Re4 Rc5 19. Rb4 Rxa5 20. Rxb3 Ra7 21. d4 Nc6 22. d5 Nd4 23. Rd3 Bc5 24. Rc3 Bb4 25. Rc4 Nxe2 26. Kxe2 Bd6 27. g4 b5 28. Re4+ Kd8 29. Kd3 b4 30. Kd4 Ra2 31. Re3 Rg2 32. Re4 b3 33. Kc4 b2 34. Kb5 b1=Q+ 35. Ka6 Ra2+ 36. Ra4 Rxa4# 0-1
+
+[Event "Megalodon V3 training batch 2"]
+[Site "local self-play"]
+[Round "15"]
+[White "Megalodon V3"]
+[Black "Stockfish 1600"]
+[Result "0-1"]
+
+1. c4 e6 2. Nc3 d5 3. cxd5 Nf6 4. dxe6 Bd6 5. exf7+ Ke7 6. f8=Q+ Kxf8 7. e4 Qe7 8. e5 Qxe5+ 9. Nge2 Nc6 10. a4 Nd4 11. a5 Bg4 12. a6 b6 13. Na4 b5 14. Nb6 axb6 15. a7 Qe4 16. b3 h5 17. b4 h4 18. d3 Bxb4+ 19. Bd2 Qd5 20. Bxb4+ Kf7 21. Nxd4 Qxd4 22. Qxg4 Nxg4 23. Ba5 Qxa1+ 24. Ke2 bxa5 25. d4 Qxd4 26. Kf3 Ne5+ 27. Ke2 Rhe8 28. Ke1 Nf3# 0-1
+
