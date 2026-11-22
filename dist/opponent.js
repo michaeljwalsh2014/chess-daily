@@ -1,5 +1,6 @@
 import {standardOpening} from './opening-book.js?v=20261116-megalodon-training';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
+import {chooseMove as chooseMegalodonV2Move} from './megalodon-v2-engine.js';
 import {autoMove} from './auto-engine.js?v=20261114-auto-bullet-variety';
 import { stockfishMove } from './strong-engine.js?v=20261116-megalodon-v3';
 import { chooseMove } from './engine-core.js?v=20261115-bot-balance';
@@ -21,7 +22,9 @@ self.onmessage = ({ data }) => {
     }
     const chosen = data.chosenSan ?? data.chosen ?? data.chosenUci ?? null;
     const budget = data.budget ?? data.thinkMs ?? null;
-    self.postMessage({ id: data.id, ...([12,13,14].includes(Number(data.level))?chooseMegalodonV3Move:chooseMove)(data.fen, Number(data.level) || 2, chosen, budget, { history: data.history || [], initialFen: data.initialFen, variety: data.variety, seed: data.seed, learning: data.learning }) });
+    const level = Number(data.level) || 2;
+    const search = level === 13 ? chooseMegalodonV2Move : [12, 14].includes(level) ? chooseMegalodonV3Move : chooseMove;
+    self.postMessage({ id: data.id, ...search(data.fen, level, chosen, budget, { history: data.history || [], initialFen: data.initialFen, variety: data.variety, seed: data.seed, learning: data.learning }) });
   } catch (error) {
     self.postMessage({ id: data.id, error: true, message: String(error?.message || 'Search failed.') });
   }

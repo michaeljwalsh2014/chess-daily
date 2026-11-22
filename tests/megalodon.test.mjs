@@ -24,9 +24,13 @@ test('Megalodon speeds up when low on time',()=>{
 test('Megalodon appears only for ten-minute games',()=>{
   const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
   const fragment=source.slice(source.indexOf('const eloLabels='),source.indexOf('function refreshBotSelect('));
-  const ctx=vm.createContext({botListMode:'master',LEVELS});vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
-  assert.ok(ctx.available('10').includes('12'));
-  for(const control of ['0','1','5','15+10','30','30s','custom:600'])assert.ok(!ctx.available(control).includes('12'));
+  const ctx=vm.createContext({botListMode:'master',LEVELS,hyperAllowed:control=>['30s','1'].includes(control)});vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
+  for(const arena of [false,true]){
+    assert.ok(ctx.available('10',arena).includes('13'));
+    assert.ok(!ctx.available('10',arena).includes('12'));
+    assert.ok(!ctx.available('10',arena).includes('14'));
+  }
+  for(const control of ['0','1','5','15+10','30','30s','custom:600'])assert.ok(!ctx.available(control).includes('13'));
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{
@@ -44,4 +48,12 @@ test('training cannot override a clearly stronger capture',()=>{
   const c=new Chess('4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1');
   const r=chooseMove(c.fen(),12,null,800,{learning:{e1f1:{count:50,score:50}}});
   assert.equal(r.move.from,'e4');assert.equal(r.move.to,'d5');
+});
+
+test('Megalodon V2 caps its search at one minute and speeds up further as time runs down',()=>{
+  assert.equal(botTiming(13,{b:600}).budget,20000);
+  assert.ok(botTiming(13,{b:61}).budget>1500);
+  assert.deepEqual(botTiming('13',{b:60}),{budget:1500,delay:0});
+  assert.deepEqual(botTiming(13,{b:10}),{budget:800,delay:0});
+  assert.deepEqual(botTiming(13,{b:1}),{budget:80,delay:0});
 });
