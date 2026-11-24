@@ -1,3 +1,4 @@
+import { LEVELS } from './game-core.js?v=20261124-hammerhead-kraken';
 import { Chess } from './vendor/chess.js';
 
 let ratingStockfishWorker = null, ratingStockfishReady = false;
@@ -41,7 +42,9 @@ export function stockfishMove(data, createWorker = createStockfishWorker, onProg
       const pieces = chess.board().flat().filter(Boolean);
       const bareKing = ['w', 'b'].some(color => pieces.filter(p => p.color === color).every(p => p.type === 'k'));
       worker.postMessage(`setoption name UCI_LimitStrength value ${data.review || bareKing || Number(data.level) === 7 || Number(data.level) === 11 ? 'false' : 'true'}`);
-      const targetElo = Math.max(1200, Math.min(2400, Math.round(Number(data.trainingElo) || (Number(data.level) === 5 ? 2000 : Number(data.level) === 11 ? 2400 : 1800))));
+      const configuredElo = LEVELS[data.level]?.elo ?? (Number(data.level) === 11 ? 2400 : 1800);
+      const trainingElo = Number(data.trainingElo);
+      const targetElo = trainingElo ? Math.max(1200, Math.min(2400, Math.round(trainingElo))) : configuredElo;
       worker.postMessage(`setoption name UCI_Elo value ${targetElo}`);
       if (data.autoStrength != null) {
         worker.postMessage('setoption name UCI_LimitStrength value false');
