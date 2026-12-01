@@ -1,0 +1,69 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {Chess} from '../dist/vendor/chess.js';
+
+const source = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../dist/style.css', import.meta.url), 'utf8');
+const game = new Chess(), preview = {innerHTML: ''};
+const context = vm.createContext({
+  Chess, game, $: () => preview, esc: s => s, selectedSquare: null,
+  names: {k: 'king', q: 'queen', p: 'pawn', n: 'knight', r: 'rook', b: 'bishop'},
+  pieceURL: () => '#', pieceTheme: 'classic',
+});
+for (const name of ['boardHTML', 'updateSettingsPreview']) {
+  const line = source.split('\n').find(line => line.startsWith('function ' + name + '('));
+  vm.runInContext(line, context);
+}
+
+test('both board orientations render all 64 squares with standard colors and correct starting kings and queens', () => {
+  for (const black of [false, true]) {
+    const html = vm.runInContext(`boardHTML(game, {black: ${black}})`, context);
+    const squares = [...html.matchAll(/<button class="square ([^"]*)"\s+aria-label="([a-h][1-8]), ([^"]+)"/g)]
+      .map(([, classes, square, piece]) => ({square, piece, dark: classes.split(' ').includes('dark')}));
+    assert.equal(squares.length, 64);
+    const expected = Array.from({length: 64}, (_, i) => {
+      const j = black ? 63 - i : i;
+      return 'abcdefgh'[j % 8] + (8 - Math.floor(j / 8));
+    });
+    assert.deepEqual(squares.map(({square}) => square), expected);
+    for (const [i, {square, dark}] of squares.entries()) {
+      assert.equal(dark, (Math.floor(i / 8) + i % 8) % 2 === 1, square);
+    }
+    for (const [square, piece, dark] of [
+      ['e1', 'White king', true], ['e8', 'Black king', false],
+      ['d1', 'White queen', false], ['d8', 'Black queen', true],
+    ]) assert.deepEqual(squares.find(s => s.square === square), {square, piece, dark});
+  }
+});
+
+test('settings preview uses the same light-top-left checkerboard', () => {
+  vm.runInContext('updateSettingsPreview()', context);
+  const squares = [...preview.innerHTML.matchAll(/<span class="square ([^"]*)"/g)];
+  assert.equal(squares.length, 64);
+  for (const [i, [, shade]] of squares.entries()) {
+    assert.equal(shade, (Math.floor(i / 8) + i % 8) % 2 ? 'dark' : '', String(i));
+  }
+});
+
+test('every light and dark appearance gives light squares the brighter palette color', () => {
+  function luminance(hex) {
+    return hex.match(/../g).map(pair => {
+      const c = parseInt(pair, 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  }
+  for (const prefix of ['', 'body.dark-mode']) {
+    for (const theme of ['', 'green', 'blue', 'slate', 'walnut', 'sandstone', 'forest']) {
+      const board = (theme ? (prefix || 'body') + `[data-board-theme=${theme}] ` : (prefix ? prefix + ' ' : '')) + '.square';
+      const color = selector => {
+        const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return css.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*\\{[^}]*?background:\\s*#([0-9a-f]{6})(?=[;}])`, 'i'))?.[1];
+      };
+      const light = color(board), dark = color(board + '.dark');
+      assert.ok(light && dark, board);
+      assert.ok(luminance(light) > luminance(dark), board);
+    }
+  }
+});
