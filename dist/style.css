@@ -619,3 +619,34 @@ body.layout-ipad.focus-training .focus-challenge > span {
     gap: 6px;
   }
 }
+
+.daily-streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 16px;
+}
+.daily-streak p { margin: 3px 0 0; }
+.daily-streak + .simple-list { margin-top: 12px; }
+
+.streak-page > h1 { margin-bottom: 14px; }
+.streak-history { margin-top: 16px; padding: clamp(12px, 4vw, 24px); }
+.streak-controls, .streak-period { display: flex; align-items: center; gap: 8px; }
+.streak-controls { flex-wrap: wrap; }
+.streak-controls [aria-pressed="true"] { background: var(--green); color: var(--white); }
+.streak-period { justify-content: space-between; margin: 18px 0 10px; }
+.streak-period h2 { margin: 0; }
+.streak-weekdays, .streak-entries {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+.streak-weekdays, .streak-entries.streak-calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.streak-weekdays { font-size: .82rem; margin-bottom: 4px; }
+.streak-entries { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); list-style: none; padding: 0; margin: 0; }
+.streak-entries li { display: grid; place-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; font-size: .86rem; }
+.streak-entries .practiced { background: var(--sage); color: var(--ink); font-weight: 700; }
+.streak-entries .future { opacity: .55; }
+.streak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
