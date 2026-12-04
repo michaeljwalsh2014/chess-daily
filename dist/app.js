@@ -1,7 +1,7 @@
 import {loadMembershipInvite} from './membership-invite.js';
 import {lineup,rewardDate} from './daily-lineup.js';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-adaptive-challenge';
-import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261204-adaptive-challenge';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-challenge-difficulty';
+import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261204-challenge-difficulty';
 import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal} from './daily-goals.js?v=20261204-rapid-win';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -382,7 +382,7 @@ function coinsPage() {
     <section class="panel section-space row wrap"><h2>${fmt(balance(wallet))} coins</h2><button class="button primary" data-goto="store">Visit store</button></section>
     <section class="panel section-space"><h2>How to earn coins</h2>
       <div class="coin-earning-list">
-        <div class="coin-earning-row row wrap"><div><h3>Beat the Bot <span class="badge">+${rematchReady ? REMATCH_REWARD : CHALLENGE_REWARD} coins</span></h3>
+        <div class="coin-earning-row row wrap"><div><h3>Beat the Bot <span class="badge">${rematchReady ? '+4' : '+3 to +8'} coins</span></h3>
           <p>${rematchReady ? 'Your rematch is ready. Win to earn another reward.' : earned ? 'You earned today’s daily reward.' : 'Win the daily challenge. You can retry until you win.'}</p></div>
           <button class="button secondary" data-goto="challenge">${rematchReady ? 'Play rematch' : earned ? 'View challenge' : 'Play today’s bot'}</button></div>
         <div class="coin-earning-row row wrap"><div><h3>Review a game <span class="badge">+2 coins</span></h3>
@@ -429,19 +429,31 @@ function storePage() {
     ${wallet.owned.length ? `<section class="panel section-space"><h2>Your unlocked bots</h2><p>${wallet.owned.map(level => LEVELS[level]?.name).filter(Boolean).join(', ')}</p><button class="button secondary" data-goto="game">Play</button></section>` : ''}</div>`;
 }
 
+let challengeDifficulty = 'normal';
+const challengeDifficultyLabels = { easier: 'Easier', normal: 'Normal', harder: 'Harder' };
+
 function challengePage() {
   const date = rewardDate();
   const wallet = readWallet();
   const round = availableChallengeRound(wallet, date);
   const rematch = round === 'rematch';
   const rematchCoins = challengeCoinsEarned(wallet, date, 'rematch');
+  const dailyCoins = challengeCoinsEarned(wallet, date);
   const active = state.match?.kind === 'daily-challenge' && !state.match.result;
-  const message = round ? `Win to earn +${rematch ? REMATCH_REWARD : CHALLENGE_REWARD} coins`
+  const difficulty = active ? state.match.challengeDifficulty ?? 'normal' : challengeDifficulty;
+  const level = active ? state.match.level : challengeOpponent(wallet, date, round, difficulty);
+  const reward = rematch ? REMATCH_REWARD : CHALLENGE_REWARDS[difficulty];
+  const message = round ? `Win to earn +${reward} coins`
     : rematchCoins ? `+${rematchCoins} coins earned from your rematch`
-    : `+${CHALLENGE_REWARD} coins earned from today’s challenge`;
+    : `+${dailyCoins} coins earned from today’s challenge`;
   return `<div class="simple-home"><h1>${rematch ? 'Beat the Bot rematch' : 'Beat the Bot'}</h1>
-    <section class="panel section-space"><h2>${LEVELS[active ? state.match.level : challengeOpponent(wallet, date)].name}</h2>
-      <p class="fine">Matched to your playing level. The opponent stays the same for retries and your rematch.</p>
+    <section class="panel section-space">
+      ${round === 'daily' && !active ? `<label class="form-field">Difficulty
+        <select id="challenge-difficulty">${Object.entries(challengeDifficultyLabels).map(([key, label]) =>
+          `<option value="${key}" ${difficulty === key ? 'selected' : ''}>${label} · ${CHALLENGE_REWARDS[key]} coins</option>`).join('')}</select>
+      </label>` : ''}
+      <h2>${LEVELS[level].name}</h2>
+      <p class="fine">${rematch ? 'Face the same opponent you beat today.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
       <p class="challenge-reward" role="status">${message}</p>
       <p>${round ? 'Retry after a loss. The first win earns the reward.' :
         rematchCoins ? 'You’ve won both challenges today.' : `A rematch costs ${REMATCH_COST} coins in the Store.`}</p>
@@ -502,7 +514,14 @@ function progressPage(){
 }
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chess-daily-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exported. Keep it somewhere safe.')}
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
-function bind(){if($('#start-daily-challenge'))$('#start-daily-challenge').onclick=startDailyChallenge;
+function bind(){
+const difficultyControl = $('#challenge-difficulty');
+if (difficultyControl) difficultyControl.onchange = () => {
+  challengeDifficulty = difficultyControl.value;
+  render();
+  $('#challenge-difficulty')?.focus();
+};
+if($('#start-daily-challenge'))$('#start-daily-challenge').onclick=startDailyChallenge;
 if($('[data-review-games]'))$('[data-review-games]').onclick=()=>{reviewGameIndex=null;go('games')};
 const rematchButton = $('[data-buy-rematch]');
 if (rematchButton) rematchButton.onclick = async () => {
@@ -623,7 +642,7 @@ function syncQuickTimes(){const control=$('#time-control')?.value;$$('[data-quic
 function challengeRewardHTML(game) {
   if (game.kind !== 'daily-challenge') return '';
   const rematch = game.challengeRound === 'rematch';
-  const reward = rematch ? REMATCH_REWARD : CHALLENGE_REWARD;
+  const reward = rematch ? REMATCH_REWARD : CHALLENGE_REWARDS[game.challengeDifficulty ?? 'normal'];
   const earned = challengeCoinsEarned(readWallet(), game.challengeDate, game.challengeRound);
   const message = earned ? `+${earned} coins earned`
     : rematch && game.challengeDate !== rewardDate() ? 'This rematch expired at midnight Central time.'
@@ -652,8 +671,10 @@ function makeMatch(level, control, extra = {}) {
     seed: Math.floor(Math.random()*0x100000000), ...extra };
 }
 
-function challengeOpponent(wallet, date) {
-  return assignedChallengeBot(wallet, date) ?? challengeBotForRating(currentRating() ?? ratingStartingPoint());
+function challengeOpponent(wallet, date, round, difficulty) {
+  if (round !== 'daily') return rematchOpponent(wallet, date);
+  return assignedChallengeBot(wallet, date, difficulty) ??
+    challengeBotForRating(currentRating() ?? ratingStartingPoint(), difficulty);
 }
 
 async function startDailyChallenge() {
@@ -663,14 +684,18 @@ async function startDailyChallenge() {
   const button = $('#start-daily-challenge') || $('#retry-daily-challenge');
   if (button) button.disabled = true;
   const startingView = view;
+  const difficulty = startingView === 'game' && state.match?.challengeDate === date
+    ? state.match.challengeDifficulty ?? 'normal' : challengeDifficulty;
   try {
     const game = await updateWallet(wallet => {
       if (view !== startingView || date !== rewardDate() || (state.match && !state.match.result)) return null;
       const round = availableChallengeRound(wallet, date);
       if (!round) return null;
-      const level = challengeOpponent(wallet, date);
-      const game = makeMatch(level, '10', { kind: 'daily-challenge', challengeDate: date, challengeRound: round });
-      return startChallenge(wallet, date, game.id, round, level) ? game : null;
+      const level = challengeOpponent(wallet, date, round, difficulty);
+      const game = makeMatch(level, '10', {
+        kind: 'daily-challenge', challengeDate: date, challengeRound: round, challengeDifficulty: difficulty,
+      });
+      return startChallenge(wallet, date, game.id, round, level, difficulty) ? game : null;
     });
     if (game) beginMatch(game);
     else if (view === startingView) go('challenge');

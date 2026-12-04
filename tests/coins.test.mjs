@@ -111,3 +111,29 @@ test('a rating-based opponent is fixed across retries and the paid rematch', () 
   assert.equal(awardChallenge(wallet, { ...win, id: 3, finishedDate: launch, challengeRound: 'rematch' }), 4);
   assert.equal(assignedChallengeBot(wallet, '2026-12-05'), null);
 });
+
+test('difficulty determines the first win reward and a rematch keeps the winning opponent', () => {
+  for (const [difficulty, level, coins] of [['easier', 1, 3], ['normal', 2, 5], ['harder', 3, 8]]) {
+    const wallet = newWallet();
+    assert.equal(startChallenge(wallet, launch, 1, 'daily', level, difficulty), true);
+    const win = { date: launch, level, id: 1, result: 'win' };
+    assert.equal(awardChallenge(wallet, { ...win, result: 'loss' }), 0);
+    assert.equal(awardChallenge(wallet, win), coins);
+    assert.equal(startChallenge(wallet, launch, 2, 'daily', 10, 'harder'), false);
+    assert.equal(buyRematch(wallet, launch), true);
+    assert.equal(startChallenge(wallet, launch, 2, 'rematch', 10), false);
+    assert.equal(startChallenge(wallet, launch, 2, 'rematch', level), true);
+    assert.equal(awardChallenge(wallet, { ...win, id: 2, challengeRound: 'rematch', finishedDate: launch }), 4);
+  }
+});
+
+test('difficulty can change after a loss and the payout comes from the winning attempt', () => {
+  const wallet = newWallet();
+  assert.equal(startChallenge(wallet, launch, 1, 'daily', 3, 'harder'), true);
+  assert.equal(awardChallenge(wallet, { date: launch, id: 1, level: 3, result: 'loss' }), 0);
+  assert.equal(startChallenge(wallet, launch, 2, 'daily', 1, 'easier'), true);
+  assert.equal(assignedChallengeBot(wallet, launch, 'harder'), 3);
+  assert.equal(awardChallenge(wallet, { date: launch, id: 2, level: 3, result: 'win' }), 0);
+  assert.equal(awardChallenge(wallet, { date: launch, id: 2, level: 1, result: 'win' }), 3);
+  assert.equal(awardChallenge(wallet, { date: launch, id: 1, level: 3, result: 'win' }), 0);
+});

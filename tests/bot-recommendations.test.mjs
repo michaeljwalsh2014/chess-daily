@@ -31,3 +31,9 @@ test('the daily challenge matches the playing level without jumping to a much st
   assert.equal(challengeBotForRating(1600), 5);
   assert.equal(challengeBotForRating(2150), 16);
 });
+
+test('the difficulty choices change the opponent for a 600-rated player', () => {
+  assert.equal(challengeBotForRating(600, 'easier'), 1);
+  assert.equal(challengeBotForRating(600, 'normal'), 2);
+  assert.equal(challengeBotForRating(600, 'harder'), 3);
+});

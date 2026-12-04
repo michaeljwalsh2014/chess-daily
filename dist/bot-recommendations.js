@@ -6,13 +6,28 @@ export const recommendationRatings = {
 // These opponents support the challenge's ten-minute clock.
 const challengeBots = [9, 1, 2, 3, 10, 12, 17, 4, 5, 18, 19, 15, 16, 11];
 
-export function challengeBotForRating(rating) {
+function closestChallengeBot(candidates, target, fallback) {
+  let best = candidates[0] ?? fallback;
+  for (const level of candidates) {
+    if (Math.abs(recommendationRatings[level] - target) < Math.abs(recommendationRatings[best] - target)) best = level;
+  }
+  return best;
+}
+
+export function challengeBotForRating(rating, difficulty = 'normal') {
   const estimate = Number.isFinite(rating) && rating > 0 ? rating : 400;
   const reachable = challengeBots.filter(level => recommendationRatings[level] <= estimate + 300);
-  const target = estimate + 150;
-  return reachable.reduce((best, level) =>
-    Math.abs(recommendationRatings[level] - target) < Math.abs(recommendationRatings[best] - target)
-      ? level : best, challengeBots[0]);
+  const normal = closestChallengeBot(reachable, estimate + 150, challengeBots[0]);
+  const normalRating = recommendationRatings[normal];
+  if (difficulty === 'easier') {
+    const easier = challengeBots.filter(level => recommendationRatings[level] < normalRating);
+    return closestChallengeBot(easier, estimate + 30, normal);
+  }
+  if (difficulty === 'harder') {
+    const harder = challengeBots.filter(level => recommendationRatings[level] > normalRating);
+    return closestChallengeBot(harder, estimate + 400, normal);
+  }
+  return normal;
 }
 
 export function recommendedBotKeys(available, currentRating, games) {
