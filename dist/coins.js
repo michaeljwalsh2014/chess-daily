@@ -2,6 +2,7 @@ import { lineup } from './daily-lineup.js';
 
 export const FREE_REVIEW_LIMIT = 3;
 export const CHALLENGE_REWARD = 5;
+export const REMATCH_COST = 3;
 export const FREE_BOTS = [8, 1, 3, 4, 5, 12];
 export const FREE_BOARDS = ['classic', 'green', 'slate', 'forest'];
 export const FREE_PIECES = ['classic', 'wood', 'tournament'];
@@ -21,25 +22,51 @@ export function awardReview(wallet, { id, date, membership, plies, elapsed, posi
   return 2;
 }
 
-export const wonChallenge = (wallet, date) => wallet.entries.some(entry =>
-  entry.kind === 'challenge' && entry.date === date);
-
-function challengeAttempts(wallet, date) {
-  const stored = wallet.challengeAttempts[date];
-  return Array.isArray(stored) ? stored : stored == null ? [] : [stored];
+function challengeRewardKind(round) {
+  return round === 'rematch' ? 'challenge-rematch' : 'challenge';
 }
 
-export function startChallenge(wallet, date, id) {
-  const attempts = challengeAttempts(wallet, date);
-  if (wonChallenge(wallet, date) || attempts.includes(id)) return false;
-  wallet.challengeAttempts[date] = [...attempts, id];
+export const wonChallenge = (wallet, date, round = 'daily') => wallet.entries.some(entry =>
+  entry.kind === challengeRewardKind(round) && entry.date === date);
+
+export const boughtRematch = (wallet, date) => wallet.entries.some(entry =>
+  entry.kind === 'challenge-rematch-purchase' && entry.date === date);
+
+export function buyRematch(wallet, date) {
+  if (!wonChallenge(wallet, date) || boughtRematch(wallet, date) || balance(wallet) < REMATCH_COST) return false;
+  wallet.entries.push({ kind: 'challenge-rematch-purchase', date, coins: -REMATCH_COST });
   return true;
 }
 
-export function awardChallenge(wallet, { date, id, level, result, ended }) {
+export function availableChallengeRound(wallet, date) {
+  if (!wonChallenge(wallet, date)) return 'daily';
+  if (boughtRematch(wallet, date) && !wonChallenge(wallet, date, 'rematch')) return 'rematch';
+  return null;
+}
+
+function challengeAttempts(wallet, date, round) {
+  const stored = round === 'rematch' ? wallet.rematchAttempts?.[date] : wallet.challengeAttempts[date];
+  return Array.isArray(stored) ? stored : stored == null ? [] : [stored];
+}
+
+export function triedChallenge(wallet, date, round) {
+  return challengeAttempts(wallet, date, round).length > 0;
+}
+
+export function startChallenge(wallet, date, id, round = 'daily') {
+  if (availableChallengeRound(wallet, date) !== round) return false;
+  const attempts = challengeAttempts(wallet, date, round);
+  if (attempts.includes(id)) return false;
+  const byDate = round === 'rematch' ? (wallet.rematchAttempts ||= {}) : wallet.challengeAttempts;
+  byDate[date] = [...attempts, id];
+  return true;
+}
+
+export function awardChallenge(wallet, { date, id, level, result, ended, challengeRound = 'daily' }) {
   if (ended || result !== 'win' || level !== lineup(date).challenge ||
-      wonChallenge(wallet, date) || !challengeAttempts(wallet, date).includes(id)) return 0;
-  wallet.entries.push({ kind: 'challenge', date, coins: CHALLENGE_REWARD });
+      availableChallengeRound(wallet, date) !== challengeRound ||
+      !challengeAttempts(wallet, date, challengeRound).includes(id)) return 0;
+  wallet.entries.push({ kind: challengeRewardKind(challengeRound), date, coins: CHALLENGE_REWARD });
   return CHALLENGE_REWARD;
 }
 

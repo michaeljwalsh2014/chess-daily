@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { awardChallenge, awardReview, awardStreak, balance, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { awardChallenge, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 const launch = '2026-12-04';
 
@@ -64,4 +64,31 @@ test('streak and purchase events update the wallet once', () => {
   assert.equal(balance(wallet), 3);
   assert.equal(awardStreak(wallet, { ...streak, date: '2026-12-11', current: 14 }), 15);
   assert.equal(balance(wallet), 18);
+});
+
+test('one paid rematch unlocks after a daily win, retries freely, and pays only once', () => {
+  const wallet = newWallet();
+  const game = { date: launch, id: 1, level: 10, result: 'win' };
+  const rematch = { ...game, id: 2, challengeRound: 'rematch' };
+  assert.equal(buyRematch(wallet, launch), false);
+  assert.equal(startChallenge(wallet, launch, 2, 'rematch'), false);
+  assert.equal(startChallenge(wallet, launch, 1), true);
+  assert.equal(awardChallenge(wallet, game), 5);
+  assert.equal(availableChallengeRound(wallet, launch), null);
+  assert.equal(buyRematch(wallet, launch), true);
+  assert.equal(balance(wallet), 2);
+  assert.equal(boughtRematch(wallet, launch), true);
+  assert.equal(buyRematch(wallet, launch), false);
+  assert.equal(availableChallengeRound(wallet, launch), 'rematch');
+  assert.equal(startChallenge(wallet, launch, 2, 'rematch'), true);
+  assert.equal(awardChallenge(wallet, game), 0);
+  assert.equal(awardChallenge(wallet, { ...rematch, result: 'loss' }), 0);
+  assert.equal(startChallenge(wallet, launch, 3, 'rematch'), true);
+  assert.equal(balance(wallet), 2);
+  assert.equal(awardChallenge(wallet, { ...rematch, id: 3 }), 5);
+  assert.equal(awardChallenge(wallet, rematch), 0);
+  assert.equal(buyRematch(wallet, launch), false);
+  assert.equal(availableChallengeRound(wallet, launch), null);
+  assert.equal(availableChallengeRound(wallet, '2026-12-05'), 'daily');
+  assert.equal(balance(wallet), 7);
 });

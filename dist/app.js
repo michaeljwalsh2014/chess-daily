@@ -1,6 +1,6 @@
 import {loadMembershipInvite} from './membership-invite.js';
 import {lineup,rewardDate} from './daily-lineup.js';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,awardReview,startChallenge,awardChallenge,wonChallenge,CHALLENGE_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-challenge-retries';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,awardReview,startChallenge,awardChallenge,wonChallenge,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-daily-rematch';
 import {recommendedBotKeys, recommendationRatings} from './bot-recommendations.js?v=20261126-ironfin';
 import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameFinished, celebrateGoal} from './daily-goals.js?v=20261204-earned-goals';
 import {forcedMateLine} from './puzzle-mate.js';
@@ -372,17 +372,19 @@ function membershipPage() {
 
 function coinsPage() {
   const wallet = readWallet();
-  const names = { review: 'Game review', challenge: 'Beat the Bot', streak: 'Seven-day streak' };
+  const names = { review: 'Game review', challenge: 'Beat the Bot', streak: 'Seven-day streak',
+    'challenge-rematch': 'Beat the Bot rematch win', 'challenge-rematch-purchase': 'Beat the Bot rematch purchase' };
   const date = rewardDate();
   const earned = wonChallenge(wallet, date);
+  const rematchReady = availableChallengeRound(wallet, date) === 'rematch';
   const member = hasPlan('unlimited_reviews');
   return `<div class="simple-home"><h1>Coins</h1>
     <section class="panel section-space row wrap"><h2>${fmt(balance(wallet))} coins</h2><button class="button primary" data-goto="store">Visit store</button></section>
     <section class="panel section-space"><h2>How to earn coins</h2>
       <div class="coin-earning-list">
         <div class="coin-earning-row row wrap"><div><h3>Beat the Bot <span class="badge">+${CHALLENGE_REWARD} coins</span></h3>
-          <p>${earned ? 'You earned today’s reward.' : 'Win the daily challenge. You can retry until you win.'}</p></div>
-          <button class="button secondary" data-goto="challenge">${earned ? 'View challenge' : 'Play today’s bot'}</button></div>
+          <p>${rematchReady ? 'Your rematch is ready. Win to earn another reward.' : earned ? 'You earned today’s daily reward.' : 'Win the daily challenge. You can retry until you win.'}</p></div>
+          <button class="button secondary" data-goto="challenge">${rematchReady ? 'Play rematch' : earned ? 'View challenge' : 'Play today’s bot'}</button></div>
         <div class="coin-earning-row row wrap"><div><h3>Review a game <span class="badge">+2 coins</span></h3>
           <p>Spend 30 active seconds reviewing a game longer than 10 moves. ${member ? 'Unlimited qualifying reviews.' : `${reviewCount(wallet,date)} of ${FREE_REVIEW_LIMIT} rewards claimed today.`}</p></div>
           <button class="button secondary" data-review-games>Choose a game</button></div>
@@ -396,10 +398,24 @@ function coinsPage() {
       : '<p>Your rewards and purchases will appear here.</p>'}</section></div>`;
 }
 
+function rematchOfferHTML(wallet, date) {
+  const purchased = boughtRematch(wallet, date);
+  const completed = wonChallenge(wallet, date, 'rematch');
+  const eligible = wonChallenge(wallet, date);
+  const affordable = balance(wallet) >= REMATCH_COST;
+  return `<section class="panel section-space row wrap"><div><h2>Beat the Bot rematch</h2>
+    <p>After your daily win, spend ${REMATCH_COST} coins to face today’s bot again. The rematch win earns ${CHALLENGE_REWARD} coins.</p>
+    <p class="fine">One rematch purchase per day. Retry after any loss.</p></div>
+    ${purchased ? completed ? '<span class="badge">Rematch won</span>' : '<button class="button primary" data-goto="challenge">Play rematch</button>'
+      : `<button class="button primary" data-buy-rematch="${date}" ${eligible && affordable ? '' : 'disabled'}>${!eligible ? 'Win today’s challenge first' : !affordable ? 'Not enough coins' : `Buy rematch for ${REMATCH_COST} coins`}</button>`}
+    </section>`;
+}
+
 function storePage() {
   const wallet = readWallet();
   const coins = balance(wallet);
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available. Bot offers change daily at midnight Central time.</p>
+    ${rematchOfferHTML(wallet, rewardDate())}
     ${Object.entries(STORE_UNLOCKS).map(([id, offer]) => {
       const owned = ownsUnlock(wallet, id);
       const included = hasPlan(offer.entitlement);
@@ -418,17 +434,23 @@ function storePage() {
 function challengePage() {
   const date = rewardDate();
   const wallet = readWallet();
-  const attempted = wallet.challengeAttempts[date] != null;
+  const round = availableChallengeRound(wallet, date);
+  const rematch = round === 'rematch';
+  const rematchWon = wonChallenge(wallet, date, 'rematch');
   const active = state.match?.kind === 'daily-challenge' && !state.match.result;
-  const won = wonChallenge(wallet, date);
-  return `<div class="simple-home"><h1>Beat the Bot</h1>
+  const message = round ? `Win to earn +${CHALLENGE_REWARD} coins`
+    : rematchWon ? `+${CHALLENGE_REWARD} coins earned from your rematch`
+    : `+${CHALLENGE_REWARD} coins earned from today’s challenge`;
+  return `<div class="simple-home"><h1>${rematch ? 'Beat the Bot rematch' : 'Beat the Bot'}</h1>
     <section class="panel section-space"><h2>${LEVELS[lineup(date).challenge].name}</h2>
-      <p class="challenge-reward" role="status">${won ? `+${CHALLENGE_REWARD} coins earned today` : `Win to earn +${CHALLENGE_REWARD} coins`}</p>
-      <p>Try as many times as you need. The first win pays once per day.</p>
+      <p class="challenge-reward" role="status">${message}</p>
+      <p>${round ? 'Retry after a loss. The first win earns the reward.' :
+        rematchWon ? 'You’ve won both challenges today.' : `A rematch costs ${REMATCH_COST} coins in the Store.`}</p>
       <p class="fine">10 minutes per player · Resets at midnight Central time</p>
-      ${won ? '<button class="button secondary" data-goto="coins">View coins</button>'
-        : active ? '<button class="button primary" data-goto="game">Continue challenge</button>'
-        : `<button class="button primary" id="start-daily-challenge">${attempted ? 'Try again' : 'Start daily challenge'}</button>`}
+      ${active ? '<button class="button primary" data-goto="game">Continue challenge</button>'
+        : round ? `<button class="button primary" id="start-daily-challenge">${triedChallenge(wallet, date, round) ? 'Try again' : rematch ? 'Start rematch' : 'Start daily challenge'}</button>`
+        : rematchWon ? '<button class="button secondary" data-goto="coins">View coins</button>'
+        : '<button class="button primary" data-goto="store">Get a rematch in the Store</button>'}
     </section></div>`;
 }
 
@@ -483,6 +505,16 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){if($('#start-daily-challenge'))$('#start-daily-challenge').onclick=startDailyChallenge;
 if($('[data-review-games]'))$('[data-review-games]').onclick=()=>{reviewGameIndex=null;go('games')};
+const rematchButton = $('[data-buy-rematch]');
+if (rematchButton) rematchButton.onclick = async () => {
+  const date = rematchButton.dataset.buyRematch;
+  rematchButton.disabled = true;
+  try {
+    const purchased = await updateWallet(wallet => date === rewardDate() && buyRematch(wallet, date));
+    toast(purchased ? 'Rematch unlocked. Beat today’s bot again to earn coins!' : 'This rematch could not be purchased.');
+  } catch { toast('Your browser could not save the purchase.'); }
+  if (view === 'store') render();
+};
 $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
   const id = button.dataset.buyUnlock, offer = STORE_UNLOCKS[id];
   button.disabled = true;
@@ -590,7 +622,7 @@ function lastGameSetup(){const previous=state.lastGameSetup||(state.games||[]).f
 function syncQuickTimes(){const control=$('#time-control')?.value;$$('[data-quick-time]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quickTime===control)))}
 function challengeRewardHTML(game) {
   if (game.kind !== 'daily-challenge') return '';
-  const won = wonChallenge(readWallet(), game.challengeDate);
+  const won = wonChallenge(readWallet(), game.challengeDate, game.challengeRound);
   const message = won ? `+${CHALLENGE_REWARD} coins earned`
     : game.result === 'win' ? `+${CHALLENGE_REWARD} coins for the win`
     : game.result ? `Try again for +${CHALLENGE_REWARD} coins`
@@ -599,7 +631,7 @@ function challengeRewardHTML(game) {
 }
 
 function gamePage(){settleMatch();const m=state.match;const setup=lastGameSetup(),custom=setup.control.startsWith('custom:');if(!m)return `<div class="simple-home game-setup"><div class="game-setup-intro"><div class="setup-board-heading"><span>Ready to play</span><button class="text-button" data-goto="dashboard">Your checklist →</button></div><div class="game-setup-preview" aria-label="Preview of your selected board and pieces">${boardHTML(new Chess(),{staticBoard:true})}</div></div><div class="panel quick-game-panel"><h1>Play computer</h1><div class="form-grid">${botPicker('game-level','Choose your computer',setup.control,setup.level)}<div class="form-field"><span>Time control</span><div class="bot-picker"><select id="time-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${k===setup.control?'selected':''}>${t.name}</option>`).join('')}${hasPlan('custom_clocks')?`<option value="custom" ${custom?'selected':''}>Custom time…</option>`:''}</select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('game').replace(' hidden',custom?'':' hidden').replace('value="120"','value="'+(custom?setup.control.split(':')[1]:120)+'"')}</div><div class="quick-times" role="group" aria-label="Quick time controls">${['1','5','10'].map(key=>`<button class="button secondary" data-quick-time="${key}" aria-pressed="${setup.control===key}">${key} min</button>`).join('')}</div><button class="button primary" id="start-game">Start game</button><div class="setup-more"><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" data-goto="arena">Bot Arena</button><button class="button secondary" data-goto="games">Game review</button></div></div>${gameReport()}</div>`;
-const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):c;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:displayed.history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise);return `<section class="game-room"><div class="row wrap"><button class="button secondary" data-goto="dashboard">Checklist</button><b>${m.kind==='daily-challenge'?'Beat the Bot · '+LEVELS[m.level].name:end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button></div>${clockHTML(m)}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}<span class="fine">${m.result?esc(resultMessage(m).explanation):m.paused?'Both clocks are stopped.':'Take a breath. Check their threats.'}</span></div><div class="game-board board-wrap">${board}${m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${challengeRewardHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='daily-challenge'&&m.result!=='win'?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button secondary" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':'New game'}</button></div></div>`:''}${m.paused&&!browsing?'<div class="paused-overlay"><button class="button primary" id="resume-game">Resume game</button></div>':''}</div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${m.result?'':`<button class="button secondary" id="resign-game">Resign</button><button class="button secondary" id="save-end-game">Save & finish game</button>${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
+const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):c;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:displayed.history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise);return `<section class="game-room"><div class="row wrap"><button class="button secondary" data-goto="dashboard">Checklist</button><b>${m.kind==='daily-challenge'?(m.challengeRound==='rematch'?'Rematch · ':'Beat the Bot · ')+LEVELS[m.level].name:end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button></div>${clockHTML(m)}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}<span class="fine">${m.result?esc(resultMessage(m).explanation):m.paused?'Both clocks are stopped.':'Take a breath. Check their threats.'}</span></div><div class="game-board board-wrap">${board}${m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${challengeRewardHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='daily-challenge'&&m.result!=='win'?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button secondary" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':'New game'}</button></div></div>`:''}${m.paused&&!browsing?'<div class="paused-overlay"><button class="button primary" id="resume-game">Resume game</button></div>':''}</div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${m.result?'':`<button class="button secondary" id="resign-game">Resign</button><button class="button secondary" id="save-end-game">Save & finish game</button>${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
 function arenaPage(){return `<div class="simple-home arena-setup"><div class="eyebrow">LET THE BOTS PLAY</div><h1>Bot Arena.</h1><p>Choose two opponents and a clock, then watch the game unfold.</p><div class="panel"><div class="form-grid">${botPicker('arena-white','White bot','30s',botListMode==='master'?'4':botListMode==='easy'?'2':['advanced','recommended'].includes(botListMode)?'3':'9')}${botPicker('arena-black','Black bot','30s',botListMode==='master'?'5':botListMode==='easy'?'3':'4')}<div class="form-field full"><span>Time control</span><div class="bot-picker"><select id="arena-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${k==='30s'?'selected':''}>${t.name}</option>`).join('')}<option value="custom">Custom time…</option></select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('arena')}</div><p class="fine">Arena games run locally and do not affect your rating.</p><button class="button primary" id="start-arena">Start arena game</button></div></div>`}
 function arenaPosition(){const c=new Chess();for(const san of arenaMatch.moves)c.move(san);return c}
 function arenaLivePage(){const m=arenaMatch;if(!m)return arenaPage();const c=arenaPosition(),status=m.result?m.result==='finished'?(m.winner?`${m.winner==='w'?'White':'Black'} wins`:'Draw'):m.result==='timeout'?`${m.winner==='w'?'White':'Black'} wins on time`:'Bot engine stopped':m.paused?'Paused':`${m.turn==='w'?LEVELS[m.whiteLevel].name:LEVELS[m.blackLevel].name} is thinking`,outcome=m.result==='finished'?(m.winner?`${m.winner==='w'?'White':'Black'} wins`:'Draw'):m.result==='timeout'?`${m.winner==='w'?'White':'Black'} wins on time`:'Bot engine stopped',reason=m.reason||(m.result==='timeout'?'Time expired':m.result==='error'?'The bot engine stopped unexpectedly':'The game has ended.');return `<section class="arena-room"><div class="row wrap arena-heading"><button class="button secondary" id="arena-exit">Bot Arena</button><b>${controlInfo(m.control).name}</b><button class="button secondary" id="arena-pause" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button></div><div class="arena-status"><h2>${esc(status)}</h2><p class="fine">White: ${esc(LEVELS[m.whiteLevel].name)} · Black: ${esc(LEVELS[m.blackLevel].name)}</p></div><div class="arena-clocks"><div class="game-clock ${m.turn==='w'&&!m.paused&&!m.result?'running':''}"><span>White · ${esc(LEVELS[m.whiteLevel].name)}${botBadges(m.whiteLevel)}</span><b id="arena-white-clock">${m.clock?clockDisplay(m.clock.w):'Untimed'}</b></div><div class="game-clock ${m.turn==='b'&&!m.paused&&!m.result?'running':''}"><span>Black · ${esc(LEVELS[m.blackLevel].name)}${botBadges(m.blackLevel)}</span><b id="arena-black-clock">${m.clock?clockDisplay(m.clock.b):'Untimed'}</b></div></div><div class="game-board board-wrap">${boardHTML(c,{staticBoard:true,last:c.history({verbose:true}).at(-1)})}${m.result?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">ARENA GAME OVER</div><h1>${esc(outcome)}</h1><p>${esc(reason)}</p><button class="button primary" id="arena-result-new">New arena game</button></div></div>`:''}</div>${liveMovesHTML(c,'',materialHTML(c,'White','Black'))}<div class="arena-controls"><button class="button primary" id="arena-new">${m.result?'New arena game':'Stop game'}</button></div></section>`}
@@ -621,14 +653,18 @@ async function startDailyChallenge() {
   settleMatch();
   if (state.match && !state.match.result) return toast('Finish or save your current game first.');
   const date = rewardDate();
-  const game = makeMatch(lineup(date).challenge, '10', { kind: 'daily-challenge', challengeDate: date });
+  const round = availableChallengeRound(readWallet(), date);
+  if (!round) return go('challenge');
+  const game = makeMatch(lineup(date).challenge, '10', {
+    kind: 'daily-challenge', challengeDate: date, challengeRound: round,
+  });
   const button = $('#start-daily-challenge') || $('#retry-daily-challenge');
   if (button) button.disabled = true;
   const startingView = view;
   try {
     const started = await updateWallet(wallet => {
       if (view !== startingView || date !== rewardDate() || (state.match && !state.match.result)) return false;
-      return startChallenge(wallet, date, game.id);
+      return startChallenge(wallet, date, game.id, round);
     });
     if (!started) {
       if (view === startingView) render();
@@ -645,7 +681,7 @@ function payChallenge(game) {
   updateWallet(wallet => awardChallenge(wallet, { ...game, date: game.challengeDate }))
     .then(coins => {
       if (!coins) return;
-      toast(`You beat the bot and earned ${coins} coins!`);
+      toast(game.challengeRound === 'rematch' ? `Rematch won! You earned ${coins} coins.` : `You beat the bot and earned ${coins} coins!`);
       if (['challenge', 'coins', 'store'].includes(view) || view === 'game' && state.match === game) render();
     })
     .catch(() => toast('Your browser could not save the challenge reward.'));
