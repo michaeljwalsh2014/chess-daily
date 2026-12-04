@@ -1,7 +1,7 @@
 import {loadMembershipInvite} from './membership-invite.js';
 import {lineup,rewardDate} from './daily-lineup.js';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-challenge-difficulty';
-import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261204-challenge-difficulty';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-distinct-bots';
+import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261204-distinct-bots';
 import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal} from './daily-goals.js?v=20261204-rapid-win';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -460,13 +460,14 @@ function challengePage() {
         <div class="challenge-difficulty-labels" aria-hidden="true">${Object.values(challengeDifficultyLabels).map(label => `<small>${label}</small>`).join('')}</div>
       </div>` : ''}
       <h2 id="challenge-opponent">${LEVELS[level].name}</h2>
-      <p class="fine">${rematch ? 'Face the same opponent you beat today.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
+      <p class="fine">${active ? 'Finish or save this game before changing difficulty.' :
+        rematch ? 'Face the same opponent you beat today.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
       <p class="challenge-reward" id="challenge-reward" role="status">${message}</p>
       <p>${round ? 'Retry after a loss. The first win earns the reward.' :
         rematchCoins ? 'You’ve won both challenges today.' : `A rematch costs ${REMATCH_COST} coins in the Store.`}</p>
       <p class="fine">10 minutes per player · Resets at midnight Central time</p>
       ${active ? '<button class="button primary" data-goto="game">Continue challenge</button>'
-        : round ? `<button class="button primary" id="start-daily-challenge">${triedChallenge(wallet, date, round) ? 'Try again' : rematch ? 'Start rematch' : 'Start daily challenge'}</button>`
+        : round ? `<button class="button primary" id="start-daily-challenge" data-opponent="${level}" data-normal-opponent="${challengeOpponent(wallet, date, 'daily', 'normal')}">${triedChallenge(wallet, date, round) ? 'Try again' : rematch ? 'Start rematch' : 'Start daily challenge'}</button>`
         : rematchCoins ? '<button class="button secondary" data-goto="coins">View coins</button>'
         : '<button class="button primary" data-goto="store">Get a rematch in the Store</button>'}
     </section></div>`;
@@ -526,8 +527,12 @@ const difficultyControl = $('#challenge-difficulty');
 if (difficultyControl) difficultyControl.oninput = () => {
   challengeDifficulty = challengeDifficulties[difficultyControl.valueAsNumber];
   difficultyControl.setAttribute('aria-valuetext', challengeDifficultyText(challengeDifficulty));
-  const opponent = challengeOpponent(readWallet(), rewardDate(), 'daily', challengeDifficulty);
+  const wallet = readWallet(), date = rewardDate();
+  const opponent = challengeOpponent(wallet, date, 'daily', challengeDifficulty);
   $('#challenge-opponent').textContent = LEVELS[opponent].name;
+  const start = $('#start-daily-challenge');
+  start.dataset.opponent = String(opponent);
+  start.dataset.normalOpponent = String(challengeOpponent(wallet, date, 'daily', 'normal'));
   $('#challenge-reward').textContent = `Win to earn +${CHALLENGE_REWARDS[challengeDifficulty]} coins`;
 };
 if($('#start-daily-challenge'))$('#start-daily-challenge').onclick=startDailyChallenge;
@@ -682,8 +687,11 @@ function makeMatch(level, control, extra = {}) {
 
 function challengeOpponent(wallet, date, round, difficulty) {
   if (round !== 'daily') return rematchOpponent(wallet, date);
-  return assignedChallengeBot(wallet, date, difficulty) ??
-    challengeBotForRating(currentRating() ?? ratingStartingPoint(), difficulty);
+  const rating = currentRating() ?? ratingStartingPoint();
+  const normal = challengeNormalBot(wallet, date, challengeBotForRating(rating));
+  const assigned = assignedChallengeBot(wallet, date, difficulty);
+  return challengeBotFits(assigned, normal, difficulty)
+    ? assigned : challengeBotForRating(rating, difficulty, normal);
 }
 
 async function startDailyChallenge() {
@@ -693,6 +701,8 @@ async function startDailyChallenge() {
   const button = $('#start-daily-challenge') || $('#retry-daily-challenge');
   if (button) button.disabled = true;
   const startingView = view;
+  const shownOpponent = button?.dataset.opponent ? Number(button.dataset.opponent) : null;
+  const shownNormal = button?.dataset.normalOpponent ? Number(button.dataset.normalOpponent) : null;
   const difficulty = startingView === 'game' && state.match?.challengeDate === date
     ? state.match.challengeDifficulty ?? 'normal' : challengeDifficulty;
   try {
@@ -700,11 +710,12 @@ async function startDailyChallenge() {
       if (view !== startingView || date !== rewardDate() || (state.match && !state.match.result)) return null;
       const round = availableChallengeRound(wallet, date);
       if (!round) return null;
-      const level = challengeOpponent(wallet, date, round, difficulty);
+      const level = shownOpponent ?? challengeOpponent(wallet, date, round, difficulty);
+      const normal = shownNormal ?? challengeOpponent(wallet, date, 'daily', 'normal');
       const game = makeMatch(level, '10', {
         kind: 'daily-challenge', challengeDate: date, challengeRound: round, challengeDifficulty: difficulty,
       });
-      return startChallenge(wallet, date, game.id, round, level, difficulty) ? game : null;
+      return startChallenge(wallet, date, game.id, round, level, difficulty, normal) ? game : null;
     });
     if (game) beginMatch(game);
     else if (view === startingView) go('challenge');

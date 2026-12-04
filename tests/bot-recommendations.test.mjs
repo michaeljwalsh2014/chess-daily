@@ -37,3 +37,8 @@ test('the difficulty choices change the opponent for a 600-rated player', () => 
   assert.equal(challengeBotForRating(600, 'normal'), 2);
   assert.equal(challengeBotForRating(600, 'harder'), 3);
 });
+
+test('Harder uses a stronger bot than the assigned Normal opponent after rating changes', () => {
+  assert.equal(challengeBotForRating(850, 'harder'), 10);
+  assert.equal(challengeBotForRating(850, 'harder', 10), 12);
+});

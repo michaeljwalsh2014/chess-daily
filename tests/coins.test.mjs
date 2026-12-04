@@ -137,3 +137,13 @@ test('difficulty can change after a loss and the payout comes from the winning a
   assert.equal(awardChallenge(wallet, { date: launch, id: 2, level: 1, result: 'win' }), 3);
   assert.equal(awardChallenge(wallet, { date: launch, id: 1, level: 3, result: 'win' }), 0);
 });
+
+test('a saved Harder opponent can be repaired without invalidating the older attempt', () => {
+  const wallet = newWallet();
+  assert.equal(startChallenge(wallet, launch, 1, 'daily', 10, 'harder'), true);
+  assert.equal(startChallenge(wallet, launch, 2, 'daily', 10, 'normal'), true);
+  assert.equal(startChallenge(wallet, launch, 3, 'daily', 10, 'harder', 10), false);
+  assert.equal(startChallenge(wallet, launch, 3, 'daily', 12, 'harder', 10), true);
+  assert.equal(assignedChallengeBot(wallet, launch, 'harder'), 12);
+  assert.equal(awardChallenge(wallet, { id: 1, date: launch, level: 10, result: 'win' }), 8);
+});

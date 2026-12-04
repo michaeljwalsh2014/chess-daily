@@ -14,10 +14,10 @@ function closestChallengeBot(candidates, target, fallback) {
   return best;
 }
 
-export function challengeBotForRating(rating, difficulty = 'normal') {
+export function challengeBotForRating(rating, difficulty = 'normal', assignedNormal) {
   const estimate = Number.isFinite(rating) && rating > 0 ? rating : 400;
   const reachable = challengeBots.filter(level => recommendationRatings[level] <= estimate + 300);
-  const normal = closestChallengeBot(reachable, estimate + 150, challengeBots[0]);
+  const normal = assignedNormal ?? closestChallengeBot(reachable, estimate + 150, challengeBots[0]);
   const normalRating = recommendationRatings[normal];
   if (difficulty === 'easier') {
     const easier = challengeBots.filter(level => recommendationRatings[level] < normalRating);
