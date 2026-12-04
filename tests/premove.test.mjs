@@ -15,7 +15,7 @@ test('queued destinations are highlighted while the knight stays on its current 
     state:{match:m},match:()=>gameFrom(m),pendingPremoves,premoveBoard,queuePremove,
     liveHistoryStep:null,selectedSquare:null,gameSelection:null,premovesEnabled:true,
     dragDropInProgress:false,settleMatch:()=>false,save(){},render(){},renderGameBoardSelection(){},
-    esc:String,names:{n:'knight'},pieceTheme:'classic',pieceURL:(_,color,type)=>color+type+'.svg',
+    esc:String,names:{n:'knight'},effectivePieceTheme:()=> 'classic',pieceURL:(_,color,type)=>color+type+'.svg',
   });
   vm.runInContext(source.slice(source.indexOf('function boardHTML('),source.indexOf('function sessionHeader(')),ctx);
   vm.runInContext(source.slice(source.indexOf('function premoveSource('),source.indexOf('function bindGameBoard(')),ctx);
@@ -31,4 +31,57 @@ test('queued destinations are highlighted while the knight stays on its current 
   const canceled=board();
   assert.match(square(canceled,'g1'),/White knight.*wn\.svg/);
   assert.doesNotMatch(square(canceled,'f3'),/premove/);
+});
+
+test('a quick drop uses the release square even without a pointermove',()=>{
+  const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+  const start=source.indexOf("function handleBoardSquare(");
+  const end=source.indexOf("document.addEventListener('pointercancel'",start);
+  const board={},origin={dataset:{square:'g1'}},drop={dataset:{square:'f3'},closest:()=>board};
+  const dragGesture={pointer:1,board,square:origin,from:'g1',x:0,y:0,centerX:0,centerY:0};
+  let onRelease,move;
+  const ctx=vm.createContext({
+    document:{addEventListener(_,handler){onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
+    dragGesture,clearDrag:()=>dragGesture,view:'game',suppressBoardClick:false,dragDropInProgress:false,
+    gameSelection:null,setTimeout(){},handleGameSquare(to){move={from:ctx.gameSelection,to}},
+  });
+  vm.runInContext(source.slice(start,end),ctx);
+  onRelease({pointerId:1,clientX:10,clientY:12});
+  assert.deepEqual(move,{from:'g1',to:'f3'});
+  assert.equal(ctx.suppressBoardClick,true);
+});
+
+test('the held piece follows its played premove while capture stays on the original square',()=>{
+  const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+  const originalSquare={},dragGesture={from:'g1',piece:'n',square:originalSquare};
+  const ctx=vm.createContext({dragGesture,view:'game'});
+  vm.runInContext(source.slice(source.indexOf('function followPlayedPremove('),source.indexOf('function renderGameDuringDrag(')),ctx);
+  vm.runInContext("followPlayedPremove({from:'g1',to:'f3'},'Nf3')",ctx);
+  assert.equal(dragGesture.from,'f3');
+  assert.equal(dragGesture.square,originalSquare);
+});
+
+
+test('fast practice drops use the piece center and the correct move handler',()=>{
+  const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+  const start=source.indexOf('function handleBoardSquare(');
+  const end=source.indexOf("document.addEventListener('pointercancel'",start);
+  const board={};
+  const square=name=>({dataset:{square:name},closest:()=>board});
+  const origin=square('g1'),intended=square('f3'),neighbor=square('g3');
+  const dragGesture={pointer:1,board,square:origin,from:'g1',x:68,y:160,centerX:52,centerY:160};
+  for(const [view,handler] of [['training','trySquare'],['learn','lessonSquare'],['endgame-demo','endgameTrySquare']]){
+    let onRelease,move;
+    const ctx=vm.createContext({
+      document:{
+        addEventListener(_,callback){onRelease=callback},
+        elementFromPoint(x){return {closest:()=>x<40?intended:neighbor}},
+      },
+      dragGesture,clearDrag:()=>dragGesture,view,suppressBoardClick:false,dragDropInProgress:false,
+      selectedSquare:null,setTimeout(){},[handler](to){move={from:ctx.selectedSquare,to}},
+    });
+    vm.runInContext(source.slice(start,end),ctx);
+    onRelease({pointerId:1,clientX:48,clientY:80});
+    assert.deepEqual(move,{from:'g1',to:'f3'},view);
+  }
 });

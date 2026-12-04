@@ -21,6 +21,34 @@ export function positionKey(fen){return fen.split(' ').slice(0,2).join(' ')}
 export function lessonFor(state,skill,puzzle){const used=new Set(state.sessions.filter(s=>s.version===2).map(s=>s.lessonId));for(let i=0;i<LESSONS[skill].length;i++)if(!used.has(skill+'-'+i))return {id:skill+'-'+i,title:LESSONS[skill][i][0],body:LESSONS[skill][i][1]};return {id:'position-'+puzzle.id,title:'Find the '+({forks:'double attack',pins:'pinned defender',checkmates:'mating pattern',calculation:'forcing sequence'}[skill]),body:SKILLS[skill].description+' This is a fresh position from a real game. '+SKILLS[skill].tip};}
 export function weekKey(now=new Date()){const d=new Date(now);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return localDate(d)}
 export function localDate(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+export function practiceDates(checks, now = new Date()) {
+  const today = localDate(now);
+  const days = [];
+  for (const [key, goals] of Object.entries(checks ?? {})) {
+    if (!/^daily:\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+    if (!goals || !Object.values(goals).includes(true)) continue;
+    const date = key.slice(6);
+    const day = Date.parse(date);
+    if (date <= today && Number.isFinite(day) && new Date(day).toISOString().slice(0, 10) === date) days.push(date);
+  }
+  return days.sort();
+}
+export function dailyStreak(checks, now = new Date()) {
+  const dayLength = 86400000;
+  const today = Date.parse(localDate(now));
+  const days = practiceDates(checks, now).map(date => Date.parse(date));
+  let previous = -Infinity;
+  let run = 0;
+  let best = 0;
+  for (const day of days) {
+    run = day === previous + dayLength ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  const completedToday = previous === today;
+  const current = completedToday || previous === today - dayLength ? run : 0;
+  return { current, best, completedToday };
+}
 export function normalize(raw){const base={schema:2,sessions:[],ratings:[],checks:{},seen:[],seenPositions:[],profile:null,coach:null,active:null};if(!raw)return base;const s={...base,...raw,schema:2};s.sessions=Array.isArray(s.sessions)?s.sessions:[];s.ratings=Array.isArray(s.ratings)?s.ratings:[];if(!Array.isArray(s.seen))s.seen=[];if(!Array.isArray(s.seenPositions))s.seenPositions=[];return s;}
 export function validBackup(x,bankIds){
   const dateOK=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);

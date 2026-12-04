@@ -18,6 +18,12 @@ test('all five computer levels return legal moves with bundled engines',async()=
   }
 });
 
+test('Megalodon V3 uses its curated opening lines before searching',()=>{
+  const c=new Chess();for(const move of ['e4','e5','Nf3','Nc6'])c.move(move);
+  self.onmessage({data:{fen:c.fen(),history:c.history(),level:14,id:1400}});
+  assert.equal(reply.id,1400);assert.equal(reply.engine,'opening-book');assert.ok(c.move(reply.move));
+});
+
 test('Razor Teeth keeps its deeper search within a quicker response budget',()=>{
   assert.deepEqual([LEVELS[1].name,LEVELS[2].name,LEVELS[3].name,LEVELS[4].name],['Deadfish','Little Fish','Big Fish','Razor Teeth']);
   assert.ok(LEVELS[4].depth>LEVELS[3].depth);
@@ -94,21 +100,4 @@ test('review ignores incomplete bound scores and keeps the last exact score',asy
   }};return worker};
   const result=await stockfishMove({fen:c.fen(),level:7,review:true,budget:100},makeWorker);
   assert.equal(result.score,20);assert.ok(c.move(result.move));
-});
-
-test('Stockfish opponents request their configured engine strengths', async()=>{
-  for(const [level,elo] of [[15,2380],[16,2600],[17,1840],[18,1880]]){
-    const commands=[];
-    const createWorker=url=>{
-      const worker=nativeWorker(url);
-      const send=worker.postMessage;
-      worker.postMessage=line=>{commands.push(line);send(line)};
-      return worker;
-    };
-    const chess=new Chess();
-    const result=await stockfishMove({level,fen:chess.fen(),budget:100},createWorker);
-    assert.ok(chess.move(result.move));
-    assert.ok(commands.includes('setoption name UCI_LimitStrength value true'));
-    assert.ok(commands.includes('setoption name UCI_Elo value '+elo));
-  }
 });

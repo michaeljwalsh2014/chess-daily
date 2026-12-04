@@ -60,9 +60,11 @@ function evaluate(chess) {
     }
     for(const rook of pieces.filter(p=>p.type==='r'))if(!pawns.some(p=>p.square[0]===rook.square[0]))whiteScore+=sign*14;
     if(!endgame){const king=pieces.find(p=>p.type==='k');if(king){const kf='abcdefgh'.indexOf(king.square[0]),kr=Number(king.square[1]);for(const pawn of pawns){const df=Math.abs('abcdefgh'.indexOf(pawn.square[0])-kf),dr=color==='w'?Number(pawn.square[1])-kr:kr-Number(pawn.square[1]);if(df<=1&&dr===1)whiteScore+=sign*12;}if(kf>=2&&kf<=5)whiteScore-=sign*28;
-      const enemy=pieces.filter(p=>p.type!=='k'&&p.color!==color);
+      const enemyColor=color==='w'?'b':'w',enemy=pieces.filter(p=>p.type!=='k'&&p.color===enemyColor);
       let pressure=0;for(const attacker of enemy){const df=Math.abs('abcdefgh'.indexOf(attacker.square[0])-kf),dr=Math.abs(Number(attacker.square[1])-kr);if(Math.max(df,dr)<=2)pressure+=attacker.type==='q'?3:attacker.type==='r'?2:1;}
-      whiteScore-=sign*Math.min(48,pressure*6);}}
+      let attackedZone=0;for(let df=-1;df<=1;df++)for(let dr=-1;dr<=1;dr++){const file=kf+df,rank=kr+dr;if(file>=0&&file<8&&rank>=1&&rank<=8&&chess.isAttacked(`${'abcdefgh'[file]}${rank}`,enemyColor))attackedZone++;}
+      let missingShield=0;for(let file=Math.max(0,kf-1);file<=Math.min(7,kf+1);file++){const protectedByPawn=pawns.some(p=>p.square[0]==='abcdefgh'[file]&&(color==='w'?Number(p.square[1])>kr&&Number(p.square[1])<=kr+2:Number(p.square[1])<kr&&Number(p.square[1])>=kr-2));if(!protectedByPawn)missingShield++;}
+      whiteScore-=sign*Math.min(110,pressure*6+attackedZone*8+missingShield*5);}}
   }
   if (whiteBishops > 1) whiteScore += 28;
   if (blackBishops > 1) whiteScore -= 28;
@@ -126,7 +128,10 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
   }
 
   function key() {
-    return chess.fen();
+    // The full-move counter does not change the position. Excluding it lets
+    // transpositions share cached scores while retaining the half-move clock
+    // needed to respect the fifty-move draw rule.
+    return chess.fen().split(" ").slice(0, 5).join(" ");
   }
 
   // Keep mate distances independent of the ply where a position entered the
@@ -149,6 +154,8 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       const score = move => {
         const code = moveCode(move);
         let value = code === ttMove ? 1000000 : 0;
+        if (move.san?.includes('#')) value += 100000;
+        else if (move.san?.includes('+')) value += 18000;
         if (move.promotion) value += 80000 + pieceValue[move.promotion];
         if (isCapture(move)) value += 50000 + (pieceValue[move.captured] || 0) * 10 - pieceValue[move.piece];
         if (!isCapture(move) && !move.promotion) {
@@ -183,7 +190,10 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     let moves = chess.moves({ verbose: true });
     if (!inCheck) moves = moves.filter(move => {
       if (isCapture(move) || move.promotion) return true;
-      if (qDepth >= 4) return false;
+      // V3 follows quiet checking sequences farther than the lighter bots.
+      // This is especially useful in queen/rook endgames, where a checking
+      // move can create a promotion threat several plies later.
+      if (qDepth >= (level === 14 ? 8 : 4)) return false;
       chess.move(move);
       let givesCheck;
       try { givesCheck = chess.isCheck(); } finally { chess.undo(); }
@@ -205,15 +215,17 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     return alpha;
   }
 
-  function search(depth, alpha, beta, ply) {
+  function search(depth, alpha, beta, ply, extensions = 0) {
     nodes++;
     timeCheck();
     if (chess.isDraw()) return 0;
     if (depth <= 0) return quiescence(alpha, beta, ply);
 
     const inCheck = chess.isCheck();
-    // Extend checked nodes so the search evaluates the full forced reply.
-    if (inCheck && depth > 0 && depth < 32) depth++;
+    // Follow forcing checks, but cap extensions on each line so a chain of
+    // checks cannot consume the entire clock before the rest of the position
+    // is searched.
+    const extendCheck = inCheck && depth > 0 && extensions < 2;
     const positionKey = key();
     const alphaOriginal = alpha;
     const betaOriginal = beta;
@@ -241,19 +253,19 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
         // small depth reduction, then a full-depth re-search if they challenge
         // the current best. Checks and captures are never reduced.
         const quiet = !inCheck && !isCapture(move) && !move.promotion && !chess.isCheck();
-        const childDepth = depth - 1;
+        const childDepth = depth - 1 + (extendCheck ? 1 : 0);
         const reduction = quiet && depth >= 4 && moveIndex >= 5
           ? (depth >= 5 && moveIndex >= 6 ? 2 : 1)
           : 0;
         if (moveIndex === 0) {
-          score = -search(childDepth, -beta, -alpha, ply + 1);
+          score = -search(childDepth, -beta, -alpha, ply + 1, extensions + (extendCheck ? 1 : 0));
         } else {
-          score = -search(childDepth - reduction, -alpha - 1, -alpha, ply + 1);
+          score = -search(childDepth - reduction, -alpha - 1, -alpha, ply + 1, extensions + (extendCheck ? 1 : 0));
           if (reduction && score > alpha) {
-            score = -search(childDepth, -alpha - 1, -alpha, ply + 1);
+            score = -search(childDepth, -alpha - 1, -alpha, ply + 1, extensions + (extendCheck ? 1 : 0));
           }
           if (score > alpha && score < beta) {
-            score = -search(childDepth, -beta, -alpha, ply + 1);
+            score = -search(childDepth, -beta, -alpha, ply + 1, extensions + (extendCheck ? 1 : 0));
           }
         }
       } finally {
@@ -298,6 +310,21 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     code: moveCode(move),
     score: 0,
   }));
+  const mateInOne = roots.find(root => root.san.includes('#'));
+  if (mateInOne) return {
+    move: mateInOne.move,
+    san: mateInOne.san,
+    score: mateScore - 1,
+    depth: 1,
+    nodes,
+    engine: 'search',
+    best: mateInOne.san,
+    bestCode: mateInOne.code,
+    actualScore: mateScore - 1,
+    actualMate: 1,
+    loss: 0,
+    stopped: false,
+  };
 
   let completedRoots = roots;
   let partialRoots = [];
@@ -332,16 +359,57 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
   }
 
   if (completedDepth === 0 && partialRoots.length) completedRoots = partialRoots.sort((a,b) => b.score-a.score);
-  const best = completedRoots[0];
-  let candidateRoots = completedRoots;
+  const safetyRoots = completedDepth === 0 && partialRoots.length ? roots : completedRoots;
+  function immediateHangPenalty(root) {
+    const movedPiece = chess.get(root.move.from);
+    if (!movedPiece) return 0;
+    const movedValue = root.move.promotion ? pieceValue[root.move.promotion] : pieceValue[movedPiece.type] || 0;
+    chess.move(root.move);
+    let penalty = 0;
+    try {
+      const replies = chess.moves({ verbose: true });
+      if (replies.some(move => move.san.includes('#'))) return mateScore;
+      if (replies.some(move => move.promotion)) penalty = 4000;
+      if (movedValue < 500) return penalty;
+      const captures = replies.filter(move => move.to === root.move.to && isCapture(move));
+      for (const capture of captures) {
+        const victimValue = pieceValue[capture.captured] || 0;
+        if (victimValue < 300) continue;
+        chess.move(capture);
+        let recaptureValue = 0;
+        try {
+          const recaptures = chess.moves({ verbose: true }).filter(move => move.to === root.move.to && isCapture(move));
+          if (recaptures.length) recaptureValue = Math.max(...recaptures.map(move => pieceValue[move.piece] || 0));
+        } finally {
+          chess.undo();
+        }
+        penalty = Math.max(penalty, Math.max(0, victimValue - recaptureValue));
+      }
+    } finally {
+      chess.undo();
+    }
+    return penalty;
+  }
+
+  let candidateRoots = safetyRoots.map(root => ({ ...root, score: root.score - immediateHangPenalty(root) }));
+  candidateRoots.sort((a, b) => b.score - a.score);
+  const best = candidateRoots[0];
   if ([6, 7, 12, 14].includes(level) && historyMoves.length) {
-    const withoutRepetition = completedRoots.filter(root => {
+    const withoutRepetition = candidateRoots.filter(root => {
       chess.move(root.move);
       const repeats = chess.isThreefoldRepetition();
       chess.undo();
       return !repeats;
     });
     if (withoutRepetition.length) candidateRoots = withoutRepetition;
+  }
+  if (level === 14 && completedDepth > 0) {
+    const avoid = new Set(candidateRoots.filter(root => {
+      const stat = learnedPosition[root.code];
+      return stat && stat.count >= 2 && stat.score <= -2 && candidateRoots[0].score - root.score <= 80;
+    }).map(root => root.code));
+    const alternatives = candidateRoots.filter(root => !avoid.has(root.code));
+    if (alternatives.length) candidateRoots = alternatives;
   }
   let pool = candidateRoots;
   if (level === 1) {
@@ -369,7 +437,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     promising.sort((a,b)=>(learned[b.code].score/learned[b.code].count)-(learned[a.code].score/learned[a.code].count));
     if(promising.length)selected=promising[0];
   }
-  const chosenRoot = chosen == null ? null : completedRoots.find(root => root.san === chosen || root.code === chosen);
+  const chosenRoot = chosen == null ? null : candidateRoots.find(root => root.san === chosen || root.code === chosen);
   const actualScore = chosenRoot?.score ?? best.score;
   const actualMate = Math.abs(actualScore) >= mateScore - 64
     ? Math.sign(actualScore) * (mateScore - Math.abs(actualScore))

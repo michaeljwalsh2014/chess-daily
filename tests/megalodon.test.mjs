@@ -2,9 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Chess} from '../dist/vendor/chess.js';
 import {chooseMove} from '../dist/megalodon-engine.js';
-import {botTiming,LEVELS} from '../dist/game-core.js';
+import {botTiming,CONTROLS,LEVELS} from '../dist/game-core.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {balance, buyUnlock, FREE_BOTS, newWallet, ownsUnlock, STORE_UNLOCKS} from '../dist/coins.js';
 
 test('Megalodon finds immediate checkmate and returns legal moves',()=>{
   const c=new Chess('7k/8/5KQ1/8/8/8/8/8 w - - 0 1');
@@ -21,16 +22,66 @@ test('Megalodon speeds up when low on time',()=>{
   assert.ok(botTiming(12,{b:10}).budget<botTiming(12,{b:60}).budget);
 });
 
-test('Megalodon appears only for ten-minute games',()=>{
-  const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
-  const fragment=source.slice(source.indexOf('const eloLabels='),source.indexOf('function refreshBotSelect('));
-  const ctx=vm.createContext({botListMode:'master',LEVELS,hyperAllowed:control=>['30s','1'].includes(control)});vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
-  for(const arena of [false,true]){
-    assert.ok(ctx.available('10',arena).includes('13'));
-    assert.ok(!ctx.available('10',arena).includes('12'));
-    assert.ok(!ctx.available('10',arena).includes('14'));
+test('Megalodon saves clock time early and allows deeper searches later',()=>{
+  for(const level of [12,13,14]){
+    const budget=(plies,seconds=600)=>botTiming(level,{b:seconds},0,plies).budget;
+    assert.equal(budget(0),3000);
+    assert.equal(budget(7),3000);
+    assert.equal(budget(8),6000);
+    assert.equal(budget(15),6000);
+    assert.equal(budget(16),12000);
+    assert.equal(budget(31),12000);
+    assert.equal(budget(32),20000);
+    assert.equal(budget(7,10),800);
+    assert.equal(budget(40,60),4800);
   }
-  for(const control of ['0','1','5','15+10','30','30s','custom:600'])assert.ok(!ctx.available(control).includes('13'));
+});
+
+test('Megalodon and custom clocks have separate, one-time Store unlocks', () => {
+  const source = fs.readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+  const fragment = source.slice(source.indexOf('function controlInfo('), source.indexOf('function refreshBotSelect('));
+  const wallet = newWallet();
+  const fields = {
+    '#time-control': {value: 'custom'},
+    '#arena-control': {value: 'custom'},
+    '#game-custom-seconds': {value: '60', reportValidity: () => true},
+    '#arena-custom-seconds': {value: '60', reportValidity: () => true},
+  };
+  let member = false;
+  const ctx = vm.createContext({
+    LEVELS, CONTROLS, FREE_BOTS, STORE_UNLOCKS, ownsUnlock,
+    botListMode: 'master', duration: String, hasPlan: () => member,
+    readWallet: () => wallet, toast: () => {}, $: key => fields[key],
+  });
+  vm.runInContext(fragment, ctx);
+  const buy = id => buyUnlock(wallet, {id, date: '2026-12-04'});
+  const otherClocks = Object.keys(CONTROLS).filter(key => key !== '10');
+  for (const arena of [false, true]) {
+    assert.ok(ctx.availableBotKeys('10', arena).includes('13'));
+    for (const control of otherClocks) assert.ok(!ctx.availableBotKeys(control, arena).includes('13'));
+  }
+  assert.equal(ctx.selectedControl('time-control', 'game'), null);
+  assert.equal(ctx.selectedControl('arena-control', 'arena'), null);
+  assert.equal(buy('megalodon_clocks'), false);
+  wallet.entries.push({kind: 'reward', coins: 10});
+  assert.equal(buy('megalodon_clocks'), true);
+  assert.equal(buy('megalodon_clocks'), false);
+  assert.equal(balance(wallet), 5);
+  for (const arena of [false, true]) {
+    for (const control of otherClocks) assert.ok(ctx.availableBotKeys(control, arena).includes('13'));
+  }
+  assert.equal(ctx.selectedControl('time-control', 'game'), null);
+  assert.equal(buy('custom_clocks'), true);
+  assert.equal(buy('custom_clocks'), false);
+  assert.equal(balance(wallet), 0);
+  assert.equal(ctx.selectedControl('time-control', 'game'), 'custom:60');
+  assert.equal(ctx.selectedControl('arena-control', 'arena'), 'custom:60');
+  assert.ok(ctx.availableBotKeys('custom:60').includes('13'));
+  wallet.entries.length = 0;
+  member = true;
+  assert.ok(ctx.availableBotKeys('30s').includes('13'));
+  assert.equal(ctx.selectedControl('time-control', 'game'), 'custom:60');
+  assert.equal(balance(wallet), 0);
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{
@@ -50,10 +101,10 @@ test('training cannot override a clearly stronger capture',()=>{
   assert.equal(r.move.from,'e4');assert.equal(r.move.to,'d5');
 });
 
-test('Megalodon V2 caps its search at one minute and speeds up further as time runs down',()=>{
+test('Megalodon V2 scales its search budget with the remaining clock',()=>{
   assert.equal(botTiming(13,{b:600}).budget,20000);
-  assert.ok(botTiming(13,{b:61}).budget>1500);
-  assert.deepEqual(botTiming('13',{b:60}),{budget:1500,delay:0});
+  assert.deepEqual(botTiming(13,{b:61}),{budget:4880,delay:0});
+  assert.deepEqual(botTiming('13',{b:60}),{budget:4800,delay:0});
   assert.deepEqual(botTiming(13,{b:10}),{budget:800,delay:0});
   assert.deepEqual(botTiming(13,{b:1}),{budget:80,delay:0});
 });

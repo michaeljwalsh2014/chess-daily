@@ -10,6 +10,48 @@ export function moveGrade(analysis, played) {
         : { label: 'Blunder', kind: 'blunder' };
 }
 
+// Compress evaluations near a decided game so mate scores and large leads
+// don't make small changes in practical winning chances look like blunders.
+const reviewOutlook = score => 50 * (1 + Math.tanh(score / 400));
+
+export function reviewPerformanceSummary(game, rows) {
+  const sides = {
+    w: { checked: 0, ahead: 0, mistakes: 0, blunders: 0 },
+    b: { checked: 0, ahead: 0, mistakes: 0, blunders: 0 },
+  };
+  let checked = 0;
+  rows.forEach((row, index) => {
+    const before = index === 0 ? game.startingAnalysis : game.analysis?.[index - 1];
+    const after = game.analysis?.[index];
+    if (before?.reviewVersion !== 3 || after?.reviewVersion !== 3 ||
+        !Number.isFinite(before.score) || !Number.isFinite(after.score)) return;
+
+    const side = sides[row.color];
+    checked++;
+    side.checked++;
+    if (-after.score >= 200) side.ahead++;
+    const played = row.from + row.to + (row.promotion || '');
+    if (before.bestCode === played || row.san.endsWith('#')) return;
+    const loss = reviewOutlook(before.score) - reviewOutlook(-after.score);
+    if (loss >= 18) side.blunders++;
+    else if (loss >= 8) side.mistakes++;
+  });
+
+  const winner = game.result === 'win' ? 'w' : game.result === 'loss' ? 'b' : null;
+  for (const [color, side] of Object.entries(sides)) {
+    const costly = side.mistakes + side.blunders;
+    if (!checked || checked < rows.length || !side.checked) side.label = 'Analyzing…';
+    else if (winner === color && side.ahead > side.checked / 2 && costly / side.checked <= 0.15) {
+      side.label = 'Solid game · converted the advantage';
+    } else if (costly >= 3 || side.blunders >= 2) side.label = 'Several costly moves';
+    else if (costly) side.label = 'A few costly moves';
+    else if (winner && winner !== color && sides[winner].ahead > sides[winner].checked / 2) {
+      side.label = 'Under pressure most of the game';
+    } else side.label = 'Solid game';
+  }
+  return { sides, checked };
+}
+
 export function evaluation(analysis, color) {
   if (!supported(analysis)) return { text: '—', white: 50, description: 'Evaluation pending' };
   const sign = color === 'w' ? 1 : -1;

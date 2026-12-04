@@ -51,6 +51,30 @@ test('V3 quiescence sees a quiet checking move that traps the queen',()=>{
   assert.notEqual(result.san,'Qxg5');
 });
 
+test('V3 learns to avoid a repeatedly losing move when a close alternative exists',()=>{
+  const chess=new Chess();
+  const result=chooseMove(chess.fen(),14,null,1000,{learning:{e2e4:{count:2,score:-2}}});
+  assert.notEqual(result.bestCode,'e2e4');
+});
+
+test('V3 rejects a move that allows immediate checkmate',()=>{
+  const chess=new Chess();
+  const history=['Nc3','Nc6','Nf3','Nf6','d4','d5','a4','a5','h4','h5','Be3','Ng4','Bf4','Bf5','Bxc7','Qxc7','Nxd5','Qd6','Nc3','g6','e4','Qe6','d5','Qd6','dxc6','Qc5','Qd4','bxc6','Qxc5','Bd7','Qd4','Rh6','Qb6','Bg7','Ne2','f5','exf5','gxf5','c4','Rc8','Qxa5','Bxb2','Rb1','Bf6','g3','e5','Qc3','e4','Nfd4','c5','a5','cxd4','Nxd4','Bxd4','Qxd4','Ra6','Rb7','Rd8','Qc3','Raa8','c5','Kf7','c6','Nf6','cxd7','Rab8','Qc4+','Kg6','Rxb8','Rxb8','Qc7','Rb1+','Kd2','Nxd7','Qxd7','Rb2+','Kc1','Rxf2','Bh3','Kh6','Rd1'];
+  for(const san of history)chess.move(san);
+  const result=chooseMove(chess.fen(),14,null,1500,{history});
+  chess.move(result.move);
+  assert.equal(chess.moves({verbose:true}).some(move=>move.san.includes('#')),false,`${result.san} allows ${chess.moves({verbose:true}).filter(move=>move.san.includes('#')).map(move=>move.san).join(', ')}`);
+});
+
+test('V3 avoids promoting when the new queen can be captured immediately',()=>{
+  const chess=new Chess();
+  const history='c4 Nc6 Nf3 Nf6 Nc3 e5 h4 Bd6 Nb5 O-O Nxd6 cxd6 d3 d5 Bg5 dxc4 dxc4 e4 Nd2 d5 Bxf6 gxf6 Qb3 Na5 Qe3 Re8 cxd5 Qxd5 Qg3+ Kh8 b4 Nc6 a3 a5 Rb1 e3 fxe3 axb4 e4 Qd4 axb4 Rxe4 Nxe4 Qxe4 Qd3 f5 Qc3+ Ne5 Rd1 Be6 Qc5 h5 Rh3 Rc8 Qb6 Kg8 Rg3+ Kh7 Qd4 Rc4 Qd8 Ng6 Rg5 Qxh4+ g3 Qh2 b5 Kh6 Qf6 Rg4 Rxg4 hxg4 Rd3 f4 Qd4 fxg3 Qe3+ Kh7 Qxg3 Qh5 Rc3 b6 e4 Ne5 Qe3 Nd7 Rc6 Qh4+ Kd1 g3 Rc7 Qd8 Rc6 Ne5+ Kc1 Nxc6 bxc6 Qc7 Bb5 Bd7 Qc3 g2 Qe3 f6 Kb1 Qh2 cxd7 g1=Q+ Qxg1 Qxg1+ Ka2 Qd4 Kb3 Qd6 Ba4 Qd3+ Kb4 Qxe4+ Kc3 Qd5 Bc2+ Kh6 Ba4 Qa5+ Kb2 b5'.split(' ');
+  for(const san of history)chess.move(san);
+  const result=chooseMove(chess.fen(),14,null,1500,{history});
+  assert.notEqual(result.san,'d8=Q');
+});
+
+
 
 test('finished V3 games are learned from V3 perspective and passed to future moves',()=>{
   const app=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
