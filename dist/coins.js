@@ -13,11 +13,27 @@ export const balance = wallet => wallet.entries.reduce((sum, entry) => sum + ent
 export const reviewCount = (wallet, date) => wallet.entries.filter(entry => entry.kind === 'review' && entry.date === date).length;
 export const reviewedForCoins = (wallet, id) => wallet.entries.some(entry => entry.kind === 'review' && entry.id === id);
 
-export function awardReview(wallet, { id, date, membership, plies, elapsed, positions, annotated }) {
-  if (plies <= 20 || elapsed < 30000 || (positions < 2 && !annotated)) return 0;
+export function qualifiesForReview({ plies, elapsed, positions, annotated }) {
+  return plies > 20 && elapsed >= 30000 && (positions >= 2 || annotated);
+}
+
+export function awardReview(wallet, { id, date, membership, ...activity }) {
+  if (!qualifiesForReview(activity)) return 0;
   if (reviewedForCoins(wallet, id) || (!membership && reviewCount(wallet, date) >= FREE_REVIEW_LIMIT)) return 0;
   wallet.entries.push({ kind: 'review', id, date, coins: 2 });
   return 2;
+}
+
+export const CHECKLIST_REWARD = 3;
+export const checklistGoals = ['puzzles', 'rapid', 'review', 'lesson', 'endgame'];
+
+export const checklistRewardClaimed = (wallet, date) =>
+  wallet.entries.some(entry => entry.kind === 'checklist' && entry.date === date);
+
+export function awardChecklist(wallet, { date, progress }) {
+  if (!checklistGoals.every(goal => progress?.[goal] === true) || checklistRewardClaimed(wallet, date)) return 0;
+  wallet.entries.push({ kind: 'checklist', date, coins: CHECKLIST_REWARD });
+  return CHECKLIST_REWARD;
 }
 
 export function startChallenge(wallet, date, id) {

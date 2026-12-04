@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { awardChallenge, awardReview, awardStreak, balance, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { awardChecklist, checklistGoals, checklistRewardClaimed, awardChallenge, awardReview, awardStreak, balance, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 const launch = '2026-12-04';
 
@@ -59,4 +59,20 @@ test('streak and purchase events update the wallet once', () => {
   assert.equal(balance(wallet), 3);
   assert.equal(awardStreak(wallet, { ...streak, date: '2026-12-11', current: 14 }), 15);
   assert.equal(balance(wallet), 18);
+});
+
+test('the checklist awards three coins once per completed day', () => {
+  const wallet = newWallet();
+  const progress = Object.fromEntries(checklistGoals.map(goal => [goal, true]));
+  for (const goal of checklistGoals) {
+    assert.equal(awardChecklist(wallet, { date: launch, progress: { ...progress, [goal]: false } }), 0);
+  }
+  assert.equal(buyBot(wallet, { level: 15, date: launch }), false);
+  assert.equal(awardChecklist(wallet, { date: launch, progress }), 3);
+  assert.equal(checklistRewardClaimed(wallet, launch), true);
+  assert.equal(awardChecklist(wallet, { date: launch, progress }), 0);
+  const tomorrow = '2026-12-05';
+  assert.equal(checklistRewardClaimed(wallet, tomorrow), false);
+  assert.equal(awardChecklist(wallet, { date: tomorrow, progress }), 3);
+  assert.equal(balance(wallet), 6);
 });
