@@ -431,6 +431,11 @@ function storePage() {
 
 let challengeDifficulty = 'normal';
 const challengeDifficultyLabels = { easier: 'Easier', normal: 'Normal', harder: 'Harder' };
+const challengeDifficulties = Object.keys(challengeDifficultyLabels);
+
+function challengeDifficultyText(difficulty) {
+  return `${challengeDifficultyLabels[difficulty]}, ${CHALLENGE_REWARDS[difficulty]} coins`;
+}
 
 function challengePage() {
   const date = rewardDate();
@@ -448,13 +453,15 @@ function challengePage() {
     : `+${dailyCoins} coins earned from today’s challenge`;
   return `<div class="simple-home"><h1>${rematch ? 'Beat the Bot rematch' : 'Beat the Bot'}</h1>
     <section class="panel section-space">
-      ${round === 'daily' && !active ? `<label class="form-field">Difficulty
-        <select id="challenge-difficulty">${Object.entries(challengeDifficultyLabels).map(([key, label]) =>
-          `<option value="${key}" ${difficulty === key ? 'selected' : ''}>${label} · ${CHALLENGE_REWARDS[key]} coins</option>`).join('')}</select>
-      </label>` : ''}
-      <h2>${LEVELS[level].name}</h2>
+      ${round === 'daily' && !active ? `<div class="settings-field">
+        <label for="challenge-difficulty">Difficulty</label>
+        <input type="range" id="challenge-difficulty" min="0" max="2" step="1"
+          value="${challengeDifficulties.indexOf(difficulty)}" aria-valuetext="${challengeDifficultyText(difficulty)}">
+        <div class="challenge-difficulty-labels" aria-hidden="true">${Object.values(challengeDifficultyLabels).map(label => `<small>${label}</small>`).join('')}</div>
+      </div>` : ''}
+      <h2 id="challenge-opponent">${LEVELS[level].name}</h2>
       <p class="fine">${rematch ? 'Face the same opponent you beat today.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
-      <p class="challenge-reward" role="status">${message}</p>
+      <p class="challenge-reward" id="challenge-reward" role="status">${message}</p>
       <p>${round ? 'Retry after a loss. The first win earns the reward.' :
         rematchCoins ? 'You’ve won both challenges today.' : `A rematch costs ${REMATCH_COST} coins in the Store.`}</p>
       <p class="fine">10 minutes per player · Resets at midnight Central time</p>
@@ -516,10 +523,12 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){
 const difficultyControl = $('#challenge-difficulty');
-if (difficultyControl) difficultyControl.onchange = () => {
-  challengeDifficulty = difficultyControl.value;
-  render();
-  $('#challenge-difficulty')?.focus();
+if (difficultyControl) difficultyControl.oninput = () => {
+  challengeDifficulty = challengeDifficulties[difficultyControl.valueAsNumber];
+  difficultyControl.setAttribute('aria-valuetext', challengeDifficultyText(challengeDifficulty));
+  const opponent = challengeOpponent(readWallet(), rewardDate(), 'daily', challengeDifficulty);
+  $('#challenge-opponent').textContent = LEVELS[opponent].name;
+  $('#challenge-reward').textContent = `Win to earn +${CHALLENGE_REWARDS[challengeDifficulty]} coins`;
 };
 if($('#start-daily-challenge'))$('#start-daily-challenge').onclick=startDailyChallenge;
 if($('[data-review-games]'))$('[data-review-games]').onclick=()=>{reviewGameIndex=null;go('games')};
