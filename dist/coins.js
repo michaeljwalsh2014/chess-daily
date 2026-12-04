@@ -3,6 +3,7 @@ import { lineup } from './daily-lineup.js';
 export const FREE_REVIEW_LIMIT = 3;
 export const CHALLENGE_REWARD = 5;
 export const REMATCH_COST = 3;
+export const REMATCH_REWARD = 4;
 export const FREE_BOTS = [8, 1, 3, 4, 5, 12];
 export const FREE_BOARDS = ['classic', 'green', 'slate', 'forest'];
 export const FREE_PIECES = ['classic', 'wood', 'tournament'];
@@ -26,8 +27,10 @@ function challengeRewardKind(round) {
   return round === 'rematch' ? 'challenge-rematch' : 'challenge';
 }
 
-export const wonChallenge = (wallet, date, round = 'daily') => wallet.entries.some(entry =>
-  entry.kind === challengeRewardKind(round) && entry.date === date);
+export const challengeCoinsEarned = (wallet, date, round = 'daily') => wallet.entries.find(entry =>
+  entry.kind === challengeRewardKind(round) && entry.date === date)?.coins || 0;
+
+export const wonChallenge = (wallet, date, round) => challengeCoinsEarned(wallet, date, round) > 0;
 
 export const boughtRematch = (wallet, date) => wallet.entries.some(entry =>
   entry.kind === 'challenge-rematch-purchase' && entry.date === date);
@@ -62,12 +65,14 @@ export function startChallenge(wallet, date, id, round = 'daily') {
   return true;
 }
 
-export function awardChallenge(wallet, { date, id, level, result, ended, challengeRound = 'daily' }) {
+export function awardChallenge(wallet, { date, id, level, result, ended, challengeRound = 'daily', finishedDate }) {
   if (ended || result !== 'win' || level !== lineup(date).challenge ||
+      (challengeRound === 'rematch' && date !== finishedDate) ||
       availableChallengeRound(wallet, date) !== challengeRound ||
       !challengeAttempts(wallet, date, challengeRound).includes(id)) return 0;
-  wallet.entries.push({ kind: challengeRewardKind(challengeRound), date, coins: CHALLENGE_REWARD });
-  return CHALLENGE_REWARD;
+  const coins = challengeRound === 'rematch' ? REMATCH_REWARD : CHALLENGE_REWARD;
+  wallet.entries.push({ kind: challengeRewardKind(challengeRound), date, coins });
+  return coins;
 }
 
 export function awardStreak(wallet, { date, current, completedToday }) {
