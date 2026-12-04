@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { lineup, rewardDate } from '../dist/daily-lineup.js';
+import { awardChallenge, awardReview, awardStreak, balance, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+
+const launch = '2026-12-04';
+
+test('the shared daily lineup resets at Central midnight', () => {
+  assert.equal(rewardDate(new Date('2026-12-04T05:59:59Z')), '2026-12-03');
+  assert.equal(rewardDate(new Date('2026-12-04T06:00:00Z')), launch);
+  assert.deepEqual(lineup(launch), { challenge: 10, offers: [[19, 12], [16, 15], [17, 15]] });
+  assert.notDeepEqual(lineup('2026-12-05'), lineup(launch));
+  assert.notDeepEqual(lineup('2026-12-06').offers, lineup('2026-12-05').offers);
+});
+
+test('a daily challenge pays once for a win against its assigned bot', () => {
+  const wallet = newWallet();
+  assert.equal(startChallenge(wallet, launch, 1), true);
+  assert.equal(startChallenge(wallet, launch, 2), false);
+  const game = { date: launch, id: 1, level: 10, result: 'win' };
+  assert.equal(awardChallenge(wallet, { ...game, result: 'draw' }), 0);
+  assert.equal(awardChallenge(wallet, { ...game, level: 19 }), 0);
+  assert.equal(awardChallenge(wallet, { ...game, id: 2 }), 0);
+  assert.equal(awardChallenge(wallet, game), 5);
+  assert.equal(awardChallenge(wallet, game), 0);
+  assert.equal(startChallenge(wallet, '2026-12-05', 2), true);
+  assert.equal(balance(wallet), 5);
+});
+
+test('review rewards require play length, active time, and engagement', () => {
+  const wallet = newWallet();
+  const review = { id: '1', date: launch, plies: 21, elapsed: 30000, positions: 2 };
+  assert.equal(awardReview(wallet, { ...review, plies: 20 }), 0);
+  assert.equal(awardReview(wallet, { ...review, elapsed: 29999 }), 0);
+  assert.equal(awardReview(wallet, { ...review, positions: 1 }), 0);
+  assert.equal(awardReview(wallet, review), 2);
+  assert.equal(awardReview(wallet, { ...review, date: '2026-12-05', membership: true }), 0);
+  assert.equal(awardReview(wallet, { ...review, id: '2', positions: 0, annotated: true }), 2);
+  assert.equal(awardReview(wallet, { ...review, id: '3' }), 2);
+  assert.equal(awardReview(wallet, { ...review, id: '4' }), 0);
+  assert.equal(reviewCount(wallet, launch), 3);
+  assert.equal(awardReview(wallet, { ...review, id: '4', membership: true }), 2);
+  assert.equal(awardReview(wallet, { ...review, id: '5', date: '2026-12-05' }), 2);
+  assert.equal(balance(wallet), 10);
+});
+
+test('streak and purchase events update the wallet once', () => {
+  const wallet = newWallet();
+  const streak = { date: launch, current: 7, completedToday: true };
+  assert.equal(buyBot(wallet, { level: 19, date: launch }), false);
+  assert.equal(awardStreak(wallet, { ...streak, current: 6 }), 0);
+  assert.equal(awardStreak(wallet, streak), 15);
+  assert.equal(awardStreak(wallet, streak), 0);
+  assert.equal(awardStreak(wallet, { ...streak, date: '2026-12-05' }), 0);
+  assert.equal(buyBot(wallet, { level: 19, date: launch }), true);
+  assert.equal(buyBot(wallet, { level: 19, date: launch }), false);
+  assert.equal(buyBot(wallet, { level: 17, date: launch }), false);
+  assert.deepEqual(wallet.owned, [19]);
+  assert.equal(balance(wallet), 3);
+  assert.equal(awardStreak(wallet, { ...streak, date: '2026-12-11', current: 14 }), 15);
+  assert.equal(balance(wallet), 18);
+});

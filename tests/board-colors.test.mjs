@@ -10,7 +10,7 @@ const game = new Chess(), preview = {innerHTML: ''};
 const context = vm.createContext({
   Chess, game, $: () => preview, esc: s => s, selectedSquare: null,
   names: {k: 'king', q: 'queen', p: 'pawn', n: 'knight', r: 'rook', b: 'bishop'},
-  pieceURL: () => '#', pieceTheme: 'classic',
+  pieceURL: () => '#', effectivePieceTheme: () => 'classic',
 });
 for (const name of ['boardHTML', 'updateSettingsPreview']) {
   const line = source.split('\n').find(line => line.startsWith('function ' + name + '('));

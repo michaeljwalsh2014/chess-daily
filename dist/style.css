@@ -685,3 +685,6 @@ body.layout-ipad.focus-training .focus-challenge > span {
 }
 @keyframes daily-confetti-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .daily-celebration-card { animation: none; } }
+
+body[data-board-theme=classic] .square{background:#f0d9b5}
+body[data-board-theme=classic] .square.dark{background:#b58863}

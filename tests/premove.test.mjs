@@ -15,7 +15,7 @@ test('queued destinations are highlighted while the knight stays on its current 
     state:{match:m},match:()=>gameFrom(m),pendingPremoves,premoveBoard,queuePremove,
     liveHistoryStep:null,selectedSquare:null,gameSelection:null,premovesEnabled:true,
     dragDropInProgress:false,settleMatch:()=>false,save(){},render(){},renderGameBoardSelection(){},
-    esc:String,names:{n:'knight'},pieceTheme:'classic',pieceURL:(_,color,type)=>color+type+'.svg',
+    esc:String,names:{n:'knight'},effectivePieceTheme:()=> 'classic',pieceURL:(_,color,type)=>color+type+'.svg',
   });
   vm.runInContext(source.slice(source.indexOf('function boardHTML('),source.indexOf('function sessionHeader(')),ctx);
   vm.runInContext(source.slice(source.indexOf('function premoveSource('),source.indexOf('function bindGameBoard(')),ctx);
