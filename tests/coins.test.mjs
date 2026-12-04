@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { awardChallenge, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 const launch = '2026-12-04';
 
@@ -93,4 +93,21 @@ test('one paid rematch unlocks after a daily win, retries freely, and pays only 
   assert.equal(availableChallengeRound(wallet, launch), null);
   assert.equal(availableChallengeRound(wallet, '2026-12-05'), 'daily');
   assert.equal(balance(wallet), 6);
+});
+
+test('a rating-based opponent is fixed across retries and the paid rematch', () => {
+  const wallet = newWallet();
+  assert.equal(assignedChallengeBot(wallet, launch), null);
+  assert.equal(startChallenge(wallet, launch, 1, 'daily', 2), true);
+  assert.equal(assignedChallengeBot(wallet, launch), 2);
+  assert.equal(startChallenge(wallet, launch, 2, 'daily', 3), false);
+  assert.equal(startChallenge(wallet, launch, 2, 'daily', 2), true);
+  const win = { date: launch, id: 2, level: 2, result: 'win' };
+  assert.equal(awardChallenge(wallet, { ...win, level: 10 }), 0);
+  assert.equal(awardChallenge(wallet, win), 5);
+  assert.equal(buyRematch(wallet, launch), true);
+  assert.equal(startChallenge(wallet, launch, 3, 'rematch', 3), false);
+  assert.equal(startChallenge(wallet, launch, 3, 'rematch', 2), true);
+  assert.equal(awardChallenge(wallet, { ...win, id: 3, finishedDate: launch, challengeRound: 'rematch' }), 4);
+  assert.equal(assignedChallengeBot(wallet, '2026-12-05'), null);
 });

@@ -3,6 +3,18 @@ export const recommendationRatings = {
   17: 1675, 12: 1600, 18: 1820, 4: 1700, 5: 1750, 19: 1935, 15: 2000, 16: 2400, 11: 3200,
 };
 
+// These opponents support the challenge's ten-minute clock.
+const challengeBots = [9, 1, 2, 3, 10, 12, 17, 4, 5, 18, 19, 15, 16, 11];
+
+export function challengeBotForRating(rating) {
+  const estimate = Number.isFinite(rating) && rating > 0 ? rating : 400;
+  const reachable = challengeBots.filter(level => recommendationRatings[level] <= estimate + 300);
+  const target = estimate + 150;
+  return reachable.reduce((best, level) =>
+    Math.abs(recommendationRatings[level] - target) < Math.abs(recommendationRatings[best] - target)
+      ? level : best, challengeBots[0]);
+}
+
 export function recommendedBotKeys(available, currentRating, games) {
   let estimate = Number(currentRating) || 1000;
   const baseline = estimate;

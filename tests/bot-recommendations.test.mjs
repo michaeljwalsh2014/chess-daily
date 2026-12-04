@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {recommendedBotKeys} from '../dist/bot-recommendations.js';
+import {recommendedBotKeys, challengeBotForRating} from '../dist/bot-recommendations.js';
 
 test('recommendations start near the entered rating and only offer available bots',()=>{
   assert.deepEqual(recommendedBotKeys(['9','1','2','3','10','8'],700,[]),['2','1','3','8']);
@@ -21,4 +21,13 @@ test('returning players get a stronger option after losses, including against Au
   assert.ok(picks.includes('10'));
   assert.equal(picks.length,5);
   assert.ok(recommendedBotKeys(keys,1500,games).includes('12'));
+});
+
+test('the daily challenge matches the playing level without jumping to a much stronger bot', () => {
+  assert.equal(challengeBotForRating(null), 1);
+  assert.equal(challengeBotForRating(200), 9);
+  assert.equal(challengeBotForRating(600), 2);
+  assert.equal(challengeBotForRating(1100), 10);
+  assert.equal(challengeBotForRating(1600), 5);
+  assert.equal(challengeBotForRating(2150), 16);
 });

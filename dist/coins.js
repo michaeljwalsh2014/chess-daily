@@ -61,17 +61,27 @@ export function triedChallenge(wallet, date, round) {
   return challengeAttempts(wallet, date, round).length > 0;
 }
 
-export function startChallenge(wallet, date, id, round = 'daily') {
+export function assignedChallengeBot(wallet, date) {
+  const assigned = wallet.challengeBots?.[date];
+  if (assigned != null) return assigned;
+  // Earlier wallets used the shared daily opponent. Keep any challenge already started.
+  if (triedChallenge(wallet, date, 'daily') || wonChallenge(wallet, date)) return lineup(date).challenge;
+  return null;
+}
+
+export function startChallenge(wallet, date, id, round = 'daily', level = lineup(date).challenge) {
   if (availableChallengeRound(wallet, date) !== round) return false;
   const attempts = challengeAttempts(wallet, date, round);
-  if (attempts.includes(id)) return false;
+  const assigned = assignedChallengeBot(wallet, date);
+  if (attempts.includes(id) || (assigned != null && assigned !== level)) return false;
+  (wallet.challengeBots ||= {})[date] = level;
   const byDate = round === 'rematch' ? (wallet.rematchAttempts ||= {}) : wallet.challengeAttempts;
   byDate[date] = [...attempts, id];
   return true;
 }
 
 export function awardChallenge(wallet, { date, id, level, result, ended, challengeRound = 'daily', finishedDate }) {
-  if (ended || result !== 'win' || level !== lineup(date).challenge ||
+  if (ended || result !== 'win' || level !== assignedChallengeBot(wallet, date) ||
       (challengeRound === 'rematch' && date !== finishedDate) ||
       availableChallengeRound(wallet, date) !== challengeRound ||
       !challengeAttempts(wallet, date, challengeRound).includes(id)) return 0;

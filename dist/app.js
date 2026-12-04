@@ -1,7 +1,7 @@
 import {loadMembershipInvite} from './membership-invite.js';
 import {lineup,rewardDate} from './daily-lineup.js';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-review-rewards';
-import {recommendedBotKeys, recommendationRatings} from './bot-recommendations.js?v=20261126-ironfin';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-adaptive-challenge';
+import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261204-adaptive-challenge';
 import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal} from './daily-goals.js?v=20261204-rapid-win';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -440,7 +440,8 @@ function challengePage() {
     : rematchCoins ? `+${rematchCoins} coins earned from your rematch`
     : `+${CHALLENGE_REWARD} coins earned from today’s challenge`;
   return `<div class="simple-home"><h1>${rematch ? 'Beat the Bot rematch' : 'Beat the Bot'}</h1>
-    <section class="panel section-space"><h2>${LEVELS[lineup(date).challenge].name}</h2>
+    <section class="panel section-space"><h2>${LEVELS[active ? state.match.level : challengeOpponent(wallet, date)].name}</h2>
+      <p class="fine">Matched to your playing level. The opponent stays the same for retries and your rematch.</p>
       <p class="challenge-reward" role="status">${message}</p>
       <p>${round ? 'Retry after a loss. The first win earns the reward.' :
         rematchCoins ? 'You’ve won both challenges today.' : `A rematch costs ${REMATCH_COST} coins in the Store.`}</p>
@@ -651,28 +652,28 @@ function makeMatch(level, control, extra = {}) {
     seed: Math.floor(Math.random()*0x100000000), ...extra };
 }
 
+function challengeOpponent(wallet, date) {
+  return assignedChallengeBot(wallet, date) ?? challengeBotForRating(currentRating() ?? ratingStartingPoint());
+}
+
 async function startDailyChallenge() {
   settleMatch();
   if (state.match && !state.match.result) return toast('Finish or save your current game first.');
   const date = rewardDate();
-  const round = availableChallengeRound(readWallet(), date);
-  if (!round) return go('challenge');
-  const game = makeMatch(lineup(date).challenge, '10', {
-    kind: 'daily-challenge', challengeDate: date, challengeRound: round,
-  });
   const button = $('#start-daily-challenge') || $('#retry-daily-challenge');
   if (button) button.disabled = true;
   const startingView = view;
   try {
-    const started = await updateWallet(wallet => {
-      if (view !== startingView || date !== rewardDate() || (state.match && !state.match.result)) return false;
-      return startChallenge(wallet, date, game.id, round);
+    const game = await updateWallet(wallet => {
+      if (view !== startingView || date !== rewardDate() || (state.match && !state.match.result)) return null;
+      const round = availableChallengeRound(wallet, date);
+      if (!round) return null;
+      const level = challengeOpponent(wallet, date);
+      const game = makeMatch(level, '10', { kind: 'daily-challenge', challengeDate: date, challengeRound: round });
+      return startChallenge(wallet, date, game.id, round, level) ? game : null;
     });
-    if (!started) {
-      if (view === startingView) render();
-      return;
-    }
-    beginMatch(game);
+    if (game) beginMatch(game);
+    else if (view === startingView) go('challenge');
   } catch {
     if (button?.isConnected) button.disabled = false;
     toast('Your browser could not save the challenge attempt.');
