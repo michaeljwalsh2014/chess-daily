@@ -688,3 +688,10 @@ body.layout-ipad.focus-training .focus-challenge > span {
 
 body[data-board-theme=classic] .square{background:#f0d9b5}
 body[data-board-theme=classic] .square.dark{background:#b58863}
+
+.coin-earning-list{display:grid;gap:0}
+.coin-earning-row{padding:16px 0}
+.coin-earning-row+.coin-earning-row{border-top:1px solid var(--line)}
+.coin-earning-row h3{margin:0 0 6px}
+.coin-earning-row p{margin:0}
+.challenge-reward{font-weight:750}

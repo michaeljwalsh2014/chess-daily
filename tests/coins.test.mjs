@@ -13,17 +13,22 @@ test('the shared daily lineup resets at Central midnight', () => {
   assert.notDeepEqual(lineup('2026-12-06').offers, lineup('2026-12-05').offers);
 });
 
-test('a daily challenge pays once for a win against its assigned bot', () => {
+test('a loss allows another attempt but the first win pays only once per date', () => {
   const wallet = newWallet();
-  assert.equal(startChallenge(wallet, launch, 1), true);
+  // Retain compatibility with an attempt stored by the first release.
+  wallet.challengeAttempts[launch] = 1;
+  const loss = { date: launch, id: 1, level: 10, result: 'loss' };
+  assert.equal(awardChallenge(wallet, loss), 0);
+  assert.equal(startChallenge(wallet, launch, 2), true);
   assert.equal(startChallenge(wallet, launch, 2), false);
-  const game = { date: launch, id: 1, level: 10, result: 'win' };
-  assert.equal(awardChallenge(wallet, { ...game, result: 'draw' }), 0);
-  assert.equal(awardChallenge(wallet, { ...game, level: 19 }), 0);
-  assert.equal(awardChallenge(wallet, { ...game, id: 2 }), 0);
-  assert.equal(awardChallenge(wallet, game), 5);
-  assert.equal(awardChallenge(wallet, game), 0);
-  assert.equal(startChallenge(wallet, '2026-12-05', 2), true);
+  const win = { ...loss, id: 2, result: 'win' };
+  assert.equal(awardChallenge(wallet, { ...win, level: 19 }), 0);
+  assert.equal(awardChallenge(wallet, { ...win, id: 3 }), 0);
+  assert.equal(awardChallenge(wallet, win), 5);
+  assert.equal(awardChallenge(wallet, win), 0);
+  assert.equal(awardChallenge(wallet, { ...win, id: 1 }), 0);
+  assert.equal(startChallenge(wallet, launch, 3), false);
+  assert.equal(startChallenge(wallet, '2026-12-05', 3), true);
   assert.equal(balance(wallet), 5);
 });
 
