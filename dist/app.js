@@ -2,7 +2,7 @@ import {loadMembershipInvite} from './membership-invite.js';
 import {lineup,rewardDate} from './daily-lineup.js';
 import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,awardReview,startChallenge,awardChallenge,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-rematch-expiration';
 import {recommendedBotKeys, recommendationRatings} from './bot-recommendations.js?v=20261126-ironfin';
-import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameFinished, celebrateGoal} from './daily-goals.js?v=20261204-earned-goals';
+import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal} from './daily-goals.js?v=20261204-rapid-win';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -25,7 +25,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US'), duration=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),clockDisplay=n=>n<10?'0:'+String(Math.floor(Math.max(0,n))).padStart(2,'0')+'.'+String(Math.floor(Math.max(0,n)%1*1000)).padStart(3,'0'):duration(Math.floor(n));
 const names={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},glyph={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
-const tasks=[['puzzles','Solve three puzzles','10 min'],['rapid','Play a rapid game','15 + 10'],['review','Review one game','10 min'],['lesson','Learn one skill','10 min'],['endgame','Practice an endgame','10 min']];
+const tasks=[['puzzles','Solve three puzzles','10 min'],['rapid','Win a rapid game','15 + 10'],['review','Review one game','10 min'],['lesson','Learn one skill','10 min'],['endgame','Practice an endgame','10 min']];
 let puzzleAdvanceTimer=null,puzzleAdvanceCount=3;
 const boardThemes={classic:'Classic',green:'Green',blue:'Ocean Blue',slate:'Slate',walnut:'Walnut',sandstone:'Sandstone',forest:'Forest'};
 let appearanceMode='system';try{const saved=localStorage.getItem('chess-appearance');if(['system','light','dark'].includes(saved))appearanceMode=saved}catch{}
@@ -543,7 +543,7 @@ let engine=null,thinking=false,gameSelection=null,job=0,replyTimer=null,reviewGa
 let ratingAnalysisWorker=null,ratingAnalysisToken=0,ratingAnalysisTimer=null,ratingAnalysisBusy=false,ratingAnalysisStatus='';
 function match(){return gameFrom(state.match)}
 function stopEngine(){job++;clearTimeout(replyTimer);engine?.terminate();engine=null;thinking=false;}
-function recordGame(c=match(),ended=false){const m=state.match;if(m.recorded)return;const summary=gameSummary(m);m.id||=Date.now();state.games||=[];state.games.push({...m,moves:[...m.moves],result:ended?'ended':m.result||(c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw'),date:localDate(),checks:summary.checks,lost:summary.lost,recorded:true});m.recorded=true;if(m.kind==='daily-challenge'&&!ended&&m.result==='win')payChallenge(m);if(!ended&&['win','loss','draw'].includes(m.result)){state.megalodonLearning=learnGame(state.megalodonLearning,{moves:m.moves,fen:m.fen,result:m.result,side:'both'})}if(!ended&&m.kind==='endgame'&&m.result==='win'){state.endgamesDone||=[];if(!state.endgamesDone.includes(m.exercise))state.endgamesDone.push(m.exercise);completeDailyGoal('endgame')}else if(!ended&&rapidGameFinished(m,controlInfo(m.control)))completeDailyGoal('rapid');save()}
+function recordGame(c=match(),ended=false){const m=state.match;if(m.recorded)return;const summary=gameSummary(m);m.id||=Date.now();state.games||=[];state.games.push({...m,moves:[...m.moves],result:ended?'ended':m.result||(c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw'),date:localDate(),checks:summary.checks,lost:summary.lost,recorded:true});m.recorded=true;if(m.kind==='daily-challenge'&&!ended&&m.result==='win')payChallenge(m);if(!ended&&['win','loss','draw'].includes(m.result)){state.megalodonLearning=learnGame(state.megalodonLearning,{moves:m.moves,fen:m.fen,result:m.result,side:'both'})}if(!ended&&m.kind==='endgame'&&m.result==='win'){state.endgamesDone||=[];if(!state.endgamesDone.includes(m.exercise))state.endgamesDone.push(m.exercise);completeDailyGoal('endgame')}else if(!ended&&rapidGameWon(m,controlInfo(m.control)))completeDailyGoal('rapid');save()}
 function ratedGames(){return (state.games||[]).filter(g=>g.kind!=='endgame'&&['win','loss','draw'].includes(g.result)&&g.moves?.length).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.id||0)-Number(b.id||0))}
 function gameAnalysisAt(g,step){return step===0?g.startingAnalysis:g.analysis?.[step-1]}
 function puzzleAttempts(){return [...(state.sessions||[]).flatMap(session=>session.results||[]),...(state.active?.results||[])]}

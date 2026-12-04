@@ -25,8 +25,8 @@ export function countPuzzle(state, day, id) {
   return solved.length >= 3;
 }
 
-export function rapidGameFinished(match, timeControl) {
-  if (match.kind !== 'game' || !timeControl || !['win', 'loss', 'draw'].includes(match.result)) return false;
+export function rapidGameWon(match, timeControl) {
+  if (match.kind !== 'game' || !timeControl || match.result !== 'win') return false;
   const estimatedSeconds = timeControl.seconds + 40 * timeControl.increment;
   const minimumMoves = /resigned|time/i.test(match.reason ?? '') ? 10 : 2;
   return estimatedSeconds >= 600 && estimatedSeconds < 3600 && match.moves.length >= minimumMoves;
