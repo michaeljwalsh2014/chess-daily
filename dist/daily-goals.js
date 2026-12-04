@@ -1,0 +1,156 @@
+const UNDO_WINDOW = 30_000;
+
+function activityFor(state, day) {
+  if (state.dailyActivity?.day !== day) {
+    // Older versions allowed manual checkmarks. Start today's goals with tracked activity.
+    state.checks[day] = {};
+    state.dailyActivity = {day, earned: {}, solved: [], announced: {}};
+  }
+  return state.dailyActivity;
+}
+
+export function todayGoals(state, day) {
+  activityFor(state, day);
+  return state.checks[day] ??= {};
+}
+
+export function countPuzzle(state, day, id) {
+  const {solved} = activityFor(state, day);
+  if (solved.includes(id)) return false;
+  solved.push(id);
+  return solved.length >= 3;
+}
+
+export function rapidGameFinished(match, timeControl) {
+  if (match.kind !== 'game' || !timeControl || !['win', 'loss', 'draw'].includes(match.result)) return false;
+  const estimatedSeconds = timeControl.seconds + 40 * timeControl.increment;
+  const minimumMoves = /resigned|time/i.test(match.reason ?? '') ? 10 : 2;
+  return estimatedSeconds >= 600 && estimatedSeconds < 3600 && match.moves.length >= minimumMoves;
+}
+
+export function awardGoal(state, day, goal, now = Date.now()) {
+  const goals = todayGoals(state, day);
+  if (goals[goal]) return null;
+  const {earned, announced} = state.dailyActivity;
+  earned[goal] = now;
+  goals[goal] = true;
+  const count = Object.values(goals).filter(value => value === true).length;
+  if ((count !== 1 && count !== 5) || announced[count]) return 0;
+  announced[count] = true;
+  return count;
+}
+
+export function undoGoal(state, day, currentDay, goal, now = Date.now()) {
+  if (day !== currentDay || state.dailyActivity?.day !== day) return false;
+  const {earned} = state.dailyActivity;
+  const elapsed = now - earned[goal];
+  if (!(elapsed >= 0 && elapsed < UNDO_WINDOW)) return false;
+  delete earned[goal];
+  delete state.checks[day][goal];
+  return true;
+}
+
+let activeCelebration;
+export function celebrateGoal(count, streak) {
+  activeCelebration?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'daily-celebration ' + (count === 5 ? 'daily-celebration-full' : 'daily-celebration-flame');
+  const card = document.createElement('div');
+  card.className = 'daily-celebration-card';
+  card.setAttribute('role', 'status');
+  const title = document.createElement('strong');
+  title.textContent = count === 5 ? 'All five goals complete!' : streak + '-day streak';
+  const detail = document.createElement('span');
+  detail.textContent = count === 5 ? 'Daily checklist complete' : 'One goal complete';
+  card.append(title, detail);
+  overlay.append(card);
+  document.body.append(overlay);
+  activeCelebration = overlay;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducedMotion) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    (count === 5 ? overlay : card).prepend(canvas);
+    animate(canvas, count === 5);
+  }
+  setTimeout(() => {
+    overlay.remove();
+    if (activeCelebration === overlay) activeCelebration = null;
+  }, 2900);
+}
+
+function animate(canvas, confetti) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const bounds = canvas.getBoundingClientRect();
+  const {width, height} = bounds;
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  context.scale(scale, scale);
+
+  const colors = ['#dce99e', '#789c4c', '#ffd778', '#f38664', '#fff2d3', '#7cc9aa'];
+  const pieces = Array.from({length: confetti ? Math.min(155, Math.ceil(width / 5)) : 44}, (_, index) => ({
+    x: Math.random(), y: Math.random(), phase: Math.random() * Math.PI * 2,
+    speed: .55 + Math.random(), size: 3 + Math.random() * 7, color: colors[index % colors.length]
+  }));
+  const start = performance.now();
+
+  function frame(now) {
+    if (!canvas.isConnected) return;
+    const t = (now - start) / 1000;
+    context.clearRect(0, 0, width, height);
+    if (confetti) {
+      for (const piece of pieces) {
+        const x = piece.x * width + Math.sin(t * 2 + piece.phase) * 32;
+        const y = -20 - piece.y * height * .7 + height * (.24 * t + .11 * t * t) * piece.speed;
+        context.save();
+        context.translate(x, y);
+        context.rotate(piece.phase + t * piece.speed * 2.6);
+        context.scale(1, Math.cos(t * 7 * piece.speed + piece.phase));
+        context.fillStyle = piece.color;
+        context.fillRect(-piece.size / 2, -2, piece.size, 4.5);
+        context.restore();
+      }
+    } else {
+      context.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 8; i++) {
+        const base = width * (.08 + i * .12);
+        const wave = Math.sin(t * (6 + i * .21) + i * 2.3);
+        const top = height * (.43 + .18 * wave);
+        const lean = Math.sin(t * 5 + i) * 16;
+        const flame = context.createLinearGradient(0, height, 0, top);
+        flame.addColorStop(0, 'rgba(255,176,65,.58)');
+        flame.addColorStop(.35, 'rgba(234,91,22,.28)');
+        flame.addColorStop(1, 'rgba(228,54,9,.02)');
+        context.fillStyle = flame;
+        context.beginPath();
+        context.moveTo(base - 24, height);
+        context.bezierCurveTo(base - 31, height * .74, base + lean - 5, top + 22, base + lean, top);
+        context.bezierCurveTo(base + lean + 18, top + 25, base + 4, height * .78, base + 28, height);
+        context.fill();
+      }
+      for (const piece of pieces) {
+        const life = (piece.y + t * .9 * piece.speed) % 1;
+        const rise = life * height;
+        const x = width * (.08 + .84 * piece.x) + Math.sin(life * 5 + piece.phase) * 14;
+        const y = height + 6 - rise;
+        const radius = (10 + piece.size * 2.4) * (1 - life) + 2;
+        const glow = context.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, 'rgba(255,229,158,' + (.66 * (1 - life)) + ')');
+        glow.addColorStop(.34, 'rgba(255,134,32,' + (.46 * (1 - life)) + ')');
+        glow.addColorStop(.68, 'rgba(207,52,9,' + (.36 * (1 - life)) + ')');
+        glow.addColorStop(1, 'transparent');
+        context.fillStyle = glow;
+        context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+        if (life > .35 && piece.speed > 1) {
+          context.fillStyle = 'rgba(255,175,86,' + (1 - life) + ')';
+          context.fillRect(x, y - 9, 1.4, 3);
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}

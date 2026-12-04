@@ -650,3 +650,38 @@ body.layout-ipad.focus-training .focus-challenge > span {
 .streak-entries .practiced { background: var(--sage); color: var(--ink); font-weight: 700; }
 .streak-entries .future { opacity: .55; }
 .streak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.daily-goal-label { display: inline-flex; align-items: center; gap: .5rem; }
+.daily-goal-status {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.05rem; height: 1.05rem; border: 1px solid currentColor;
+  border-radius: .31rem; opacity: .55; line-height: 1; font-weight: 750;
+}
+.daily-goal-status.earned { background: #63843c; border-color: #63843c; color: white; opacity: 1; }
+#daily-goal-undo { position: fixed; z-index: 1200; bottom: 1rem; right: 1rem; display: grid; gap: .4rem; max-width: calc(100% - 2rem); }
+.daily-undo-notice {
+  display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding: .65rem .8rem;
+  background: #24372a; color: #fcfaf1; border-radius: .7rem; box-shadow: 0 7px 25px #0003;
+  font-size: .9rem;
+}
+.daily-undo-notice button { color: #e1eeae; background: transparent; border: 0; padding: .3rem; font: inherit; font-weight: 750; cursor: pointer; }
+.daily-celebration { position: fixed; inset: 0; z-index: 1199; display: grid; justify-items: center; align-items: start; padding-top: max(1rem, env(safe-area-inset-top)); pointer-events: none; }
+.daily-celebration-card {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center;
+  min-width: min(18rem, 90vw); padding: 1.2rem 1.6rem 1.4rem; gap: .35rem; border-radius: 1rem;
+  background: radial-gradient(ellipse at bottom, #7d320d, #301810 73%); color: #fff8e8;
+  border: 1px solid #ffb65a88; box-shadow: 0 12px 36px #1b0d0860;
+  animation: daily-celebration-life 2.9s both;
+}
+.daily-celebration-card strong { font-size: clamp(1.35rem, 5vw, 1.85rem); line-height: 1.15; text-shadow: 0 2px 6px #261408; }
+.daily-celebration-card span { font-size: .95rem; font-weight: 650; text-shadow: 0 2px 6px #261408; }
+.daily-celebration-full .daily-celebration-card { background: radial-gradient(ellipse at bottom, #365f41, #152c24 78%); border-color: #a3c77e; }
+.daily-celebration canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.daily-celebration-full canvas { animation: daily-confetti-fade 2.9s both; }
+@keyframes daily-celebration-life {
+  0% { transform: translateY(-12px) scale(.97); opacity: 0; }
+  12%, 82% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-5px); opacity: 0; }
+}
+@keyframes daily-confetti-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .daily-celebration-card { animation: none; } }
