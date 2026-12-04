@@ -1,5 +1,5 @@
 import {recommendedBotKeys, recommendationRatings} from './bot-recommendations.js?v=20261126-ironfin';
-import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameFinished, celebrateGoal} from './daily-goals.js';
+import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameFinished, celebrateGoal} from './daily-goals.js?v=20261204-earned-goals';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -74,10 +74,12 @@ function completeDailyGoal(goal) {
   const milestone = awardGoal(state, day, goal);
   if (milestone === null) return;
   save();
-  showGoalUndo(day, goal);
+  const undoHost = $('#daily-goal-undo');
+  if (!undoHost) return;
+  showGoalUndo(undoHost, day, goal);
   if (milestone) celebrateGoal(milestone, dailyStreak(state.checks).current);
 }
-function showGoalUndo(day, goal) {
+function showGoalUndo(host, day, goal) {
   const notice = document.createElement('div');
   notice.className = 'daily-undo-notice';
   const label = document.createElement('span');
@@ -94,7 +96,7 @@ function showGoalUndo(day, goal) {
     notice.remove();
   };
   notice.append(label, undo);
-  $('#daily-goal-undo').append(notice);
+  host.append(notice);
   setTimeout(() => notice.remove(), 30000);
 }
 function checklistStatus(goal, checks) {
