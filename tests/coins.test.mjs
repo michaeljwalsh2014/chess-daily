@@ -41,12 +41,12 @@ test('review rewards require play length, active time, and engagement', () => {
   assert.equal(awardReview(wallet, review), 2);
   assert.equal(awardReview(wallet, { ...review, date: '2026-12-05', membership: true }), 0);
   assert.equal(awardReview(wallet, { ...review, id: '2', positions: 0, annotated: true }), 2);
-  assert.equal(awardReview(wallet, { ...review, id: '3' }), 2);
+  assert.equal(awardReview(wallet, { ...review, id: '3' }), 0);
   assert.equal(awardReview(wallet, { ...review, id: '4' }), 0);
-  assert.equal(reviewCount(wallet, launch), 3);
+  assert.equal(reviewCount(wallet, launch), 2);
   assert.equal(awardReview(wallet, { ...review, id: '4', membership: true }), 2);
   assert.equal(awardReview(wallet, { ...review, id: '5', date: '2026-12-05' }), 2);
-  assert.equal(balance(wallet), 10);
+  assert.equal(balance(wallet), 8);
 });
 
 test('streak and purchase events update the wallet once', () => {

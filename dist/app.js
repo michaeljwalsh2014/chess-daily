@@ -1,6 +1,6 @@
 import {loadMembershipInvite} from './membership-invite.js';
 import {lineup,rewardDate} from './daily-lineup.js';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,awardReview,startChallenge,awardChallenge,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-rematch-expiration';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARD,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-review-rewards';
 import {recommendedBotKeys, recommendationRatings} from './bot-recommendations.js?v=20261126-ironfin';
 import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal} from './daily-goals.js?v=20261204-rapid-win';
 import {forcedMateLine} from './puzzle-mate.js';
@@ -365,7 +365,7 @@ function selectBoardTheme(theme) {
 function membershipPage() {
   const member = hasPlan('unlimited_reviews');
   return `<div class="simple-home"><h1>Your Plan</h1><p>Current plan <strong>${member ? 'Membership' : 'Free'}</strong></p>
-    <section class="panel section-space"><h2>Free</h2><p>Daily Beat the Bot, six starter bots, and unlimited game replay. Earn two coins on up to three qualifying reviews per day.</p></section>
+    <section class="panel section-space"><h2>Free</h2><p>Daily Beat the Bot, six starter bots, and unlimited game replay. Earn two coins on up to two qualifying reviews per day.</p></section>
     <section class="panel section-space"><h2>Membership</h2><p>All bots, all boards, Glass, Marble and Castle Guard pieces, custom clocks, and two coins for every qualifying game review with no daily cap.</p>
     <p class="fine">${member ? 'Membership is active in this browser.' : 'Open a membership invite link in this browser to activate Membership.'}</p></section></div>`;
 }
@@ -973,45 +973,59 @@ function setReviewStep(step) {
   render();
 }
 
-function updateReviewRewardStatus() {
-  const status = $('#review-reward-status');
-  const button = $('#claim-review-coins');
-  const activity = reviewActivity;
-  if (!status || !button || !activity) return;
-  const game = activity.game;
-  const wallet = readWallet();
-  const maxed = !hasPlan('unlimited_reviews') && reviewCount(wallet, rewardDate()) >= FREE_REVIEW_LIMIT;
-  const paid = reviewedForCoins(wallet, reviewId(game));
-  const time = Math.min(30, Math.floor(activity.elapsed / 1000));
-  const explored = activity.positions.size >= 2 || activity.annotated;
-  const message = paid ? 'You already earned coins for this game.'
-    : game.moves.length <= 20 ? 'Games must be longer than 10 moves to earn coins.'
-    : maxed ? 'You’ve claimed today’s three review rewards. You can still review this game.'
-    : `${time}/30 active seconds · ${explored ? 'Review activity recorded' : 'Explore two positions or draw on the board'}`;
-  if (status.textContent !== message) status.textContent = message;
-  button.disabled = activity.saving || paid || maxed || game.moves.length <= 20 || time < 30 || !explored;
+function reviewRewardDetails(activity) {
+  return {
+    id: reviewId(activity.game), date: rewardDate(), membership: hasPlan('unlimited_reviews'),
+    plies: activity.game.moves.length, elapsed: activity.elapsed,
+    positions: activity.positions.size, annotated: activity.annotated,
+  };
 }
 
-async function completeGameReview() {
+function updateReviewRewardStatus() {
+  const status = $('#review-reward-status');
+  const claim = $('#claim-review-coins');
+  const finish = $('#complete-review');
+  const activity = reviewActivity;
+  if (!status || !claim || !finish || !activity) return;
+  const details = reviewRewardDetails(activity);
+  const wallet = readWallet();
+  const maxed = !details.membership && reviewCount(wallet, details.date) >= FREE_REVIEW_LIMIT;
+  const paid = reviewedForCoins(wallet, details.id);
+  const time = Math.min(30, Math.floor(details.elapsed / 1000));
+  const explored = details.positions >= 2 || details.annotated;
+  const qualified = reviewQualifies(details);
+  const rewardReady = qualified && !paid && !maxed;
+  const message = paid ? 'You already earned coins for this game.'
+    : details.plies <= 20 ? 'Games must be longer than 10 moves to earn coins.'
+    : maxed ? 'You’ve claimed both review rewards today. You can still finish this review.'
+    : rewardReady ? 'Your review qualifies for 2 coins. Either button can claim them.'
+    : `${time}/30 active seconds · ${explored ? 'Review activity recorded' : 'Explore two positions or draw on the board'}`;
+  if (status.textContent !== message) status.textContent = message;
+  claim.disabled = activity.saving || !rewardReady;
+  finish.disabled = activity.saving || !(reviewGoalReady(activity.game) || qualified);
+  const label = rewardReady ? 'Finish review and earn 2 coins' : 'Finish review';
+  if (finish.textContent !== label) finish.textContent = label;
+}
+
+async function completeGameReview({ finish = false } = {}) {
   const activity = reviewActivity;
   if (!activity || activity.saving) return;
   tickReviewActivity();
   const game = activity.game;
+  const details = reviewRewardDetails(activity);
+  const qualified = reviewQualifies(details);
+  if (!qualified && !(finish && reviewGoalReady(game))) return;
   activity.saving = true;
   updateReviewRewardStatus();
   try {
-    const date = rewardDate();
-    const membership = hasPlan('unlimited_reviews');
-    const coins = await updateWallet(wallet => awardReview(wallet, {
-      id: reviewId(game), date, membership, plies: game.moves.length,
-      elapsed: activity.elapsed, positions: activity.positions.size, annotated: activity.annotated,
-    }));
-    if (coins) {
+    const coins = qualified ? await updateWallet(wallet => awardReview(wallet, details)) : 0;
+    if (coins || finish) {
       game.reviewed = true;
       completeDailyGoal('review');
       save();
       checkStreakReward();
-      toast('Game reviewed. You earned 2 coins!');
+      if (finish && view === 'games' && reviewActivity === activity) go('dashboard');
+      toast(coins ? 'Game reviewed. You earned 2 coins!' : 'Game reviewed.');
     }
   } catch { toast('Your browser could not save the review reward.'); }
   finally {
@@ -1090,7 +1104,7 @@ function queueReviewAnalysis(gameIndex,allMoves=false){
     startReviewAnalysis(gameIndex,targetStep,reviewAnalyzeAll,'quick');
   },450);
 }
-function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').onclick=completeGameReview;updateReviewRewardStatus();if($('#review-draw-mode'))$('#review-draw-mode').onclick=()=>{reviewDrawMode=!reviewDrawMode;render()};if($('#review-clear-arrows'))$('#review-clear-arrows').onclick=()=>{reviewDrawings.delete(reviewDrawingKey());render()};if($('#review-alternative'))$('#review-alternative').onclick=()=>setReviewStep(Math.max(0,gameStep-1));
+function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').onclick=()=>completeGameReview();updateReviewRewardStatus();if($('#review-draw-mode'))$('#review-draw-mode').onclick=()=>{reviewDrawMode=!reviewDrawMode;render()};if($('#review-clear-arrows'))$('#review-clear-arrows').onclick=()=>{reviewDrawings.delete(reviewDrawingKey());render()};if($('#review-alternative'))$('#review-alternative').onclick=()=>setReviewStep(Math.max(0,gameStep-1));
   $$('[data-open-game]').forEach(b=>b.onclick=()=>{cancelReviewAnalysis();clearTimeout(reviewIdleTimer);reviewIdleKey='';reviewAttempts.clear();reviewActivity=null;reviewGameIndex=Number(b.dataset.openGame);gameStep=0;reviewAnalyzeAll=true;go('games')});
   if($('#all-games'))$('#all-games').onclick=()=>{cancelReviewAnalysis();reviewActivity=null;reviewGameIndex=null;render()};
   $$('[data-review-step]').forEach(button=>button.onclick=()=>setReviewStep(Number(button.dataset.reviewStep)));
@@ -1098,7 +1112,7 @@ function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').oncli
   if($('#game-prev'))$('#game-prev').onclick=()=>setReviewStep(gameStep-1);
   if($('#game-next'))$('#game-next').onclick=()=>setReviewStep(gameStep+1);
   if($('#game-jump'))$('#game-jump').onchange=e=>setReviewStep(Number(e.target.value));
-  if($('#complete-review'))$('#complete-review').onclick=()=>{const game=state.games[reviewGameIndex];if(!reviewGoalReady(game))return;game.reviewed=true;completeDailyGoal('review');save();cancelReviewAnalysis();go('dashboard');toast('Game reviewed. Take one lesson into your next game.')};
+  if($('#complete-review'))$('#complete-review').onclick=()=>completeGameReview({ finish: true });
   if($('#analyze-move'))$('#analyze-move').onclick=()=>{if(analysisBusy)return;startReviewAnalysis(reviewGameIndex,gameStep,false)};
   if(view==='games'&&reviewGameIndex!=null)queueReviewAnalysis(reviewGameIndex,reviewAnalyzeAll);
 }

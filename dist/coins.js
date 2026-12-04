@@ -1,6 +1,6 @@
 import { lineup } from './daily-lineup.js';
 
-export const FREE_REVIEW_LIMIT = 3;
+export const FREE_REVIEW_LIMIT = 2;
 export const CHALLENGE_REWARD = 5;
 export const REMATCH_COST = 3;
 export const REMATCH_REWARD = 4;
@@ -16,9 +16,14 @@ export const balance = wallet => wallet.entries.reduce((sum, entry) => sum + ent
 export const reviewCount = (wallet, date) => wallet.entries.filter(entry => entry.kind === 'review' && entry.date === date).length;
 export const reviewedForCoins = (wallet, id) => wallet.entries.some(entry => entry.kind === 'review' && entry.id === id);
 
-export function awardReview(wallet, { id, date, membership, plies, elapsed, positions, annotated }) {
-  if (plies <= 20 || elapsed < 30000 || (positions < 2 && !annotated)) return 0;
-  if (reviewedForCoins(wallet, id) || (!membership && reviewCount(wallet, date) >= FREE_REVIEW_LIMIT)) return 0;
+export function reviewQualifies({ plies, elapsed, positions, annotated }) {
+  return plies > 20 && elapsed >= 30000 && (positions >= 2 || annotated);
+}
+
+export function awardReview(wallet, details) {
+  const { id, date, membership } = details;
+  if (!reviewQualifies(details) || reviewedForCoins(wallet, id) ||
+      (!membership && reviewCount(wallet, date) >= FREE_REVIEW_LIMIT)) return 0;
   wallet.entries.push({ kind: 'review', id, date, coins: 2 });
   return 2;
 }
