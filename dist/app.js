@@ -108,7 +108,18 @@ function streakHTML() {
   const { current, best, completedToday } = dailyStreak(state.checks);
   const message = completedToday ? 'Today’s goal is complete.' : 'Complete any daily goal to count today.';
   return `<section class="panel daily-streak" aria-label="Daily streak">
-    <div><strong><span aria-hidden="true">🔥</span> ${current}-day streak</strong><p class="fine">${message}</p></div>
+    <div><strong><svg aria-hidden="true" focusable="false" width="1.3em" height="1.3em" viewBox="0 0 24 24" style="vertical-align:-.27em">
+        <defs>
+          <linearGradient id="daily-streak-heat" x2="0" y2="1">
+            <stop stop-color="#e43609"/>
+            <stop offset="1" stop-color="#ffb041"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#daily-streak-heat)" d="M12 2c1 5-5 7-4 12-2-1-2.5-2.6-2-4-3 3-3.5 7-.7 9.8A9 9 0 0 0 21 14c0-3-1.5-5-3.3-6.5.5 2.2-.4 3.6-1.6 4.5C17 8 14.8 4 12 2Z"/>
+        <path fill="#ffe59e" d="M13 11c.7 3-3.8 4.4-3.8 7.3a3.6 3.6 0 0 0 7.2 0c0-1.5-.7-2.7-1.7-3.5.1 1-.3 1.6-.9 1.9.4-2-.1-4.1-.8-5.7Z"/>
+        <circle cx="6" cy="6.5" r="1" fill="#ffaf56"/>
+        <circle cx="20" cy="4.5" r=".85" fill="#ff8620"/>
+      </svg> ${current}-day streak</strong><p class="fine">${message}</p></div>
     <span class="fine">Best: ${best} ${best === 1 ? 'day' : 'days'}</span>
   </section>`;
 }
