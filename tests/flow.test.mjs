@@ -17,9 +17,31 @@ export function resignationFlow(){state=normalize(null);state.match={moves:['e4'
     if(endgameWorker&&replies[index])endgameWorker.onmessage({data:{move:uci(replies[index])}});
   }
   return {demo:endgameDemo,board:endgamePracticeBoard(),completed:state.endgamesDone};
-}\n`;
+}
+export async function streakRewardFlow() {
+  state = normalize(null);
+  const now = new Date();
+  const date = day => localDate(new Date(now.getFullYear(), now.getMonth() - 1, day));
+  for (let day = 4; day <= 17; day++) state.checks['daily:' + date(day)] = { puzzles: true };
+  const wallet = newWallet();
+  readWallet = () => wallet;
+  let saved;
+  updateWallet = change => {
+    saved = change(wallet);
+    return Promise.resolve(saved);
+  };
+  toast = () => {};
+  view = 'streak';
+  streakScale = 'Days';
+  streakOffset = -1;
+  checkStreakReward();
+  await new Promise(resolve => setImmediate(resolve));
+  checkStreakReward();
+  return { page: streakPage(), store: storePage(), saved, entries: wallet.entries };
+}
+\n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,streakRewardFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -70,4 +92,15 @@ test('Progress uses the picker ratings for Reef Stalker and Chromejaw',()=>{
 test('Progress still uses the saved Auto strength and falls back for unknown opponents',()=>{
   assert.equal(progressForReviewedWin(8,{playerRating:1600}).gameRating,1219);
   assert.equal(progressForReviewedWin(999).gameRating,1210);
+});
+
+
+test('the Streak page marks both reward dates and the Store offers a funded redeemer', async () => {
+  const { page, store, saved, entries } = await streakRewardFlow();
+  assert.equal(saved, 30);
+  assert.deepEqual(entries.map(entry => [entry.date.slice(-2), entry.coins]), [['10', 15], ['17', 15]]);
+  assert.deepEqual([...page.matchAll(/streak-milestone"[^>]*>\s*<span aria-hidden="true">(\d+) ★/g)]
+    .map(match => match[1]), ['10', '17']);
+  assert.equal((page.match(/seven-day streak milestone/g) || []).length, 2);
+  assert.match(store, /data-buy-streak-redeem\s*>Buy for 7 coins/);
 });

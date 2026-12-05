@@ -1,7 +1,7 @@
 import {loadMembershipInvite} from './membership-invite.js?v=20261204-pro-welcome';
 import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-checklist-reward';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-streak-milestones';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating, quickPlayBotLevel} from './bot-recommendations.js?v=20261205-quick-play-matchmaking';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-checklist-confetti';
 import {forcedMateLine} from './puzzle-mate.js';
@@ -18,10 +18,10 @@ import {autoStartingState} from './auto-profile.js?v=20261114-1';
 let lessonStartMode='watch';try{lessonStartMode=localStorage.getItem('chess-lesson-start')==='practice'?'practice':'watch'}catch{}
 let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demonstration-speed'));if([.5,1,1.5,2].includes(speed))demonstrationSpeed=speed}catch{}
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
-import {moveGrade,evaluation,whiteScore,moveInsight} from './review-core.js?v=20261114-26';
+import {moveGrade,evaluation,whiteScore,moveInsight} from './review-core.js?v=20261205-streak-milestones';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
-import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261205-dynamite';
-import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,normalize,validBackup} from './core.js?v=20261202-streak-history';
+import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261205-streak-milestones';
+import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,normalize,validBackup} from './core.js?v=20261205-streak-milestones';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US'), duration=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),clockDisplay=n=>n<10?'0:'+String(Math.floor(Math.max(0,n))).padStart(2,'0')+'.'+String(Math.floor(Math.max(0,n)%1*1000)).padStart(3,'0'):duration(Math.floor(n));
@@ -161,7 +161,7 @@ function checklistStatus(goal, checks) {
 
 function streakHTML() {
   todayGoals(state, dailyChecklistKey());
-  const { current, best, completedToday } = dailyStreak(state.checks);
+  const { current, best, completedToday } = dailyStreak(state.checks, new Date(), redeemedStreakDays(readWallet(), state.streakRedemptions));
   const message = completedToday ? 'Today’s goal is complete.' : 'Complete any daily goal to count today.';
   return `<section class="panel daily-streak" aria-label="Daily streak">
     <div><strong><svg aria-hidden="true" focusable="false" width="1.3em" height="1.3em" viewBox="0 0 24 24" style="vertical-align:-.27em">
@@ -188,16 +188,18 @@ function streakPeriod() {
   const month = today.getMonth();
   todayGoals(state, dailyChecklistKey());
   const dates = practiceDates(state.checks, today);
+  const covered = new Set(redeemedStreakDays(readWallet(), state.streakRedemptions));
   const format = (date, options) => date.toLocaleDateString('en-US', options);
   if (streakScale === 'Days') {
     const start = new Date(year, month + streakOffset, 1);
     const length = new Date(year, month + streakOffset + 1, 0).getDate();
     const practiced = new Set(dates);
+    const milestones = new Set(streakHistory(state.checks, today, [...covered]).milestones);
     const entries = Array.from({ length }, (_, index) => {
       const date = new Date(year, month + streakOffset, index + 1);
       const key = localDate(date);
       return { label: index + 1, description: format(date, { month: 'long', day: 'numeric' }),
-        count: Number(practiced.has(key)), future: key > localDate(today) };
+        count: Number(practiced.has(key)), milestone: milestones.has(key), redeemed: !practiced.has(key) && covered.has(key) && key < localDate(today), future: key > localDate(today) };
     });
     return { title: format(start, { month: 'long', year: 'numeric' }), entries, leading: start.getDay() };
   }
@@ -225,10 +227,16 @@ function streakPeriod() {
 function streakPage() {
   const { title, entries, leading } = streakPeriod();
   const daily = streakScale === 'Days';
+  const redeems = streakRedeemCount(readWallet());
   const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   return `<div class="simple-home streak-page">
     <h1>Your streak</h1>
     ${streakHTML()}
+    <p class="fine">★ Earn ${STREAK_REWARD} coins every seven days you keep your streak going.</p>
+    <section class="panel section-space row wrap">
+      <div><h2>Streak redeems</h2><p>${redeems} of ${STREAK_REDEEM_LIMIT} available. One is used automatically for each missed day while your streak is active.</p></div>
+      <button type="button" class="button secondary" data-goto="store">Visit store</button>
+    </section>
     <section class="panel streak-history" aria-label="Practice history">
       <div class="streak-controls" role="group" aria-label="History view">
         ${['Days', 'Months', 'Years'].map(scale => `<button class="button secondary" data-streak-scale="${scale}" aria-pressed="${scale === streakScale}">${scale}</button>`).join('')}
@@ -240,8 +248,8 @@ function streakPage() {
       </div>
       ${daily ? `<div class="streak-weekdays" aria-hidden="true">${weekdays.map(day => `<span>${day}</span>`).join('')}</div>` : ''}
       <ul class="streak-entries ${daily ? 'streak-calendar' : ''}">
-        ${entries.map(({ label, description, count, future }, index) => `<li class="${count ? 'practiced' : ''} ${future ? 'future' : ''}" ${daily && index === 0 ? `style="grid-column-start:${leading + 1}"` : ''}>
-          ${daily ? `<span aria-hidden="true">${label}${count ? ' ✓' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : future ? 'upcoming' : 'no practice'}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
+        ${entries.map(({ label, description, count, milestone, redeemed, future }, index) => `<li class="${(count || redeemed) ? 'practiced' : ''} ${future ? 'future' : ''} ${milestone ? 'streak-milestone' : ''}" ${daily && index === 0 ? `style="grid-column-start:${leading + 1}"` : ''}>
+          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'covered by a streak redeem' : future ? 'upcoming' : 'no practice'}${milestone ? ', seven-day streak milestone' : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
         </li>`).join('')}
       </ul>
     </section>
@@ -594,6 +602,7 @@ function membershipPage() {
 function coinsPage() {
   const wallet = readWallet();
   const names = { review: 'Game review', 'dynamite-purchase': 'Dynamite purchase', challenge: 'Beat the Bot', streak: 'Seven-day streak', checklist: 'Daily checklist complete',
+    'streak-redeem-purchase': 'Streak redeem', 'streak-redeem-use': 'Streak redeem used',
     'challenge-rematch': 'Beat the Bot rematch win', 'challenge-rematch-purchase': 'Beat the Bot rematch purchase' };
   const date = rewardDate();
   const checklistDate = localDate();
@@ -619,7 +628,7 @@ function coinsPage() {
           <p>Finish every goal on today’s checklist to earn the bonus.</p></div>
           <button class="button secondary" data-goto="checklist">Open daily checklist</button></div>` : ''}
         ${streakAvailable ? `<div class="coin-earning-row row wrap"><div><h3>Keep a streak <span class="badge">+15 coins</span></h3>
-          <p>Complete a daily practice goal seven days in a row.</p></div>
+          <p>Complete a daily practice goal each day to earn 15 coins every seven days.</p></div>
           <button class="button secondary" data-goto="checklist">Open daily checklist</button></div>` : ''}
         ${!round && !reviewAvailable && !checklistAvailable && !streakAvailable ? '<p>No coin rewards available right now.</p>' : ''}
       </div>
@@ -660,10 +669,17 @@ function dynamiteOfferHTML(wallet) {
 function storePage() {
   const wallet = readWallet();
   const coins = balance(wallet);
+  const redeems = streakRedeemCount(wallet);
+  const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     ${rematchOfferHTML(wallet, date)}
     ${dynamiteOfferHTML(wallet)}
+    <section class="panel section-space row wrap"><div><h2>Streak redeem</h2>
+      <p>Automatically covers one missed day and counts it toward your streak.</p>
+      <p>${STREAK_REDEEM_PRICE} coins each · ${redeems} of ${STREAK_REDEEM_LIMIT} available</p></div>
+      <button type="button" class="button primary" data-buy-streak-redeem ${redeemFull || coins < STREAK_REDEEM_PRICE ? 'disabled' : ''}>${redeemFull ? 'Limit reached' : coins < STREAK_REDEEM_PRICE ? 'Not enough coins' : 'Buy for '+STREAK_REDEEM_PRICE+' coins'}</button>
+    </section>
     ${hasPlan() ? `<h2 class="section-space">Pro Extras</h2>${Object.entries(STORE_UNLOCKS)
       .filter(([, offer]) => offer.proOnly)
       .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}` : Object.entries(STORE_UNLOCKS)
@@ -736,16 +752,41 @@ function checkChecklistReward() {
 }
 
 let streakAwardPending = false;
+let streakRedeemsPending = false;
+function stashMissedStreakDays(wallet, now) {
+  return applyStreakRedeems(wallet, state.checks, now, state.streakRedemptions);
+}
+
 function checkStreakReward() {
-  const streak = dailyStreak(state.checks);
-  const date = localDate();
-  if (streakAwardPending || !streak.completedToday || streak.current % 7 !== 0 ||
-      readWallet().entries.some(entry => entry.kind === 'streak' && entry.date === date)) return;
+  if (streakRedeemsPending) return;
+  const now = new Date();
+  todayGoals(state, 'daily:' + localDate(now));
+  const wallet = readWallet();
+  if (pendingStreakRedeems(wallet, state.checks, now, state.streakRedemptions).length) {
+    streakRedeemsPending = true;
+    updateWallet(latest => stashMissedStreakDays(latest, now))
+      .then(() => {
+        streakRedeemsPending = false;
+        if (['dashboard', 'checklist', 'streak', 'store', 'coins'].includes(view)) render();
+        else checkStreakReward();
+      })
+      .catch(() => {
+        streakRedeemsPending = false;
+        toast('Your browser could not save the streak redeem.');
+      });
+    return;
+  }
+  if (streakAwardPending) return;
+  const milestones = streakHistory(state.checks, now, redeemedStreakDays(wallet, state.streakRedemptions)).milestones;
+  if (!uncreditedStreakMilestones(wallet, milestones).length) return;
   streakAwardPending = true;
-  updateWallet(wallet => awardStreak(wallet, { date, ...streak }))
+  updateWallet(latest => {
+    const covered = redeemedStreakDays(latest, state.streakRedemptions);
+    return awardStreakMilestones(latest, streakHistory(state.checks, now, covered).milestones);
+  })
     .then(coins => {
       if (coins) {
-        toast('Seven-day streak! You earned 15 coins.');
+        toast('You earned '+coins+' coins for streak milestones!');
         if (view === 'coins' || view === 'store') render();
       }
     })
@@ -785,6 +826,21 @@ function progressPage(){
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chess-daily-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exported. Keep it somewhere safe.')}
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){
+const redeemButton = $('[data-buy-streak-redeem]');
+if (redeemButton) redeemButton.onclick = async () => {
+  redeemButton.disabled = true;
+  let bought = false;
+  try {
+    await updateWallet(wallet => {
+      const now = new Date();
+      const used = stashMissedStreakDays(wallet, now);
+      bought = buyStreakRedeem(wallet, localDate(now));
+      return bought || used;
+    });
+    toast(bought ? 'Streak redeem purchased!' : 'The streak redeem could not be purchased.');
+  } catch { toast('Your browser could not save the purchase.'); }
+  if (view === 'store' || view === 'streak') render();
+};
 const difficultyControl = $('#challenge-difficulty');
 if (difficultyControl) {
   bindBotPickers();

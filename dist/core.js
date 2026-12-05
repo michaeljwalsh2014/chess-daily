@@ -33,20 +33,39 @@ export function practiceDates(checks, now = new Date()) {
   }
   return days.sort();
 }
-export function dailyStreak(checks, now = new Date()) {
-  const dayLength = 86400000;
+export const DAY_LENGTH = 86400000;
+export const streakDate = day => new Date(day).toISOString().slice(0, 10);
+
+export function streakDates(checks, now, redemptions = []) {
+  const today = localDate(now);
+  const covered = (Array.isArray(redemptions) ? redemptions : []).filter(date =>
+    typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && date < today &&
+    Number.isFinite(Date.parse(date)) && streakDate(Date.parse(date)) === date);
+  return [...new Set([...practiceDates(checks, now), ...covered])].sort();
+}
+
+export const STREAK_REWARD_INTERVAL = 7;
+
+export function streakHistory(checks, now = new Date(), redemptions = []) {
   const today = Date.parse(localDate(now));
-  const days = practiceDates(checks, now).map(date => Date.parse(date));
+  const days = streakDates(checks, now, redemptions).map(date => Date.parse(date));
+  const milestones = [];
   let previous = -Infinity;
   let run = 0;
   let best = 0;
   for (const day of days) {
-    run = day === previous + dayLength ? run + 1 : 1;
+    run = day === previous + DAY_LENGTH ? run + 1 : 1;
     best = Math.max(best, run);
+    if (run % STREAK_REWARD_INTERVAL === 0) milestones.push(streakDate(day));
     previous = day;
   }
   const completedToday = previous === today;
-  const current = completedToday || previous === today - dayLength ? run : 0;
+  const current = completedToday || previous === today - DAY_LENGTH ? run : 0;
+  return { current, best, completedToday, milestones };
+}
+
+export function dailyStreak(checks, now = new Date(), redemptions = []) {
+  const { current, best, completedToday } = streakHistory(checks, now, redemptions);
   return { current, best, completedToday };
 }
 export function normalize(raw){const base={schema:2,sessions:[],ratings:[],checks:{},seen:[],seenPositions:[],profile:null,coach:null,active:null};if(!raw)return base;const s={...base,...raw,schema:2};s.sessions=Array.isArray(s.sessions)?s.sessions:[];s.ratings=Array.isArray(s.ratings)?s.ratings:[];if(!s.checks||typeof s.checks!=='object'||Array.isArray(s.checks))s.checks={};if(!Array.isArray(s.seen))s.seen=[];if(!Array.isArray(s.seenPositions))s.seenPositions=[];return s;}

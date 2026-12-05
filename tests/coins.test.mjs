@@ -64,7 +64,7 @@ test('streak and purchase events update the wallet once', () => {
   assert.equal(awardStreak(wallet, { ...streak, current: 6 }), 0);
   assert.equal(awardStreak(wallet, streak), 15);
   assert.equal(awardStreak(wallet, streak), 0);
-  assert.equal(awardStreak(wallet, { ...streak, date: '2026-12-05' }), 0);
+  assert.equal(awardStreak(wallet, { ...streak, date: '2026-12-05', completedToday: false }), 0);
   assert.equal(buyBot(wallet, { level: 19, date: launch }), true);
   assert.equal(buyBot(wallet, { level: 19, date: launch }), false);
   assert.equal(buyBot(wallet, { level: 17, date: launch }), false);

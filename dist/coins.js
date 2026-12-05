@@ -1,3 +1,4 @@
+import { DAY_LENGTH, localDate, streakDate, streakDates, STREAK_REWARD_INTERVAL } from './core.js?v=20261205-streak-milestones';
 import { lineup } from './daily-lineup.js?v=20261205-store-bots';
 import { recommendationRatings } from './bot-recommendations.js?v=20261205-store-bots';
 
@@ -149,12 +150,22 @@ export function awardChecklist(wallet, date, checks) {
   return CHECKLIST_REWARD;
 }
 
+export const STREAK_REWARD = 15;
+
+export function uncreditedStreakMilestones(wallet, milestones) {
+  const credited = new Set(wallet.entries.filter(entry => entry.kind === 'streak').map(entry => entry.date));
+  return milestones.filter(date => !credited.has(date));
+}
+
+export function awardStreakMilestones(wallet, milestones) {
+  const dates = uncreditedStreakMilestones(wallet, [...new Set(milestones)]);
+  for (const date of dates) wallet.entries.push({ kind: 'streak', date, coins: STREAK_REWARD });
+  return dates.length * STREAK_REWARD;
+}
+
 export function awardStreak(wallet, { date, current, completedToday }) {
-  if (!completedToday || !current || current % 7 !== 0) return 0;
-  const week = 7 * 86400000;
-  if (wallet.entries.some(entry => entry.kind === 'streak' && Math.abs(Date.parse(date) - Date.parse(entry.date)) < week)) return 0;
-  wallet.entries.push({ kind: 'streak', date, coins: 15 });
-  return 15;
+  if (!completedToday || !current || current % STREAK_REWARD_INTERVAL !== 0) return 0;
+  return awardStreakMilestones(wallet, [date]);
 }
 
 export function buyBot(wallet, { level, date }) {
@@ -221,4 +232,53 @@ export function spendDynamite(wallet, { date, enabled }) {
   if (!enabled || dynamiteCount(wallet) < 1) return false;
   wallet.entries.push({ kind: 'dynamite-used', date, coins: 0 });
   return true;
+}
+
+export const STREAK_REDEEM_PRICE = 7;
+export const STREAK_REDEEM_LIMIT = 3;
+
+export function streakRedeemCount(wallet) {
+  return wallet.entries.reduce((count, entry) =>
+    count + Number(entry.kind === 'streak-redeem-purchase') - Number(entry.kind === 'streak-redeem-use'), 0);
+}
+
+export function buyStreakRedeem(wallet, date) {
+  if (streakRedeemCount(wallet) >= STREAK_REDEEM_LIMIT || balance(wallet) < STREAK_REDEEM_PRICE) return false;
+  wallet.entries.push({ kind: 'streak-redeem-purchase', date, coins: -STREAK_REDEEM_PRICE });
+  return true;
+}
+
+export function redeemedStreakDays(wallet, previous) {
+  return [
+    ...(Array.isArray(previous) ? previous : []),
+    ...wallet.entries.filter(entry => entry.kind === 'streak-redeem-use').map(entry => entry.date)
+  ];
+}
+
+export function pendingStreakRedeems(wallet, checks, now, previous) {
+  const inStock = streakRedeemCount(wallet);
+  if (inStock <= 0) return [];
+  const purchases = wallet.entries.filter(entry => entry.kind === 'streak-redeem-purchase')
+    .map(entry => entry.date).sort().slice(-inStock);
+  const today = localDate(now);
+  if (purchases[0] >= today) return [];
+
+  const days = streakDates(checks, now, redeemedStreakDays(wallet, previous));
+  if (days.at(-1) !== today) days.push(today);
+  const missed = [];
+  for (let index = 1; index < days.length && missed.length < inStock; index++) {
+    const next = Date.parse(days[index]);
+    for (let day = Date.parse(days[index - 1]) + DAY_LENGTH; day < next && missed.length < inStock; day += DAY_LENGTH) {
+      const date = streakDate(day);
+      if (date < purchases[missed.length]) break;
+      missed.push(date);
+    }
+  }
+  return missed;
+}
+
+export function applyStreakRedeems(wallet, checks, now, previous) {
+  const missed = pendingStreakRedeems(wallet, checks, now, previous);
+  for (const date of missed) wallet.entries.push({ kind: 'streak-redeem-use', date, coins: 0 });
+  return missed.length;
 }
