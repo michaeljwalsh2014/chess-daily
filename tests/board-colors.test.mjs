@@ -68,18 +68,20 @@ test('every light and dark appearance gives light squares the brighter palette c
   }
 });
 
-test('Ghostfin uses all six haunted pieces for both sides only on its match board', async () => {
+test('the three themed bots have complete custom piece sets for both sides', async () => {
   const { LEVELS } = await import('../dist/game-core.js');
   const { pieceURL } = await import('../dist/piece-assets.js');
   const matchPieces = vm.createContext({ LEVELS, pieceURL, effectivePieceTheme: () => 'classic' });
   const lookup = source.slice(source.indexOf('function matchPieceImage('), source.indexOf('function materialHTML('));
   const image = vm.runInContext(lookup + '\nmatchPieceImage', matchPieces);
-  for (const color of ['w', 'b']) {
-    for (const piece of 'pnbrqk') {
-      const path = image(20, color, piece).split('?')[0];
-      assert.equal(path, `pieces/ghost-reef/${color}${piece.toUpperCase()}.svg`);
-      assert.match(readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8'), /^<svg /);
-      assert.equal(image(21, color, piece), pieceURL('classic', color, piece));
+  for (const [level, theme] of [[20, 'ghost-reef'], [21, 'ink-cloud'], [22, 'storm-tide']]) {
+    for (const color of ['w', 'b']) {
+      for (const piece of 'pnbrqk') {
+        const path = image(level, color, piece).split('?')[0];
+        assert.equal(path, `pieces/${theme}/${color}${piece.toUpperCase()}.svg`);
+        assert.match(readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8'), /^<svg /);
+        assert.equal(image(3, color, piece), pieceURL('classic', color, piece));
+      }
     }
   }
 });
@@ -97,7 +99,7 @@ test('the Play preview switches opponent themes and restores the default board a
     source.slice(source.indexOf('function gameSetupPreviewBoard('), source.indexOf('function gamePage()')),
   ];
   vm.runInContext(helpers.join('\n'), scope);
-  for (const [level, theme, pieces] of [[20, 'ghost-reef', 'ghost-reef'], [21, 'ink-cloud', 'wood'], [22, 'storm-tide', 'wood'], [3, undefined, 'wood']]) {
+  for (const [level, theme, pieces] of [[20, 'ghost-reef', 'ghost-reef'], [21, 'ink-cloud', 'ink-cloud'], [22, 'storm-tide', 'storm-tide'], [3, undefined, 'wood']]) {
     vm.runInContext(`updateGameSetupPreview(${level})`, scope);
     assert.equal(preview.dataset.botBoard, theme);
     assert.equal(preview.innerHTML, pieceURL(pieces, 'w', 'r'));

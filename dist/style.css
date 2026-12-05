@@ -803,8 +803,8 @@ body.layout-iphone.reviewing-game .review-arrow-tools {
 }
 
 :is(.game-board,.game-setup-preview)[data-bot-board=ghost-reef]{--bot-light:#46515d;--bot-dark:#171d26}
-:is(.game-board,.game-setup-preview)[data-bot-board=ink-cloud]{--bot-light:#eee4f8;--bot-dark:#765698}
-:is(.game-board,.game-setup-preview)[data-bot-board=storm-tide]{--bot-light:#f4ebd6;--bot-dark:#397579}
+:is(.game-board,.game-setup-preview)[data-bot-board=ink-cloud]{--bot-light:#e8d8f5;--bot-dark:#775597}
+:is(.game-board,.game-setup-preview)[data-bot-board=storm-tide]{--bot-light:#f4ead4;--bot-dark:#397579}
 body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board] .square{background:var(--bot-light)}
 body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board] .square.dark{background:var(--bot-dark)}
 
@@ -821,3 +821,18 @@ body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board] .squ
 :is(.game-board,.game-setup-preview)[data-bot-board=ghost-reef] .square.selected{box-shadow:inset 0 0 0 3px #edcf79}
 :is(.game-board,.game-setup-preview)[data-bot-board=ghost-reef] .legal-dot{background:#d2e9f6a0}
 :is(.game-board,.game-setup-preview)[data-bot-board=ghost-reef] .square:has(.piece-img) .legal-dot{background:transparent;border-color:#d2e9f6a0}
+
+:is(.game-board,.game-setup-preview):is([data-bot-board=ink-cloud],[data-bot-board=storm-tide]) .board{
+  position:relative;isolation:isolate;
+}
+:is(.game-board,.game-setup-preview):is([data-bot-board=ink-cloud],[data-bot-board=storm-tide]) .board::after{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+}
+:is(.game-board,.game-setup-preview)[data-bot-board=ink-cloud] .board::after{
+  background:radial-gradient(ellipse at 9% 24%,#37105e22,transparent 49%),
+    radial-gradient(ellipse at 88% 76%,#e8aaff29,transparent 47%);
+}
+:is(.game-board,.game-setup-preview)[data-bot-board=storm-tide] .board::after{
+  background:radial-gradient(ellipse 77% 12% at 13% 39%,#d9faf732,transparent),
+    radial-gradient(ellipse 75% 9% at 80% 74%,#cef7e827,transparent);
+}
