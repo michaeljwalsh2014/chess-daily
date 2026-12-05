@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <path d="M8 39c3-4 3-9 3-16v-3a13 13 0 0 1 26 0v4c0 6 1 11 4 15-4 2-7-1-9-3-2 4-5 5-8 1-3 4-6 3-9-1-2 3-5 5-7 3Z" fill="#324752" stroke="#c0e7ef" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M12 34c4 1 5-2 7-3 3 3 6 3 9 0 4 4 6 3 9 2l2 5c-3 1-6-2-7-3-2 3-5 5-8 1-3 4-6 2-9-1-2 3-4 4-5 4Z" fill="#182733"/>
-  <ellipse cx="19" cy="21" rx="2.25" ry="3.5" fill="#e8faff"/>
-  <ellipse cx="29" cy="21" rx="2.25" ry="3.5" fill="#e8faff"/>
-  <ellipse cx="24" cy="28" rx="2" ry="2.5" fill="#e8faff"/>
+  <path d="M8 39c3-4 3-9 3-16v-3a13 13 0 0 1 26 0v4c0 6 1 11 4 15-4 2-7-1-9-3-2 4-5 5-8 1-3 4-6 3-9-1-2 3-5 5-7 3Z" fill="#111e32" stroke="#78b8ff" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M12 34c4 1 5-2 7-3 3 3 6 3 9 0 4 4 6 3 9 2l2 5c-3 1-6-2-7-3-2 3-5 5-8 1-3 4-6 2-9-1-2 3-4 4-5 4Z" fill="#263b58"/>
+  <ellipse cx="19" cy="21" rx="2.25" ry="3.5" fill="#96d6ff"/>
+  <ellipse cx="29" cy="21" rx="2.25" ry="3.5" fill="#96d6ff"/>
+  <ellipse cx="24" cy="28" rx="2" ry="2.5" fill="#96d6ff"/>
 </svg>
