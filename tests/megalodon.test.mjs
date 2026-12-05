@@ -64,10 +64,10 @@ test('Megalodon clock unlock applies in every bot filter and Bot Arena',()=>{
     }
   }
   const manualLineups={
-    easy:['1','3','8','12'],
+    easy:['1','2','3','8','12'],
     advanced:['3','10','4','8','12'],
     master:['4','5','8','12'],
-    all:['1','3','10','4','5','12','8'],
+    all:['1','2','3','10','4','5','12','8'],
   };
   for(const [mode,expected] of Object.entries(manualLineups)){
     ctx.botListMode=mode;

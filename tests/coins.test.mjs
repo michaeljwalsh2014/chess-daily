@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { FREE_BOTS, awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+
+test('Little Fish is included in the free bot lineup', () => {
+  assert.ok(FREE_BOTS.includes(2));
+});
 
 const launch = '2026-12-04';
 

@@ -5,7 +5,7 @@ export const FREE_REVIEW_LIMIT = 2;
 export const CHALLENGE_REWARDS = { easier: 3, normal: 5, harder: 8 };
 export const REMATCH_COST = 3;
 export const REMATCH_REWARD = 4;
-export const FREE_BOTS = [8, 1, 3, 4, 5, 12];
+export const FREE_BOTS = [8, 1, 2, 3, 4, 5, 12];
 export const FREE_BOARDS = ['classic', 'green', 'slate', 'forest'];
 export const FREE_PIECES = ['classic', 'wood', 'tournament'];
 
