@@ -262,4 +262,22 @@ export function pendingPremoves(m){return m?.premove?[m.premove,...(m.premoves||
 export function clearPremoves(m){delete m.premove;delete m.premoves}
 export function queuePremove(m,move){if(m.premove){m.premoves||=[];m.premoves.push(move)}else m.premove=move}
 export function premoveBoard(m){const c=gameFrom(m);if(c.turn()!=='b')return c;for(const move of pendingPremoves(m)){const piece=c.get(move.from);if(!piece||piece.color!=='w')break;c.remove(move.from);c.remove(move.to);c.put({type:piece.type==='p'&&move.to[1]==='8'?(move.promotion||'q'):piece.type,color:'w'},move.to)}return c}
-export function executePremove(m,now=Date.now()){const move=m.premove;if(!move||m.result||m.paused)return false;if(gameFrom(m).turn()!=='w')return false;try{const played=commitMove(m,move,now);if(!played){clearPremoves(m);return false}m.premove=m.premoves?.shift();if(!m.premove||m.result)clearPremoves(m);return true}catch{clearPremoves(m);return false}}
+export function executePremove(m, now = Date.now()) {
+  const move = m.premove;
+  if (!move || m.result || m.paused) return false;
+  const board = gameFrom(m);
+  if (board.turn() !== 'w') return false;
+  const promotion = board.get(move.from)?.type === 'p' && move.to[1] === '8';
+  try {
+    const played = commitMove(m, promotion ? {...move, promotion: move.promotion || 'q'} : move, now);
+    if (played) {
+      m.premove = m.premoves?.shift();
+      if (!m.premove || m.result) clearPremoves(m);
+      return true;
+    }
+  } catch {
+    // The opponent's reply can make the queued move illegal.
+  }
+  clearPremoves(m);
+  return false;
+}

@@ -8,7 +8,7 @@ test('a premove is canceled when the opponent puts the king in check',()=>{const
 test('multiple premoves execute one per reply and can move the same piece again',async()=>{const {queuePremove,premoveBoard,pendingPremoves}=await import('../dist/game-core.js');const m={moves:['e4'],turn:'b'};queuePremove(m,{from:'g1',to:'f3'});queuePremove(m,{from:'f3',to:'g5'});assert.equal(premoveBoard(m).get('g5').type,'n');assert.equal(gameFrom(m).get('g1').type,'n');commitMove(m,'e5');assert.ok(executePremove(m));assert.equal(pendingPremoves(m).length,1);assert.equal(executePremove(m),false);commitMove(m,'Nc6');assert.ok(executePremove(m));assert.deepEqual(m.moves,['e4','e5','Nf3','Nc6','Ng5']);assert.equal(pendingPremoves(m).length,0)});
 test('an illegal next premove cancels the entire remaining sequence',async()=>{const {queuePremove,pendingPremoves}=await import('../dist/game-core.js');const m={fen:'4k3/8/8/8/8/8/r7/N3K3 b - - 0 1',moves:[],turn:'b'};queuePremove(m,{from:'a1',to:'b3'});queuePremove(m,{from:'b3',to:'c5'});commitMove(m,'Rxa1+');assert.equal(executePremove(m),false);assert.equal(pendingPremoves(m).length,0)});
 
-test('queued destinations are highlighted while the knight stays on its current square',()=>{
+test('the board previews queued destinations while the real position waits for the reply',()=>{
   const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
   const m={moves:['e4'],turn:'b'};
   const ctx=vm.createContext({
@@ -18,15 +18,16 @@ test('queued destinations are highlighted while the knight stays on its current 
     esc:String,names:{n:'knight'},effectivePieceTheme:()=> 'classic',pieceURL:(_,color,type)=>color+type+'.svg',
   });
   vm.runInContext(source.slice(source.indexOf('function boardHTML('),source.indexOf('function sessionHeader(')),ctx);
-  vm.runInContext(source.slice(source.indexOf('function premoveSource('),source.indexOf('function bindGameBoard(')),ctx);
-  const board=()=>vm.runInContext('boardHTML(match(),{interactive:true,premoves:pendingPremoves(state.match)})',ctx);
+  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGameBoard(')),ctx);
+  const board=()=>vm.runInContext('boardHTML(gameBoardPosition(state.match,match()),{interactive:true,premoves:pendingPremoves(state.match)})',ctx);
   const square=(html,name)=>html.match(new RegExp('<button[^>]+data-square="'+name+'"[^>]*>.*?</button>'))?.[0];
-  vm.runInContext("handleGameSquare('g1');handleGameSquare('f3');handleGameSquare('g1');handleGameSquare('g5');",ctx);
+  vm.runInContext("handleGameSquare('g1');handleGameSquare('f3');handleGameSquare('f3');handleGameSquare('g5');",ctx);
   assert.deepEqual(pendingPremoves(m).map(({from,to})=>from+to),['g1f3','f3g5']);
   const queued=board();
-  assert.match(square(queued,'g1'),/White knight.*wn\.svg/);
+  assert.match(square(queued,'g1'),/empty/);
+  assert.equal(gameFrom(m).get('g1').type, 'n');
   assert.match(square(queued,'f3'),/empty, premove destination/);
-  assert.match(square(queued,'g5'),/empty, premove destination/);
+  assert.match(square(queued,'g5'),/White knight, premove destination.*wn\.svg/);
   clearPremoves(m);
   const canceled=board();
   assert.match(square(canceled,'g1'),/White knight.*wn\.svg/);
@@ -115,4 +116,37 @@ test('a touch release selects a board square without a browser click',()=>{
   assert.equal(selected,'e4');
   assert.equal(ctx.touchPress,null);
   assert.equal(ctx.handledTouchBoard,board);
+});
+
+test('promotion premoves preview and play the chosen piece, including underpromotion', () => {
+  const source = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+  const game = {fen:'4k3/P7/8/8/8/8/7p/4K3 b - - 0 1', moves:[], turn:'b'};
+  const modal = {open:false, showModal(){this.open=true}, close(){this.open=false}};
+  const choice = {dataset:{gamePromote:'n'}};
+  const context = vm.createContext({
+    state:{match:game}, match:() => gameFrom(game), premoveBoard, queuePremove,
+    gameSelection:null, liveHistoryStep:null, premovesEnabled:true, dragDropInProgress:false,
+    renderGameBoardSelection(){}, settleMatch:() => false, save(){}, render(){},
+    $: selector => selector === '#promotion' ? modal : {},
+    $$: () => [choice], names:{}, matchPieceImage:() => '',
+  });
+  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('), source.indexOf('function bindGameBoard(')), context);
+  vm.runInContext("handleGameSquare('a7');handleGameSquare('a8')", context);
+  assert.equal(modal.open, true);
+  assert.equal(game.premove, undefined);
+  choice.onclick();
+  assert.equal(game.premove.promotion, 'n');
+  assert.equal(premoveBoard(game).get('a8').type, 'n');
+  assert.equal(gameFrom(game).get('a7').type, 'p');
+  commitMove(game, 'Kd7');
+  assert.equal(executePremove(game), true);
+  assert.equal(gameFrom(game).get('a8').type, 'n');
+});
+
+test('a saved promotion premove without a piece choice defaults to queen', () => {
+  const game = {fen:'4k3/P7/8/8/8/8/7p/4K3 b - - 0 1', moves:[], turn:'b'};
+  queuePremove(game, {from:'a7',to:'a8'});
+  commitMove(game, 'Kd7');
+  assert.equal(executePremove(game), true);
+  assert.equal(gameFrom(game).get('a8').type, 'q');
 });
