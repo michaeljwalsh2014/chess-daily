@@ -4,7 +4,7 @@ import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js'
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-streak-milestones';
-import {recommendedBotKeys, recommendationRatings, challengeBotForRating, quickPlayBotLevel} from './bot-recommendations.js?v=20261205-quick-play-matchmaking';
+import {recommendedBotKeys, recommendationRatings, challengeBotForRating, quickPlayBotLevel} from './bot-recommendations.js?v=20261205-home-quick-play-rotation';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-checklist-confetti';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -1231,7 +1231,9 @@ function homeBotLevel() {
     playableBot(level, wallet.owned) && megalodonClockAllowed(level, '10', wallet)
   );
   const recent = ratedGames().filter(game => game.kind === 'game');
-  return quickPlayBotLevel(available, currentRating() ?? ratingStartingPoint(), recent);
+  const previous = state.lastHomeBotLevel ?? (state.games || []).findLast(game =>
+    game.kind === 'game' && game.control === '10')?.level;
+  return quickPlayBotLevel(available, currentRating() ?? ratingStartingPoint(), recent, previous);
 }
 function playableBot(level, owned=readWallet().owned) {
  return hasPlan() || FREE_BOTS.includes(level) || owned.includes(level);
@@ -2278,6 +2280,7 @@ function handleOpeningSquare(square) {
  if (monthly) return startMonthlyBot(false, openingMove);
  const game = makeMatch(homeBotLevel(), '10');
  commitMove(game, openingMove, game.runningSince);
+ state.lastHomeBotLevel = game.level;
  beginMatch(game);
 }
 function handleBoardSquare(square){

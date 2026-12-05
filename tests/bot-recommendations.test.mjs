@@ -63,3 +63,16 @@ test('Quick Play adapts to recent results against known opponents', () => {
   assert.equal(quickPlayBotLevel(available, 750, [game(2, 'loss'), game(2, 'loss')]), 2);
   assert.equal(quickPlayBotLevel(available, 838, [game(3, 'ended'), game(3, 'win', 2)]), 3);
 });
+
+test('home Quick Play excludes the previous opponent even with a narrow rating range', () => {
+  const available = [1, 3, 4, 8];
+  for (const rating of [838, 2500, null]) {
+    let previous = 3;
+    for (let game = 0; game < 12; game++) {
+      const next = quickPlayBotLevel(available, rating, [], previous);
+      assert.ok(available.includes(next));
+      assert.notEqual(next, previous);
+      previous = next;
+    }
+  }
+});

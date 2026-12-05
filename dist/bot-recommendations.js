@@ -59,8 +59,10 @@ export function recommendedBotKeys(available, currentRating, lastGame) {
 }
 
 
-export function quickPlayBotLevel(available, rating, recentGames = []) {
-  if (!Number.isFinite(rating) || rating <= 0) return 8;
+export function quickPlayBotLevel(available, rating, recentGames = [], previousLevel = null) {
+  const hasRating = Number.isFinite(rating) && rating > 0;
+  if (!hasRating && Number(previousLevel) !== 8) return 8;
+  if (!hasRating) rating = 700;
 
   // Favor recent results and weigh them against the strength of each opponent.
   const outcomes = {win: 1, draw: 0.5, loss: 0};
@@ -80,5 +82,12 @@ export function quickPlayBotLevel(available, rating, recentGames = []) {
     recommendationRatings[level] >= estimate - 180 &&
     recommendationRatings[level] <= estimate + 260
   );
-  return closestChallengeBot(candidates, target, 8);
+  if (previousLevel == null) return closestChallengeBot(candidates, target, 8);
+
+  const previous = Number(previousLevel);
+  const alternatives = available.filter(level => Number(level) !== previous && level in recommendationRatings);
+  const nearby = alternatives.filter(level => Math.abs(recommendationRatings[level] - estimate) <= recommendationRange);
+  if (previous !== 8) nearby.push(8);
+  if (nearby.length) return nearby[Math.floor(Math.random() * nearby.length)];
+  return closestChallengeBot(alternatives, target, 8);
 }
