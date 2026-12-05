@@ -1,10 +1,10 @@
-import { FREE_BOTS } from '../dist/coins.js';
-import {recommendationRatings} from '../dist/bot-recommendations.js';
+import { FREE_BOTS, ownsUnlock } from '../dist/coins.js';
+import {recommendedBotKeys, recommendationRatings} from '../dist/bot-recommendations.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Chess} from '../dist/vendor/chess.js';
 import {chooseMove} from '../dist/megalodon-engine.js';
-import {botTiming,LEVELS} from '../dist/game-core.js';
+import {botTiming,CONTROLS,LEVELS} from '../dist/game-core.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -38,12 +38,42 @@ test('Megalodon saves clock time early and allows deeper searches later',()=>{
   }
 });
 
-test('Megalodon appears only for ten-minute games',()=>{
+test('Megalodon clock unlock applies in every bot filter and Bot Arena',()=>{
   const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
   const fragment=source.slice(source.indexOf('const eloLabels='),source.indexOf('function refreshBotSelect('));
-  const ctx=vm.createContext({botListMode:'master',LEVELS,recommendationRatings,FREE_BOTS,readWallet:()=>({owned:[]}),hasPlan:()=>false});vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
-  assert.ok(ctx.available('10').includes('12'));
-  for(const control of ['0','1','5','15+10','30','30s','custom:600'])assert.ok(!ctx.available(control).includes('12'));
+  const wallet={owned:[10],entries:[]};
+  const ctx=vm.createContext({
+    LEVELS,recommendationRatings,recommendedBotKeys,FREE_BOTS,ownsUnlock,
+    readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
+    currentRating:()=>950,ratedGames:()=>[],
+  });
+  vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
+  const controls=[...Object.keys(CONTROLS),'custom:120'];
+  for(const unlocked of [false,true]){
+    if(unlocked)wallet.entries.push({kind:'unlock',id:'megalodon_clocks'});
+    for(const mode of ['easy','advanced','master','recommended','all']){
+      ctx.botListMode=mode;
+      for(const control of controls){
+        const keys=ctx.available(control);
+        assert.equal(keys.includes('12'),unlocked||control==='10',mode+' · '+control);
+        assert.ok(keys.includes('8'),'Auto stays available');
+        assert.ok(!keys.includes('11'),'Unowned Leviathan stays locked in Play');
+        assert.equal(ctx.available(control,true).includes('12'),unlocked||control==='10');
+      }
+    }
+  }
+  const manualLineups={
+    easy:['1','3','8','12'],
+    advanced:['3','10','4','8','12'],
+    master:['4','5','8','12'],
+    all:['1','3','10','4','5','12','8'],
+  };
+  for(const [mode,expected] of Object.entries(manualLineups)){
+    ctx.botListMode=mode;
+    assert.deepEqual(Array.from(ctx.available('5')),expected,mode);
+  }
+  ctx.botListMode='recommended';
+  assert.deepEqual(Array.from(ctx.available('5')),['3','10','1','8','12']);
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{
