@@ -109,7 +109,7 @@ const victoryColors = {
   ocean: ['#b5faff', '#4dd6ec', '#3fa1f4', '#e1ffeb'],
 };
 
-export function animateCelebration(canvas, confetti, effect) {
+export function animateCelebration(canvas, confetti, effect, particleScale = 1) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const bounds = canvas.getBoundingClientRect();
@@ -122,7 +122,7 @@ export function animateCelebration(canvas, confetti, effect) {
   const colors = victoryColors[effect] ?? ['#dce99e', '#789c4c', '#ffd778', '#f38664', '#fff2d3', '#7cc9aa'];
   const pieces = Array.from({length: confetti ? Math.min(155, Math.ceil(width / 5)) : 44}, (_, index) => ({
     x: Math.random(), y: Math.random(), phase: Math.random() * Math.PI * 2,
-    speed: .55 + Math.random(), size: 3 + Math.random() * 7, color: colors[index % colors.length]
+    speed: .55 + Math.random(), size: (3 + Math.random() * 7) * particleScale, color: colors[index % colors.length]
   }));
   const start = performance.now();
 
@@ -139,7 +139,7 @@ export function animateCelebration(canvas, confetti, effect) {
         context.rotate(piece.phase + t * piece.speed * 2.6);
         context.scale(1, Math.cos(t * 7 * piece.speed + piece.phase));
         context.fillStyle = piece.color;
-        context.fillRect(-piece.size / 2, -2, piece.size, 4.5);
+        context.fillRect(-piece.size / 2, -2 * particleScale, piece.size, 4.5 * particleScale);
         context.restore();
       }
     } else {
@@ -193,7 +193,14 @@ export function celebrateVictory(effect, preview) {
   overlay.append(canvas);
   if (preview) preview.querySelector('.daily-celebration')?.remove();
   (preview ?? document.body).append(overlay);
-  animateCelebration(canvas, true, effect);
+  const layout = document.body.classList;
+  const device = window.navigator;
+  const isIPad = /iPad/i.test(device.userAgent) ||
+    (device.platform === 'MacIntel' && device.maxTouchPoints > 1);
+  let particleScale = 1.65;
+  if (layout.contains('layout-iphone')) particleScale = .8;
+  else if (isIPad || layout.contains('layout-ipad')) particleScale = 1.2;
+  animateCelebration(canvas, true, effect, particleScale);
   setTimeout(() => overlay.remove(), 2900);
   return true;
 }
