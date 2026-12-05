@@ -187,3 +187,23 @@ export function buyUnlock(wallet, { id, date, membership = false }) {
   wallet.entries.push({ kind: 'unlock', id, date, coins: -offer.price });
   return true;
 }
+
+export function dynamiteCount(wallet) {
+  return wallet.entries.reduce((count, entry) =>
+    count + (entry.kind === 'dynamite-purchase' ? 1 : entry.kind === 'dynamite-used' ? -1 : 0), 0);
+}
+
+export const dynamitePrice = membership => membership ? 5 : 8;
+
+export function buyDynamite(wallet, { date, membership, enabled }) {
+  const price = dynamitePrice(membership);
+  if (!enabled || balance(wallet) < price) return false;
+  wallet.entries.push({ kind: 'dynamite-purchase', date, coins: -price });
+  return true;
+}
+
+export function spendDynamite(wallet, { date, enabled }) {
+  if (!enabled || dynamiteCount(wallet) < 1) return false;
+  wallet.entries.push({ kind: 'dynamite-used', date, coins: 0 });
+  return true;
+}

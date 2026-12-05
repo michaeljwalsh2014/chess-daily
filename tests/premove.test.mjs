@@ -43,7 +43,7 @@ test('a quick drop uses the release square even without a pointermove',()=>{
   const ctx=vm.createContext({
     document:{addEventListener(_,handler){onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
     dragGesture,clearDrag:()=>dragGesture,view:'game',suppressBoardClick:false,dragDropInProgress:false,
-    gameSelection:null,setTimeout(){},handleGameSquare(to){move={from:ctx.gameSelection,to}},
+    gameSelection:null,dynamiteArmed:false,setTimeout(){},handleGameSquare(to){move={from:ctx.gameSelection,to}},
   });
   vm.runInContext(source.slice(start,end),ctx);
   onRelease({pointerId:1,clientX:10,clientY:12});

@@ -230,6 +230,16 @@ export const PRACTICAL_ENDGAMES = [
   'knight-defense',
 ].map(id=>ENDGAMES.find(exercise=>exercise.id===id));
 export function gameFrom(record,limit=record.moves.length){const c=record.fen?new Chess(record.fen):new Chess();for(const m of record.moves.slice(0,limit))c.move(m);return c}
+export function dynamitePosition(record, square) {
+  if (record.kind !== 'game' || record.result || record.paused || !/^[a-h][1-8]$/.test(square)) return null;
+  const game = gameFrom(record);
+  const target = game.get(square);
+  if (game.turn() !== 'w' || target?.color !== 'b' || target.type === 'k') return null;
+  game.remove(square);
+  const king = game.board().flat().find(piece => piece?.color === 'b' && piece.type === 'k');
+  if (game.inCheck() || game.isAttacked(king.square, 'w')) return null;
+  return game.fen();
+}
 export function settleClock(m,now=Date.now()){if(!m||!m.clock||m.paused||m.result||!m.runningSince)return false;const side=m.turn||'w';m.clock[side]=Math.max(0,m.clock[side]-(now-m.runningSince)/1000);m.runningSince=now;if(m.clock[side]===0){const c=gameFrom(m);const winner=side==='w'?'b':'w';const bareKing=c.board().flat().filter(Boolean).filter(p=>p.color===winner).every(p=>p.type==='k');m.result=bareKing?'draw':side==='w'?'loss':'win';m.reason=bareKing?'Time expired; opponent has only a king':'Time expired';return true}return false}
 export function commitMove(m,move,now=Date.now()){if(settleClock(m,now)||m.result||m.paused)return null;const c=gameFrom(m),side=c.turn(),played=c.move(move);m.moves=c.history();if(m.clock)m.clock[side]+=m.increment||0;m.turn=c.turn();m.runningSince=now;if(c.isGameOver()){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':c.isStalemate()?'Stalemate':c.isThreefoldRepetition()?'Threefold repetition':c.isInsufficientMaterial()?'Insufficient material':'Draw'}return played}
 const worth={p:1,n:3,b:3,r:5,q:9,k:0};

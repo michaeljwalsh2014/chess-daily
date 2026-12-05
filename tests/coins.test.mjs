@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 const launch = '2026-12-04';
 
@@ -173,4 +173,20 @@ test('Pro Extras cost coins once and require membership', () => {
   assert.equal(buyUnlock(wallet, { id: 'victory_effects', date: launch, membership: true }), false);
   assert.ok(ownsUnlock(wallet, 'haunted_reef') && ownsUnlock(wallet, 'victory_effects'));
   assert.equal(balance(wallet), 0);
+});
+
+test('Dynamite respects opt-in, tier pricing, and single-use inventory', () => {
+  const wallet = newWallet();
+  wallet.entries.push({ kind: 'streak', coins: 13 });
+  const options = { enabled: true, date: launch };
+  assert.equal(buyDynamite(wallet, { ...options, enabled: false }), false);
+  assert.equal(buyDynamite(wallet, options), true);
+  assert.equal(balance(wallet), 5);
+  assert.equal(buyDynamite(wallet, { ...options, membership: true }), true);
+  assert.equal(balance(wallet), 0);
+  assert.equal(dynamiteCount(wallet), 2);
+  assert.equal(spendDynamite(wallet, { ...options, enabled: false }), false);
+  assert.equal(spendDynamite(wallet, options), true);
+  assert.equal(spendDynamite(wallet, options), true);
+  assert.equal(spendDynamite(wallet, options), false);
 });
