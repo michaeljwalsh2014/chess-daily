@@ -898,3 +898,14 @@ body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board) .piece-img
     gap:16px;
   }
 }
+
+#release-notes-dialog{
+  width:min(92vw,480px);max-height:85dvh;overflow:auto;
+  border:1px solid var(--line);border-radius:18px;
+  padding:clamp(18px,5vw,28px);background:var(--white);color:var(--ink)
+}
+#release-notes-dialog::backdrop{background:#142b3170}
+#release-notes-dialog h2{margin:0}
+#release-notes-dialog ul{padding-inline-start:1.3em;line-height:1.5}
+#release-notes-dialog li+li{margin-top:10px}
+.release-notes-settings .settings-toggle{margin:0 0 10px}
