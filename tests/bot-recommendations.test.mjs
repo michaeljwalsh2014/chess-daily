@@ -2,25 +2,16 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {recommendedBotKeys, challengeBotForRating} from '../dist/bot-recommendations.js';
 
-test('recommendations start near the entered rating and only offer available bots',()=>{
-  assert.deepEqual(recommendedBotKeys(['9','1','2','3','10','8'],700,[]),['2','1','3','8']);
-  assert.equal(recommendedBotKeys(['3','10','4','8'],1600,[])[0],'4');
+test('an 850-rated player gets Big Fish and up to one nearby stretch bot', () => {
+  assert.deepEqual(recommendedBotKeys(['9','1','2','3','4','12','8'], 850), ['3','8']);
+  assert.deepEqual(recommendedBotKeys(['9','1','2','3','20','10','12','8'], 850), ['3','20','8']);
 });
 
-test('wins and losses move recommendations in opposite directions',()=>{
-  const keys=['9','1','2','3','10','12','4','8'];
-  const games=result=>Array.from({length:8},()=>({level:3,result}));
-  assert.equal(recommendedBotKeys(keys,1000,games('win'))[0],'10');
-  assert.equal(recommendedBotKeys(keys,1000,games('loss'))[0],'2');
-});
-
-test('returning players get a stronger option after losses, including against Auto',()=>{
-  const keys=['9','1','2','3','10','12','4','5','11','8'];
-  const games=Array.from({length:20},()=>({level:8,result:'loss',autoState:{playerRating:1250}}));
-  const picks=recommendedBotKeys(keys,450,games);
-  assert.ok(picks.includes('10'));
-  assert.equal(picks.length,5);
-  assert.ok(recommendedBotKeys(keys,1500,games).includes('12'));
+test('recommendations respect available bots and offer Auto when none are nearby', () => {
+  assert.deepEqual(recommendedBotKeys(['3','10','4','8'], 1600), ['4','8']);
+  assert.deepEqual(recommendedBotKeys(['3','4','8'], 1300), ['4','8']);
+  assert.deepEqual(recommendedBotKeys(['3','4','8'], 1250), ['8']);
+  assert.deepEqual(recommendedBotKeys(['2','3','8'], null), ['2','3','8']);
 });
 
 test('the daily challenge matches the playing level without jumping to a much stronger bot', () => {

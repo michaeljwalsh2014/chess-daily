@@ -42,10 +42,11 @@ test('Megalodon clock unlock applies in every bot filter and Bot Arena',()=>{
   const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
   const fragment=source.slice(source.indexOf('const eloLabels='),source.indexOf('function refreshBotSelect('));
   const wallet={owned:[10],entries:[]};
+  let rating=1600;
   const ctx=vm.createContext({
     LEVELS,recommendationRatings,recommendedBotKeys,FREE_BOTS,ownsUnlock,
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
-    currentRating:()=>950,ratedGames:()=>[],
+    currentRating:()=>rating,
   });
   vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
   const controls=[...Object.keys(CONTROLS),'custom:120'];
@@ -73,7 +74,8 @@ test('Megalodon clock unlock applies in every bot filter and Bot Arena',()=>{
     assert.deepEqual(Array.from(ctx.available('5')),expected,mode);
   }
   ctx.botListMode='recommended';
-  assert.deepEqual(Array.from(ctx.available('5')),['3','10','1','8','12']);
+  rating=950;
+  assert.deepEqual(Array.from(ctx.available('5')),['3','10','8']);
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{
