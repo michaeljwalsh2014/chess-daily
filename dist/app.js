@@ -1906,7 +1906,7 @@ window.addEventListener('storage', event => {
   if (['challenge', 'coins', 'store'].includes(view)) render();
   if (view === 'game' && !state.match) render();
 });
-const releaseNotesVersion = '2026-12-05-checklist-coins';
+const releaseNotesVersion = '2026-12-05-new-bots';
 function openReleaseNotes(automatic = false) {
   const dialog = $('#release-notes-dialog');
   if (dialog.open || $('dialog[open]')) return;
