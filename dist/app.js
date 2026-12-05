@@ -93,7 +93,7 @@ function progressPercent(){let r=currentRating(),start=ratingStartingPoint(),goa
 function relativeTime(seconds){return seconds<60?Math.round(seconds)+' sec':(seconds/60).toFixed(1)+' min'}
 function navigation(){const labels={dashboard:'YOUR DAILY WORKSPACE',checklist:'YOUR DAILY WORKSPACE',training:'TEN MINUTES, ONE SKILL',journal:'YOUR LEARNING JOURNAL',progress:'THE LONG GAME',streak:'PRACTICE HISTORY',settings:'A PLAN THAT FITS YOU',review:'LOOK BACK. LEARN SOMETHING.',game:'PLAY AT YOUR PACE',games:'YOUR GAME REVIEW',endgames:'ENDGAME PRACTICE',learn:'LEARN A SKILL','endgame-demo':'ENDGAME DEMONSTRATION',arena:'BOT ARENA', 'arena-live':'BOT ARENA','home-style':'CHOOSE YOUR HOME',membership:'YOUR PLAN',challenge:'BEAT THE BOT',coins:'COINS',store:'STORE'};$('#page-label').textContent=labels[view];$('#today').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});$$('nav button').forEach(b=>{const active=b.dataset.view===view||view==='checklist'&&b.dataset.view==='dashboard'||view==='review'&&b.dataset.view==='journal'||view==='arena-live'&&b.dataset.view==='arena';b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const goal=state.profile?.goal||1500;$('#side-goal').innerHTML=`<div class="eyebrow">YOUR LONG-TERM GOAL</div><strong>${fmt(goal)} <small>rating</small></strong><div class="progress-track"><span style="width:${progressPercent()}%"></span></div><small>${currentRating()==null?'Let’s find your starting point.':fmt(currentRating())+' now · one move at a time'}</small>`}
 function go(v){if(v!=='games')reviewActivity=null;if(['game','learn','training','games','arena','arena-live','endgame-demo'].includes(v))pauseRatingAnalysis();if(v==='settings'&&state.profile){openGameSettings();return}if(view==='game'&&v!=='game')liveHistoryStep=null;if(view==='learn'&&v!=='learn'){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);lessonTimer=null;lessonState=null}if(view==='endgame-demo'&&v!=='endgame-demo'){clearTimeout(endgameDemoTimer);endgameDemoTimer=null;stopEndgameSearch()}if(view==='arena-live'&&v!=='arena-live')stopArena();if(view==='games'&&v!=='games')cancelReviewAnalysis();flushTime();const enteringLesson=v==='learn'&&view!=='learn';view=v;selectedSquare=null;feedback=null;if(v==='training')paused=false;lastTick=Date.now();if(enteringLesson)lessonStart();else render();window.scrollTo({top:0,behavior:'instant'})}
-function render(){checkStreakReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&state.homeStyle!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&state.homeStyle==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='home-style')html=homeStylePage();else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();if(view==='progress')updateRatingAnalysisStatus();}
+function render(){checkStreakReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&state.homeStyle!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&state.homeStyle==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='home-style')html=homeStylePage();else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':view==='games'&&reviewGameIndex!=null?`.review-room[data-review-game="${reviewGameIndex}"]`:null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval&&retainedEval!==freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();if(view==='progress')updateRatingAnalysisStatus();}
 function setupPage(first){const p=state.profile||{},known=p.currentRating!=null||currentRating()!=null;return `<div class="setup"><div class="intro"><div class="eyebrow">${first?'A BETTER WAY TO PRACTICE':'YOUR TRAINING PLAN'}</div><h1 style="margin-top:13px">${first?'Start where you are.':'Make this your training room.'}</h1><p>${first?'Tell us a little about your chess. We’ll find the right challenge together.':'Your game rating and puzzle difficulty are separate. Your solves guide the training.'}</p></div><form id="profile-form" class="panel"><h2>${first?'First, your starting point':'Your rating & goal'}</h2><p class="fine">An Elo is a chess rating. It’s completely fine if you don’t have one yet.</p><div class="setup-choices"><label class="choice"><input type="radio" name="known" value="yes" ${known?'checked':''}>I know my rating</label><label class="choice"><input type="radio" name="known" value="no" ${known?'':'checked'}>I don’t know my rating</label></div><div class="form-grid"><label class="form-field">Current game rating<input id="current-rating" name="current" type="number" min="100" max="3500" step="1" value="${known?currentRating():''}" placeholder="For example, 950" ${known?'required':'disabled'}><small>Use a rapid rating from the platform you play on.</small></label><label class="form-field">The rating I’m working toward<input name="goal" type="number" min="100" max="3500" step="1" value="${p.goal||1500}" required><small>A direction to work toward, without a deadline.</small></label><label class="form-field full">Chess platform / time control<input name="platform" value="${esc(p.platform||'')}" placeholder="For example, Chess.com rapid"><small>Optional. Keep rating updates comparable.</small></label></div>${!first?'<label class="inline-check section-space"><input type="checkbox" name="recalibrate">Start a fresh difficulty calibration from this rating</label><p class="fine muted">Your journal and used positions will be kept.</p>':''}<button class="button primary">${first?'Create my training plan':'Save training plan'}</button><p class="fine muted" style="margin:14px 0 0;text-align:center">${known?'We’ll start near your level and adjust with each puzzle.':'No rating? We start easy. Fast, accurate solves bring harder puzzles.'}</p></form>${first?'<div class="setup-benefits"><div><b>Real positions</b>Rated puzzles from real games.</div><div><b>Your pace</b>Difficulty follows your answers.</div><div><b>Fresh practice</b>No automatic position repeats.</div></div>':`<details class="panel section-space"><summary>Backups & help</summary><div hidden><h2>How your coach adjusts</h2><p class="fine">A clean solve means no incorrect moves, hints, or solution reveals. Two or more quick, clean solves raise difficulty more quickly. A thoughtful solve keeps the challenge manageable. Mistakes hold the level steady; repeated struggles bring a small step down.</p><p class="fine">Time is measured while the training room is visible and unpaused. Longer lines get more thinking time. Puzzle ratings are training difficulty, not an estimate of your game rating.</p><p class="fine">There are ${fmt(bank.length)} real positions. New sessions avoid both used IDs and used board positions. If a skill runs out, the app asks you to choose another skill.</p></div><div class="row wrap"><button class="button secondary" type="button" data-export>Export my backup</button><label class="button secondary" style="cursor:pointer">Restore a backup<input type="file" class="restore-file" accept="application/json" hidden></label></div><p class="fine muted" style="margin:15px 0 0">Your records live in this browser. Export a backup to move them to another device.</p></details>`}</div>`}
 function homeStylePage(){return `<div class="simple-home home-style-choice"><div class="eyebrow">ONE LAST CHOICE</div><h1>Choose your home page.</h1><p>Pick the view you want to see when you open Chess, daily. You can change it any time in Settings.</p><div class="home-style-options"><button class="panel home-style-option" data-home-style="checklist"><div class="eyebrow">CHECKLIST</div><h2>Your daily practice</h2><p>See your daily goals and pick what to work on next.</p><span class="button primary">Use checklist</span></button><button class="panel home-style-option" data-home-style="board"><div class="eyebrow">BOARD</div><h2>Start with a game</h2><p>Open to a chessboard with a quick way to start playing.</p><div class="style-board-preview">${boardHTML(new Chess(),{staticBoard:true})}</div><span class="button primary">Use board</span></button></div></div>`}
 function dailyChecklistKey(){return 'daily:'+localDate()}
@@ -644,8 +644,7 @@ if(view==='streak')bindStreak();if($('#retry-puzzles'))$('#retry-puzzles').oncli
 $$('[data-home-style]').forEach(b=>b.onclick=()=>{state.homeStyle=b.dataset.homeStyle;state.homeStyleChosen=true;save();go('dashboard')});if($('#profile-form')){const form=$('#profile-form');$$('input[name="known"]').forEach(r=>r.onchange=()=>{const known=form.elements.known.value==='yes';$('#current-rating').disabled=!known;$('#current-rating').required=known;});form.onsubmit=e=>{e.preventDefault();const f=new FormData(form),rating=f.get('known')==='yes'?Number(f.get('current')):null,goal=Number(f.get('goal'));if(rating!=null&&(rating<100||rating>3500)||goal<100||goal>3500)return;let first=!state.profile,old=state.profile,previousRating=currentRating();state.profile={currentRating:rating,goal,platform:String(f.get('platform')||''),startRating:old?.startRating??rating};if(!state.autoRating&&rating!=null)state.autoRating={start:rating,current:rating,history:[{date:'Starting point',value:rating}]};if(rating!=null&&rating!==previousRating)state.ratings.push({date:localDate(),value:rating,source:state.profile.platform||'Starting rating'});if(first)state.homeStyleChosen=false;if(first||f.get('recalibrate')){state.coach=newCoach(rating);state.trainingCoach=null;state.trainingBaseline=null;state.challengeDirection=null;state.challengeUplift=true;state.extraChallenge=true;}save();if(first){view='home-style';render();toast('Your training plan is ready.')}else{go('dashboard');toast('Training plan saved.')}}}
 if($('#flip-board'))$('#flip-board').onclick=()=>{flipped=!flipped;render()};if($('#pause'))$('#pause').onclick=()=>{flushTime();paused=!paused;lastTick=Date.now();render()};if($('#resume-board'))$('#resume-board').onclick=()=>{paused=false;lastTick=Date.now();render()};if($('#explain-reply'))$('#explain-reply').onclick=openReplyExplanation;if($('#hint'))$('#hint').onclick=()=>{flushTime();const a=state.active.puzzle;delete a.preview;a.hints=Math.min(2,a.hints+1);feedback=null;selectedSquare=null;save();render()};if($('#try-again'))$('#try-again').onclick=()=>{delete state.active.puzzle.preview;feedback=null;selectedSquare=null;save();render()};if($('#reveal'))$('#reveal').onclick=()=>{flushTime();delete state.active.puzzle.preview;finishPuzzle(true)};if($('#replay-back'))$('#replay-back').onclick=()=>{const a=state.active.puzzle,length=(a.solution||puzzleMap.get(a.id).moves).length;replayStep=Math.max(0,(replayStep??length)-1);render()};if($('#replay-next'))$('#replay-next').onclick=()=>{const a=state.active.puzzle,length=(a.solution||puzzleMap.get(a.id).moves).length;replayStep=Math.min(length,(replayStep??length)+1);render()};$$('[data-note]').forEach(i=>i.oninput=()=>{state.active[i.dataset.note]=i.value;save()});if($('#save-session'))$('#save-session').onsubmit=e=>{e.preventDefault();saveSession()};$$('[data-filter]').forEach(b=>b.onclick=()=>{journalFilter=b.dataset.filter;render()});$$('[data-review]').forEach(b=>b.onclick=()=>{let [id,index]=b.dataset.review.split(':'),s=state.sessions.find(s=>String(s.id)===id);review={id:s.results[Number(index)].id,alternative:s.results[Number(index)].alternative,solution:s.results[Number(index)].solution,step:0};go('review')});if($('#review-back'))$('#review-back').onclick=()=>{review.step--;render()};if($('#review-next'))$('#review-next').onclick=()=>{review.step++;render()};$$('[data-export]').forEach(b=>b.onclick=exportData);$$('.restore-file').forEach(f=>f.onchange=importData);bindGame();bindArena();}
 
-const reviewAttempts=new Set();
-let engine=null,thinking=false,gameSelection=null,job=0,replyTimer=null,reviewGameIndex=null,gameStep=0,analysisWorker=null,analysisBusy=false,analysisToken=0,analysisStep=0,reviewIdleTimer=null,reviewIdleKey='',analysisMode='quick',reviewAnalyzeAll=false;
+let engine=null,thinking=false,gameSelection=null,job=0,replyTimer=null,reviewGameIndex=null,gameStep=0,analysisWorker=null,analysisBusy=false,analysisToken=0,reviewIdleTimer=null,reviewIdleKey='',reviewAnalyzeAll=false;
 let lastRatingInteraction=0;
 let ratingAnalysisWorker=null,ratingAnalysisToken=0,ratingAnalysisTimer=null,ratingAnalysisBusy=false,ratingAnalysisStatus='';
 function match(){return gameFrom(state.match)}
@@ -1278,12 +1277,24 @@ function noteReviewAction(annotated = false) {
   updateReviewRewardStatus();
 }
 
-function setReviewStep(step) {
-  if (step !== gameStep) {
-    gameStep = step;
-    noteReviewAction();
-  }
+function setReviewStep(step, follow = true) {
+  if (step === gameStep) return;
+  cancelReviewAnalysis(true);
+  gameStep = step;
+  noteReviewAction();
   render();
+  if (follow) followReviewMove();
+}
+
+function followReviewMove() {
+  const list = $('.review-move-list');
+  const current = list?.querySelector('[aria-current=step]');
+  if (!current) return;
+  const viewport = list.getBoundingClientRect();
+  const row = current.getBoundingClientRect();
+  if (row.top < viewport.top || row.bottom > viewport.bottom) {
+    list.scrollTop += row.top - viewport.top - (list.clientHeight - row.height) / 2;
+  }
 }
 
 function reviewRewardDetails(activity) {
@@ -1370,67 +1381,99 @@ function gamesPage(){
   const c=gameFrom(g,gameStep),r=summary.rows[gameStep-1],analysis=g.analysis?.[gameStep-1]?.reviewVersion===3?g.analysis[gameStep-1]:null;
   if (gameStep > 0 && analysis) reviewedMoves.add(gameStep);
   const reviewReady = reviewGoalReady(g);
-  let previousIndex=-1;
-  for(let i=gameStep-2;i>=0;i--)if(g.analysis?.[i]?.reviewVersion===3){previousIndex=i;break}
-  const previousAnalysis=previousIndex>=0?g.analysis[previousIndex]:null;
-  const previousColor=previousIndex>=0?summary.rows[previousIndex].color:'w';
-  const shownAnalysis=analysis||previousAnalysis;
-  const shownColor=analysis?r?.color:previousColor;
-  const suggestion=reviewSuggestion(c,gameStep===0?g.startingAnalysis:analysis);
-  const ev=gameStep===0?evaluation({engine:'search',actualScore:0,actualMate:null},'w'):evaluation(shownAnalysis,shownColor);
-  return `<div class="review-room"><div class="row wrap"><button class="button secondary" id="all-games">All games</button><h2>Move ${gameStep} of ${g.moves.length}</h2><button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button></div><div class="row wrap review-reward-row"><button class="button secondary" id="claim-review-coins" disabled>Claim review coins</button>${canClaimSavedRapidWin(g)?'<button class="button secondary" id="claim-rapid-win">Count today’s rapid win</button>':''}<p class="fine" id="review-reward-status"></p></div>${reviewReady?'':`<p class="fine muted review-finish-hint">Inspect ${Math.min(3,g.moves.length)} analyzed moves to finish the review.</p>`}${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board">${boardHTML(c,{staticBoard:true,last:r})}${reviewArrowsHTML(suggestion)}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':'Finding the best move…'}</p><div class="row wrap review-arrow-tools"><button class="button secondary small" id="review-draw-mode" aria-pressed="${reviewDrawMode}">${reviewDrawMode?'Drawing arrows: on':'Draw arrows'}</button><button class="button secondary small" id="review-clear-arrows">Clear my arrows</button>${gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw an arrow. Right-click a square to mark it. On touch screens, turn on Draw arrows first.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${gameStep===0?'disabled':''}>Previous move</button><button class="button primary" id="game-next" ${gameStep===g.moves.length?'disabled':''}>Next move</button></div></div></div></div>`
+  const currentAnalysis = gameStep === 0 ? g.startingAnalysis : analysis;
+  const suggestion = reviewSuggestion(c, currentAnalysis);
+  const ev = c.isCheckmate()
+    ? { text: 'Mate', white: c.turn() === 'w' ? 0 : 100, description: c.turn() === 'w' ? 'Black wins by checkmate' : 'White wins by checkmate' }
+    : c.isDraw() ? { text: 'Draw', white: 50, description: 'Draw' }
+    : evaluation(currentAnalysis, c.turn() === 'w' ? 'b' : 'w');
+  return `<div class="review-room" data-review-game="${reviewGameIndex}"><div class="row wrap"><button class="button secondary" id="all-games">All games</button><h2>Move ${gameStep} of ${g.moves.length}</h2><button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button></div><div class="row wrap review-reward-row"><button class="button secondary" id="claim-review-coins" disabled>Claim review coins</button>${canClaimSavedRapidWin(g)?'<button class="button secondary" id="claim-rapid-win">Count today’s rapid win</button>':''}<p class="fine" id="review-reward-status"></p></div><p class="fine muted review-finish-hint" ${reviewReady?'hidden':''}>Inspect ${Math.min(3,g.moves.length)} analyzed moves to finish the review.</p>${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board">${boardHTML(c,{staticBoard:true,last:r})}${reviewArrowsHTML(suggestion)}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':'Finding the best move…'}</p><div class="row wrap review-arrow-tools"><button class="button secondary small" id="review-draw-mode" aria-pressed="${reviewDrawMode}">${reviewDrawMode?'Drawing arrows: on':'Draw arrows'}</button><button class="button secondary small" id="review-clear-arrows">Clear my arrows</button>${gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw an arrow. Right-click a square to mark it. On touch screens, turn on Draw arrows first.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${gameStep===0?'disabled':''}>Previous move</button><button class="button primary" id="game-next" ${gameStep===g.moves.length?'disabled':''}>Next move</button></div></div></div></div>`
 }
-function cancelReviewAnalysis(){clearTimeout(reviewIdleTimer);reviewIdleTimer=null;reviewIdleKey='';reviewAnalyzeAll=false;if(analysisBusy)reviewAttempts.delete(reviewGameIndex+':'+analysisStep);analysisToken++;analysisWorker?.terminate();analysisWorker=null;analysisBusy=false;analysisStep=0}
-function startReviewAnalysis(gameIndex,step,chain=true,mode='quick'){
-  const g=state.games?.[gameIndex],rows=g?moveNotes(g):[],row=step===0?{fen:gameFrom(g,0).fen()}:rows[step-1];
-  if(!g||!row||analysisBusy)return;
-  const key=gameIndex+':'+step;
-  reviewAttempts.add(key);analysisBusy=true;analysisStep=step;analysisMode=mode;
-  const id=++analysisToken;
-  if(!analysisWorker)analysisWorker=new Worker('opponent.js?v=20261205-store-bots',{type:'module'});
-  let lastProgress=0,lastStored=0;
-  analysisWorker.onmessage=({data})=>{
-    if(data.streaming&&Date.now()-lastProgress<250)return;lastProgress=Date.now();
-    if(data.id!==analysisToken)return;
-    if(!data.streaming)analysisBusy=false;
-    if(data.error){toast('Analysis could not finish. Try again.');reviewAnalyzeAll=false;reviewIdleKey=gameIndex+':'+gameStep;}
-    else{g.analysis||=[];const result={...data,reviewQuality:mode,analyzedAt:Date.now()};if(step===0)g.startingAnalysis=result;else g.analysis[step-1]=result;if(!data.streaming||Date.now()-lastStored>2000){save();lastStored=Date.now()}}
-    if(view==='games'&&reviewGameIndex===gameIndex)render();
-    if(chain&&!data.streaming&&!data.error)queueReviewAnalysis(gameIndex,reviewAnalyzeAll);
-  };
-  analysisWorker.onerror=()=>{
-    if(id!==analysisToken)return;
-    analysisBusy=false;analysisWorker?.terminate();analysisWorker=null;
-    toast('Analysis could not load. Try again.');
-    if(view==='games'&&reviewGameIndex===gameIndex)render();
-    reviewAnalyzeAll=false;reviewIdleKey=gameIndex+':'+gameStep;
-  };
-  const moving=gameFrom(g,step).history({verbose:true}).at(-1);
-  analysisWorker.postMessage({id,fen:row.fen,review:true,initialFen:g.fen,history:g.moves.slice(0,step),level:7,infinite:mode==='deep',budget:250});
-  if(view==='games'&&reviewGameIndex===gameIndex)render();
-}
-function queueReviewAnalysis(gameIndex,allMoves=false){
-  const g=state.games?.[gameIndex];if(!g)return;
-  if(allMoves)reviewAnalyzeAll=true;
-  let targetStep=gameStep;
-  if(reviewAnalyzeAll){targetStep=-1;for(let step=0;step<=g.moves.length;step++){const cached=step===0?g.startingAnalysis:g.analysis?.[step-1];if(cached?.reviewVersion!==3){targetStep=step;break}}if(targetStep<0)return}
-  const currentKey=gameIndex+(reviewAnalyzeAll?':all:'+targetStep:':'+gameStep);
-  if(currentKey===reviewIdleKey)return;
+function cancelReviewAnalysis(keepBackground = false) {
   clearTimeout(reviewIdleTimer);
-  if(analysisBusy){if(reviewAnalyzeAll)return;if(analysisStep!==gameStep)cancelReviewAnalysis()}
-  reviewIdleKey=currentKey;
-  reviewIdleTimer=setTimeout(()=>{
-    if(view!=='games'||reviewGameIndex!==gameIndex||!reviewAnalyzeAll&&gameStep!==targetStep||analysisBusy)return;
-    const cached=targetStep===0?g.startingAnalysis:g.analysis?.[targetStep-1];
-    if(cached?.reviewVersion===3)return; if(gameFrom(g,targetStep).isGameOver()){const c=gameFrom(g,targetStep),result={engine:'stockfish',reviewVersion:3,score:c.isCheckmate()?-100000:0};if(targetStep===0)g.startingAnalysis=result;else{g.analysis||=[];g.analysis[targetStep-1]=result}save();reviewIdleKey='';render();return;}
-    startReviewAnalysis(gameIndex,targetStep,reviewAnalyzeAll,'quick');
-  },450);
+  reviewIdleTimer = null;
+  reviewIdleKey = '';
+  if (!keepBackground) reviewAnalyzeAll = false;
+  analysisToken++;
+  analysisWorker?.terminate();
+  analysisWorker = null;
+  analysisBusy = false;
+}
+
+function reviewAnalysisTarget(game, current, includeNearby) {
+  const analyzed = step => gameAnalysisAt(game, step)?.reviewVersion === 3 &&
+    !gameAnalysisAt(game, step).streaming;
+  if (!analyzed(current)) return current;
+  if (!includeNearby) return null;
+  for (let distance = 1; distance <= game.moves.length; distance++) {
+    if (current + distance <= game.moves.length && !analyzed(current + distance)) return current + distance;
+    if (current - distance >= 0 && !analyzed(current - distance)) return current - distance;
+  }
+  return null;
+}
+
+function startReviewAnalysis(gameIndex, step, mode = 'quick', position) {
+  const g = state.games?.[gameIndex];
+  if (!g || analysisBusy) return;
+  const board = position ?? gameFrom(g, step);
+  analysisBusy = true;
+  const id = ++analysisToken;
+  const failed = () => {
+    if (id !== analysisToken) return;
+    cancelReviewAnalysis();
+    reviewIdleKey = `${gameIndex}:${gameStep}`;
+    toast('Analysis could not finish. Change moves to try again.');
+  };
+  try {
+    analysisWorker ||= new Worker('opponent.js?v=20261205-store-bots',{type:'module'});
+  } catch {
+    failed();
+    return;
+  }
+  let lastProgress = 0;
+  analysisWorker.onmessage = ({data}) => {
+    if (data.id !== id || id !== analysisToken) return;
+    if (data.error) return failed();
+    if (data.streaming && Date.now() - lastProgress < 250) return;
+    lastProgress = Date.now();
+    analysisBusy = !!data.streaming;
+    const result = {...data, reviewQuality:mode, analyzedAt:Date.now()};
+    if (step === 0) g.startingAnalysis = result;
+    else (g.analysis ||= [])[step-1] = result;
+    if (!data.streaming) scheduleSave();
+    if (view === 'games' && reviewGameIndex === gameIndex) render();
+  };
+  analysisWorker.onerror = failed;
+  analysisWorker.postMessage({id,fen:board.fen(),review:true,initialFen:g.fen,history:g.moves.slice(0,step),level:7,infinite:mode==='deep',budget:250});
+}
+
+function queueReviewAnalysis(gameIndex) {
+  const g = state.games?.[gameIndex];
+  if (!g || analysisBusy || reviewIdleTimer !== null) return;
+  const current = gameStep;
+  if (reviewIdleKey === `${gameIndex}:${current}`) return;
+  const step = reviewAnalysisTarget(g, current, reviewAnalyzeAll);
+  if (step == null) return;
+  reviewIdleTimer = setTimeout(() => {
+    reviewIdleTimer = null;
+    if (view !== 'games' || reviewGameIndex !== gameIndex || gameStep !== current || analysisBusy) return;
+    const board = gameFrom(g, step);
+    if (board.isGameOver()) {
+      const result = {engine:'stockfish',reviewVersion:3,score:board.isCheckmate()?-100000:0,move:null};
+      if (step === 0) g.startingAnalysis = result;
+      else (g.analysis ||= [])[step-1] = result;
+      scheduleSave();
+      render();
+      return;
+    }
+    startReviewAnalysis(gameIndex, step, 'quick', board);
+  }, step === current ? 120 : 650);
 }
 function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').onclick=()=>completeGameReview();updateReviewRewardStatus();if($('#review-draw-mode'))$('#review-draw-mode').onclick=()=>{reviewDrawMode=!reviewDrawMode;render()};if($('#review-clear-arrows'))$('#review-clear-arrows').onclick=()=>{reviewDrawings.delete(reviewDrawingKey());render()};if($('#review-alternative'))$('#review-alternative').onclick=()=>setReviewStep(Math.max(0,gameStep-1));
-  $$('[data-open-game]').forEach(b=>b.onclick=()=>{cancelReviewAnalysis();clearTimeout(reviewIdleTimer);reviewIdleKey='';reviewAttempts.clear();reviewActivity=null;reviewGameIndex=Number(b.dataset.openGame);gameStep=0;reviewAnalyzeAll=true;go('games')});
+  $$('[data-open-game]').forEach(b=>b.onclick=()=>{cancelReviewAnalysis();reviewActivity=null;reviewGameIndex=Number(b.dataset.openGame);gameStep=0;reviewAnalyzeAll=true;go('games')});
   if($('#all-games'))$('#all-games').onclick=()=>{cancelReviewAnalysis();reviewActivity=null;reviewGameIndex=null;render()};
-  $$('[data-review-step]').forEach(button=>button.onclick=()=>setReviewStep(Number(button.dataset.reviewStep)));
-  const moveList=$('.review-move-list'),currentMove=moveList?.querySelector('[aria-current=step]');if(moveList&&currentMove)moveList.scrollTop=Math.max(0,currentMove.getBoundingClientRect().top-moveList.getBoundingClientRect().top-moveList.clientHeight/2);
+  $$('[data-review-step]').forEach(button=>button.onclick=()=>setReviewStep(Number(button.dataset.reviewStep), false));
+
   if($('#game-prev'))$('#game-prev').onclick=()=>setReviewStep(gameStep-1);
   if($('#game-next'))$('#game-next').onclick=()=>setReviewStep(gameStep+1);
   if($('#game-jump'))$('#game-jump').onchange=e=>setReviewStep(Number(e.target.value));
@@ -1441,8 +1484,8 @@ function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').oncli
     render();
   };
   if($('#complete-review'))$('#complete-review').onclick=()=>completeGameReview({ finish: true });
-  if($('#analyze-move'))$('#analyze-move').onclick=()=>{if(analysisBusy)return;startReviewAnalysis(reviewGameIndex,gameStep,false)};
-  if(view==='games'&&reviewGameIndex!=null)queueReviewAnalysis(reviewGameIndex,reviewAnalyzeAll);
+  if($('#analyze-move'))$('#analyze-move').onclick=()=>{if(analysisBusy)return;startReviewAnalysis(reviewGameIndex,gameStep)};
+  if(view==='games'&&reviewGameIndex!=null)queueReviewAnalysis(reviewGameIndex);
 }
 function trainingCoach(){if(!state.trainingCoach){const coaches=Object.values(state.coach||newCoach(currentRating()));state.trainingCoach={...coaches[0],target:Math.round(coaches.reduce((n,c)=>n+c.target,0)/coaches.length),fast:0,struggles:0,total:0,solved:0};state.trainingBaseline=state.trainingCoach.target}return state.trainingCoach}
 function adjustChallenge(delta){const c=trainingCoach();const previous=state.active?.puzzle?puzzleMap.get(state.active.puzzle.id)?.rating:null;c.target=clamp((delta>0?Math.max(c.target,previous||0):Math.min(c.target,previous||c.target))+delta,400,2500);c.fast=0;c.struggles=0;c.reason='You adjusted the challenge. Automatic adjustment is still on.';state.challengeDirection=delta>0?'up':'down';if(state.active?.puzzle&&!state.active.puzzle.done&&!state.active.puzzle.moves.length&&!state.active.puzzle.mistakes.length&&!state.active.puzzle.hints){newPuzzle();}save();render();toast('Next fresh puzzle targets '+c.target+'. Automatic adjustment stays on.')}
