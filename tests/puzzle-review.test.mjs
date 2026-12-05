@@ -36,10 +36,16 @@ test('a review variation can be played and rewound independently of the puzzle l
   const review = { id: puzzle.id, step: 1 };
   const context = vm.createContext({
     review, puzzleMap: new Map([[puzzle.id, puzzle]]), Chess, uci, clamp,
-    stopPuzzleReviewAnalysis() {}, render() {},
+    stopPuzzleReviewAnalysis() {}, render() {}, selectedSquare: null,
   });
   vm.runInContext(slice('puzzleReviewLine', 'updatePuzzleReviewEngine'), context);
-  assert.equal(vm.runInContext("tryPuzzleReviewMove('axb5'); tryPuzzleReviewMove('Qd8#'); puzzleReviewPosition().isCheckmate()", context), true);
+  vm.runInContext(slice('handleAnalysisSquare', 'setReviewStep'), context);
+  assert.equal(vm.runInContext(`
+    function click(square) { handleAnalysisSquare(square, puzzleReviewPosition(), tryPuzzleReviewMove); }
+    click('a6'); click('b5');
+    click('d1'); click('d8');
+    puzzleReviewPosition().isCheckmate();
+  `, context), true);
   assert.equal(vm.runInContext('changePuzzleReviewStep(-1); puzzleReviewPosition().history().at(-1)', context), 'axb5');
   assert.equal(vm.runInContext('delete review.branch; changePuzzleReviewStep(1); puzzleReviewPosition().history().at(-1)', context), 'O-O');
 });

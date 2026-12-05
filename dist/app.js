@@ -446,15 +446,18 @@ function changePuzzleReviewStep(delta) {
   if (!review) return;
   if (review.branch) review.branchStep = clamp(review.branchStep + delta, 0, review.branch.length);
   else review.step = clamp(review.step + delta, 0, puzzleReviewLine().moves.length);
+  selectedSquare = null;
   stopPuzzleReviewAnalysis();
   render();
 }
 
-function tryPuzzleReviewMove(san) {
+function tryPuzzleReviewMove(move) {
   const board = puzzleReviewPosition();
-  try { board.move(san); } catch { return; }
+  let san;
+  try { san = board.move(move).san; } catch { return; }
   review.branch = [...(review.branch || []).slice(0, review.branchStep), san];
   review.branchStep = review.branch.length;
+  selectedSquare = null;
   stopPuzzleReviewAnalysis();
   render();
 }
@@ -462,6 +465,8 @@ function tryPuzzleReviewMove(san) {
 function updatePuzzleReviewEngine() {
   const status = $('#puzzle-review-engine');
   if (!status || !review) return;
+  const arrow = $('#puzzle-review-arrow');
+  arrow.innerHTML = '';
   const playBest = $('#puzzle-review-best');
   playBest.style.display = 'none';
   const board = puzzleReviewPosition();
@@ -474,6 +479,7 @@ function updatePuzzleReviewEngine() {
   if (cached) {
     status.textContent = cached.san ? `Engine’s best move: ${cached.san}` : 'Analysis unavailable. Change positions to retry.';
     if (cached.san) {
+      if (cached.move) arrow.innerHTML = reviewArrowShape(cached.move.from, cached.move.to, '#42a34f', arrow.dataset.black === 'true');
       playBest.style.display = '';
       playBest.onclick = () => tryPuzzleReviewMove(cached.san);
     }
@@ -488,7 +494,7 @@ function updatePuzzleReviewEngine() {
       if (id !== puzzleReviewSearch) return;
       stopPuzzleReviewAnalysis();
       if (puzzleReviewCache.size >= 100) puzzleReviewCache.delete(puzzleReviewCache.keys().next().value);
-      puzzleReviewCache.set(fen, { san: data?.san });
+      puzzleReviewCache.set(fen, { san: data?.san, move: data?.move });
       if (view === 'review') updatePuzzleReviewEngine();
     };
     try {
@@ -506,10 +512,10 @@ function reviewPage() {
   const rows = annotations(p), last = board.history({verbose:true}).at(-1);
   const step = review.branch ? review.branchStep : review.step;
   const length = review.branch ? review.branch.length : p.moves.length;
-  const moves = board.moves();
+  const black = new Chess(p.fen).turn() === 'b';
   return `<div class="intro row"><div><h1>Puzzle Review</h1><p>Puzzle ${p.id} · rated ${p.rating}</p></div>
     <button class="button secondary" data-goto="${review.fromPuzzle?'training':'journal'}">${review.fromPuzzle?'Return to puzzle':'Return to journal'}</button></div>
-    <div class="training-layout"><div class="board-panel">${boardHTML(board,{black:new Chess(p.fen).turn()==='b',last,staticBoard:true})}
+    <div class="training-layout puzzle-review-layout"><div class="board-panel"><div class="puzzle-review-board">${boardHTML(board,{black,last,interactive:!board.isGameOver()})}<svg id="puzzle-review-arrow" class="review-arrows" viewBox="0 0 800 800" data-black="${black}" aria-hidden="true"></svg></div>
       <div class="replay-controls"><button class="button secondary" id="review-back" ${step===0?'disabled':''}>Previous move</button>
         <button class="button secondary" id="review-next" ${step>=length?'disabled':''}>Next move</button></div>
       <p class="fine">Move ${step} of ${length} · ${board.turn()==='w'?'White':'Black'} to move</p></div>
@@ -518,7 +524,7 @@ function reviewPage() {
         <button class="button secondary small" id="puzzle-review-best" style="display:none">Play engine move</button>
         ${review.branch && step ? `<p>${esc(review.branch.slice(0, step).join(' · '))}</p>` : ''}
         ${review.branch ? '<button class="button secondary" id="puzzle-review-main">Return to puzzle line</button>' : `<p>${esc(rows[review.step-1]?.text || 'Step through the line or try a different move.')}</p>`}
-        ${moves.length ? `<label class="form-field">Try a move<select id="puzzle-review-variation"><option value="">Choose a legal move</option>${moves.map(move=>`<option value="${esc(move)}">${esc(move)}</option>`).join('')}</select></label>` : ''}
+        <p class="fine">Move either side on the board to explore a different line.</p>
         <div class="solution-line">${solutionHTML(p)}</div>
       </div></div>`;
 }
@@ -809,8 +815,7 @@ if($('#puzzle-live'))$('#puzzle-live').onclick=()=>{replayStep=null;render()};if
 $$('[data-home-style]').forEach(b=>b.onclick=()=>{state.homeStyle=b.dataset.homeStyle;state.homeStyleChosen=true;save();go('dashboard')});if($('#profile-form')){const form=$('#profile-form');$$('input[name="known"]').forEach(r=>r.onchange=()=>{const known=form.elements.known.value==='yes';$('#current-rating').disabled=!known;$('#current-rating').required=known;});form.onsubmit=e=>{e.preventDefault();const f=new FormData(form),rating=f.get('known')==='yes'?Number(f.get('current')):null,goal=Number(f.get('goal'));if(rating!=null&&(rating<100||rating>3500)||goal<100||goal>3500)return;let first=!state.profile,old=state.profile,previousRating=currentRating();state.profile={currentRating:rating,goal,platform:String(f.get('platform')||''),startRating:old?.startRating??rating};if(!state.autoRating&&rating!=null)state.autoRating={start:rating,current:rating,history:[{date:'Starting point',value:rating}]};if(rating!=null&&rating!==previousRating)state.ratings.push({date:localDate(),value:rating,source:state.profile.platform||'Starting rating'});if(first)state.homeStyleChosen=false;if(first||f.get('recalibrate')){state.coach=newCoach(rating);state.trainingCoach=null;state.trainingBaseline=null;state.challengeDirection=null;state.challengeUplift=true;state.extraChallenge=true;}save();if(first){view='home-style';render();toast('Your training plan is ready.')}else{go('dashboard');toast('Training plan saved.')}}}
 if($('#flip-board'))$('#flip-board').onclick=()=>{flipped=!flipped;render()};if($('#pause'))$('#pause').onclick=()=>{flushTime();paused=!paused;lastTick=Date.now();render()};if($('#resume-board'))$('#resume-board').onclick=()=>{paused=false;lastTick=Date.now();render()};if($('#explain-reply'))$('#explain-reply').onclick=openReplyExplanation;if($('#hint'))$('#hint').onclick=()=>{flushTime();const a=state.active.puzzle;delete a.preview;a.hints=Math.min(2,a.hints+1);feedback=null;selectedSquare=null;save();render()};if($('#try-again'))$('#try-again').onclick=()=>{delete state.active.puzzle.preview;feedback=null;selectedSquare=null;save();render()};if($('#reveal'))$('#reveal').onclick=()=>{flushTime();delete state.active.puzzle.preview;finishPuzzle(true)};if($('#replay-back'))$('#replay-back').onclick=()=>{const a=state.active.puzzle,length=(a.solution||puzzleMap.get(a.id).moves).length;replayStep=Math.max(0,(replayStep??length)-1);render()};if($('#replay-next'))$('#replay-next').onclick=()=>{const a=state.active.puzzle,length=(a.solution||puzzleMap.get(a.id).moves).length;replayStep=Math.min(length,(replayStep??length)+1);render()};$$('[data-note]').forEach(i=>i.oninput=()=>{state.active[i.dataset.note]=i.value;save()});if($('#save-session'))$('#save-session').onsubmit=e=>{e.preventDefault();saveSession()};$$('[data-filter]').forEach(b=>b.onclick=()=>{journalFilter=b.dataset.filter;render()});$$('[data-review]').forEach(b=>b.onclick=()=>{let [id,index]=b.dataset.review.split(':'),s=state.sessions.find(s=>String(s.id)===id);review={id:s.results[Number(index)].id,alternative:s.results[Number(index)].alternative,solution:s.results[Number(index)].solution,step:0};go('review')});if($('#review-back'))$('#review-back').onclick=()=>changePuzzleReviewStep(-1);
 if($('#review-next'))$('#review-next').onclick=()=>changePuzzleReviewStep(1);
-if($('#puzzle-review-variation'))$('#puzzle-review-variation').onchange=e=>{if(e.target.value)tryPuzzleReviewMove(e.target.value)};
-if($('#puzzle-review-main'))$('#puzzle-review-main').onclick=()=>{delete review.branch;stopPuzzleReviewAnalysis();render()};
+if($('#puzzle-review-main'))$('#puzzle-review-main').onclick=()=>{delete review.branch;selectedSquare=null;stopPuzzleReviewAnalysis();render()};
 if(view==='review')updatePuzzleReviewEngine();$$('[data-export]').forEach(b=>b.onclick=exportData);$$('.restore-file').forEach(f=>f.onchange=importData);bindGame();bindArena();}
 
 let engine=null,thinking=false,gameSelection=null,job=0,replyTimer=null,reviewGameIndex=null,gameStep=0,analysisWorker=null,analysisBusy=false,analysisToken=0,reviewIdleTimer=null,reviewIdleKey='',reviewAnalyzeAll=false;
@@ -1486,7 +1491,10 @@ function undoReviewMove() {
 function handleReviewSquare(square) {
   const game = state.games?.[reviewGameIndex];
   if (!game || reviewDrawMode) return;
-  const board = reviewPosition(game);
+  handleAnalysisSquare(square, reviewPosition(game), playReviewMove);
+}
+
+function handleAnalysisSquare(square, board, playMove) {
   if (board.isGameOver()) return;
   if (board.get(square)?.color === board.turn()) {
     selectedSquare = selectedSquare === square ? null : square;
@@ -1496,15 +1504,17 @@ function handleReviewSquare(square) {
   if (!selectedSquare) return;
   const moves = board.moves({square: selectedSquare, verbose: true}).filter(move => move.to === square);
   if (!moves.length) return;
-  if (!moves[0].promotion) return playReviewMove(moves[0]);
+  if (!moves[0].promotion) return playMove(moves[0]);
 
-  const key = reviewDrawingKey(), modal = $('#promotion');
+  const sourceView = view, key = view === 'games' ? reviewDrawingKey() : board.fen(), modal = $('#promotion');
   $('#promotion .promotion-options').innerHTML = moves.map(move =>
     `<button data-review-promote="${move.promotion}" aria-label="Promote to ${names[move.promotion]}">${glyph[move.promotion]}</button>`
   ).join('');
   $$('[data-review-promote]').forEach((button, index) => button.onclick = () => {
     modal.close();
-    if (view === 'games' && key === reviewDrawingKey()) playReviewMove(moves[index]);
+    if (view !== sourceView) return;
+    const currentKey = view === 'games' ? reviewDrawingKey() : puzzleReviewPosition().fen();
+    if (currentKey === key) playMove(moves[index]);
   });
   modal.showModal();
 }
@@ -1850,10 +1860,11 @@ document.addEventListener('pointerdown',e=>{
  }
  const image=square?.querySelector('img');
  if(!image)return;
+ const puzzleReview=view==='review'&&review;
  const reviewGame=view==='games'&&!reviewDrawMode?state.games?.[reviewGameIndex]:null;
- const game=reviewGame?reviewPosition(reviewGame):view==='game'&&state.match?match():view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
+ const game=puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'&&state.match?match():view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
  if(!game)return;
- const color=reviewGame?game.turn():view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(state.active.puzzle.id).fen).turn();
+ const color=puzzleReview||reviewGame?game.turn():view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(state.active.puzzle.id).fen).turn();
  const from=square.dataset.square, held=game.get(from);
  if(held?.color!==color)return;
  const rect=image.getBoundingClientRect(),ghost=image.cloneNode();
@@ -1911,6 +1922,7 @@ function handleBoardSquare(square){
   else handleGameSquare(square);
  }
  else if(view==='games')handleReviewSquare(square);
+ else if(view==='review'&&review)handleAnalysisSquare(square,puzzleReviewPosition(),tryPuzzleReviewMove);
  else if(view==='training')trySquare(square);
  else if(view==='learn')lessonSquare(square);
  else if(view==='endgame-demo')endgameTrySquare(square);
@@ -2113,7 +2125,7 @@ window.addEventListener('resize',()=>{if(layoutMode==='auto')applyLayoutMode()},
 
 function reviewSuggestion(c,analysis){if(!analysis?.move)return null;try{const check=new Chess(c.fen()),move=check.move(analysis.move);return move?{from:move.from,to:move.to,san:move.san,promotion:move.promotion}:null}catch{return null}}
 function reviewDrawingKey(){return [reviewGameIndex,gameStep,...reviewVariation].join(':')}
-function reviewArrowShape(from,to,color){const point=sq=>[('abcdefgh'.indexOf(sq[0])+.5)*100,(8-Number(sq[1])+.5)*100],a=point(from),b=point(to);if(from===to)return `<circle cx="${a[0]}" cy="${a[1]}" r="39" fill="none" stroke="${color}" stroke-width="10"/>`;const angle=Math.atan2(b[1]-a[1],b[0]-a[0]),ux=Math.cos(angle),uy=Math.sin(angle),x=b[0]-ux*28,y=b[1]-uy*28;return `<path d="M${a[0]},${a[1]} L${x},${y}" fill="none" stroke="${color}" stroke-width="17" stroke-linecap="round"/><polygon points="${b[0]},${b[1]} ${x-uy*24},${y+ux*24} ${x+uy*24},${y-ux*24}" fill="${color}"/>`}
+function reviewArrowShape(from,to,color,black=false){const point=sq=>[((black?'hgfedcba':'abcdefgh').indexOf(sq[0])+.5)*100,((black?Number(sq[1])-1:8-Number(sq[1]))+.5)*100],a=point(from),b=point(to);if(from===to)return `<circle cx="${a[0]}" cy="${a[1]}" r="39" fill="none" stroke="${color}" stroke-width="10"/>`;const angle=Math.atan2(b[1]-a[1],b[0]-a[0]),ux=Math.cos(angle),uy=Math.sin(angle),x=b[0]-ux*28,y=b[1]-uy*28;return `<path d="M${a[0]},${a[1]} L${x},${y}" fill="none" stroke="${color}" stroke-width="17" stroke-linecap="round"/><polygon points="${b[0]},${b[1]} ${x-uy*24},${y+ux*24} ${x+uy*24},${y-ux*24}" fill="${color}"/>`}
 function reviewArrowsHTML(suggestion){const drawings=reviewDrawings.get(reviewDrawingKey())||[],preview=reviewArrowGesture?.key===reviewDrawingKey()?reviewArrowGesture:null;return `<svg class="review-arrows" viewBox="0 0 800 800" aria-hidden="true">${suggestion?reviewArrowShape(suggestion.from,suggestion.to,'#42a34f'):''}${drawings.map(a=>reviewArrowShape(a.from,a.to,'#e49625')).join('')}${preview?reviewArrowShape(preview.from,preview.to,'#e49625'):''}</svg>`}
 function refreshReviewArrows(){const board=$('.review-arrow-board'),g=state.games?.[reviewGameIndex];if(!board||!g)return;const c=reviewPosition(g),analysis=currentReviewAnalysis(g);board.querySelector('.review-arrows')?.remove();board.insertAdjacentHTML('beforeend',reviewArrowsHTML(reviewSuggestion(c,analysis)))}
 function reviewPointerSquare(event){const el=document.elementFromPoint(event.clientX,event.clientY)?.closest('.review-arrow-board .square');return el?.getAttribute('aria-label')?.slice(0,2)}
