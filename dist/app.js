@@ -2119,7 +2119,7 @@ window.addEventListener('storage', event => {
   if (['challenge', 'coins', 'store', 'streak'].includes(view)) render();
   if (view === 'game' && !state.match) render();
 });
-const releaseNotesVersion = '2026-12-05-new-bots';
+const releaseNotesVersion = '2026-12-05-monthly-announcement';
 function openReleaseNotes(automatic = false) {
   const dialog = $('#release-notes-dialog');
   if (dialog.open || $('dialog[open]')) return;
