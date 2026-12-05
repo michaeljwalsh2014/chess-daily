@@ -684,6 +684,8 @@ body.layout-ipad.focus-training .focus-challenge > span {
 .daily-celebration-card span { font-size: .95rem; font-weight: 650; text-shadow: 0 2px 6px #261408; }
 .daily-celebration-full .daily-celebration-card { background: radial-gradient(ellipse at bottom, #365f41, #152c24 78%); border-color: #a3c77e; }
 .daily-celebration canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.victory-preview { position: relative; display: grid; place-items: center; min-height: 7rem; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--ink); color: var(--white); font-size: 1.25rem; }
+.victory-preview .daily-celebration { position: absolute; z-index: 0; }
 .daily-celebration-full canvas { animation: daily-confetti-fade 2.9s both; }
 @keyframes daily-celebration-life {
   0% { transform: translateY(-12px) scale(.97); opacity: 0; }

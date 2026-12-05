@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
 import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-little-fish-free';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261205-adaptive-play';
-import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-checklist-recovery';
+import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-victory-setup';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -56,11 +56,13 @@ try { botBoardsEnabled = localStorage.getItem('chess-bot-boards') !== 'off'; } c
 let powerUpsEnabled = false, dynamiteArmed = false, dynamitePending = false;
 try { powerUpsEnabled = localStorage.getItem('chess-power-ups') === 'on'; } catch {}
 const heardGames=new WeakMap();
-const victoryEffects = { off: 'Off', confetti: 'Confetti', gold: 'Gold sparks', ocean: 'Ocean spray' };
-let victoryEffect = 'off';
+const victoryEffects = { confetti: 'Confetti', gold: 'Gold sparks', ocean: 'Ocean spray' };
+let victoryEffect = 'off', victoryStyle = 'confetti';
 try {
   const storedEffect = localStorage.getItem('chess-victory-effect');
-  if (Object.hasOwn(victoryEffects, storedEffect)) victoryEffect = storedEffect;
+  const storedStyle = localStorage.getItem('chess-victory-style');
+  if (Object.hasOwn(victoryEffects, storedStyle)) victoryStyle = storedStyle;
+  if (Object.hasOwn(victoryEffects, storedEffect)) victoryEffect = victoryStyle = storedEffect;
 } catch {}
 function unlockSound(){if(!soundEffectsEnabled)return;try{audioContext||=new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch{}}
 document.addEventListener('pointerdown',unlockSound,{passive:true});document.addEventListener('keydown',unlockSound);
@@ -460,7 +462,9 @@ function rematchOfferHTML(wallet, date) {
 function storeUnlockHTML(id, offer, wallet, coins) {
   const owned = ownsUnlock(wallet, id);
   return `<section class="panel section-space row wrap"><div><h2>${offer.name}</h2><p>${offer.description}</p><p>${offer.price} coins · One-time unlock</p></div>
-    <button class="button primary" data-buy-unlock="${id}" ${owned || coins < offer.price ? 'disabled' : ''}>${owned ? 'Owned' : coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button></section>`;
+    ${owned && id === 'victory_effects'
+      ? '<button class="button secondary" id="configure-victory-effects">Set up Victory FX</button>'
+      : `<button class="button primary" data-buy-unlock="${id}" ${owned || coins < offer.price ? 'disabled' : ''}>${owned ? 'Owned' : coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button>`}</section>`;
 }
 
 function dynamiteOfferHTML(wallet) {
@@ -620,12 +624,18 @@ if (dynamiteOffer) dynamiteOffer.onclick = async () => {
   } catch { toast('Your browser could not save this purchase.'); }
   if (view === 'store') render();
 };
+if ($('#configure-victory-effects')) $('#configure-victory-effects').onclick = () => openGameSettings('victory');
 $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
   const id = button.dataset.buyUnlock, offer = STORE_UNLOCKS[id];
   button.disabled = true;
   try {
     const bought = await updateWallet(wallet => (offer.proOnly || !hasPlan(offer.entitlement)) &&
       buyUnlock(wallet, { id, date: rewardDate(), membership: hasPlan() }));
+    if (bought && id === 'victory_effects' && view === 'store') {
+      render();
+      openGameSettings('victory');
+      return;
+    }
     toast(bought ? offer.name + ' unlocked!' : 'This unlock could not be purchased.');
   } catch { toast('Your browser could not save the purchase.'); }
   if (view === 'store') render();
@@ -1827,20 +1837,64 @@ function effectiveBoardTheme() {
   return hasPlan() || FREE_BOARDS.includes(boardTheme) ? boardTheme : 'green';
 }
 function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('')}
-function openGameSettings(){
+function victorySettingsHTML() {
+  return `<fieldset class="settings-field" id="settings-victory-effects">
+    <legend>Victory FX</legend>
+    <p class="fine muted">Choose and preview a celebration for your wins.</p>
+    ${settingsPicker('settings-victory-effect','Celebration',victoryEffects,victoryStyle)}
+    <div class="victory-preview" aria-hidden="true">You won!</div>
+    <div class="row wrap">
+      <button class="button secondary" type="button" id="preview-victory-effect">Preview</button>
+      <button class="button primary" type="button" id="toggle-victory-effects">${victoryEffect === 'off' ? 'Turn on Victory FX' : 'Turn off Victory FX'}</button>
+    </div>
+    <small id="victory-effect-status" role="status">${victoryEffect === 'off' ? 'Victory FX is off.' : victoryEffects[victoryEffect] + ' is on.'}</small>
+  </fieldset>`;
+}
+
+function bindVictorySettings(panel) {
+  const picker = panel.querySelector('#settings-victory-effect');
+  const preview = panel.querySelector('.victory-preview');
+  const toggle = panel.querySelector('#toggle-victory-effects');
+  const status = panel.querySelector('#victory-effect-status');
+  function update(previewStyle) {
+    try {
+      localStorage.setItem('chess-victory-style', victoryStyle);
+      localStorage.setItem('chess-victory-effect', victoryEffect);
+    } catch {}
+    const enabled = victoryEffect !== 'off';
+    toggle.textContent = enabled ? 'Turn off Victory FX' : 'Turn on Victory FX';
+    status.textContent = enabled ? victoryEffects[victoryEffect] + ' is on.' : 'Victory FX is off.';
+    if (previewStyle && !celebrateVictory(victoryStyle, preview)) {
+      status.textContent += ' Animation is disabled by your reduced motion setting.';
+    }
+  }
+  picker.onchange = () => {
+    victoryStyle = picker.value;
+    if (victoryEffect !== 'off') victoryEffect = victoryStyle;
+    update(true);
+  };
+  panel.querySelector('#preview-victory-effect').onclick = () => update(true);
+  toggle.onclick = () => {
+    const turningOn = victoryEffect === 'off';
+    victoryEffect = turningOn ? victoryStyle : 'off';
+    update(turningOn);
+  };
+}
+
+function openGameSettings(section){
  const dialog=$('#game-settings-dialog');
  if (dialog.open) return;
  pauseRatingAnalysis();
- dialog.innerHTML=`<form method="dialog"><div class="settings-heading"><h2>Game settings</h2><button class="button secondary" value="close" aria-label="Close settings">✕</button></div>${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}${settingsPicker('settings-bot-list','Bots shown',{recommended:'Recommended',easy:'Easy',advanced:'Advanced',master:'Master',all:'All bots'},botListMode)}<div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}${hasProExtra('victory_effects') ? settingsPicker('settings-victory-effect','Victory effect',victoryEffects,victoryEffect) : ''}${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}<label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s special board and pieces in the preview and match.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label><label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label><fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p><button class="button primary" value="close">Done</button></form>`;
+ dialog.innerHTML=`<form method="dialog"><div class="settings-heading"><h2>Game settings</h2><button class="button secondary" value="close" aria-label="Close settings">✕</button></div>${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}${settingsPicker('settings-bot-list','Bots shown',{recommended:'Recommended',easy:'Easy',advanced:'Advanced',master:'Master',all:'All bots'},botListMode)}<div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}${hasProExtra('victory_effects') ? victorySettingsHTML() : ''}${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}<label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s special board and pieces in the preview and match.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label><label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label><fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p><button class="button primary" value="close">Done</button></form>`;
  $('#settings-appearance').onchange=e=>{appearanceMode=['system','light','dark'].includes(e.target.value)?e.target.value:'system';try{localStorage.setItem('chess-appearance',appearanceMode)}catch{}applyAppearance()};
  $('#settings-bot-list').onchange=e=>{botListMode=['recommended','easy','advanced','master','all'].includes(e.target.value)?e.target.value:'recommended';try{localStorage.setItem('chess-list-mode',botListMode)}catch{};if($('#game-level')&&$('#time-control'))refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,botListMode==='recommended');if($('#arena-white')&&$('#arena-control'))refreshArenaBotChoices(setupControl('arena-control','arena'));toast('Bot list updated.')};
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
- const effect = $('#settings-victory-effect');
- if (effect) effect.onchange = () => {
-   victoryEffect = effect.value;
-   try { localStorage.setItem('chess-victory-effect', victoryEffect); } catch {}
- };
+ const victoryPanel = $('#settings-victory-effects');
+ if (victoryPanel) {
+   bindVictorySettings(victoryPanel);
+   if (section === 'victory') dialog.querySelector('.settings-heading').after(victoryPanel);
+ }
  $('#settings-lesson-start').onchange=e=>{lessonStartMode=e.target.value==='practice'?'practice':'watch';try{localStorage.setItem('chess-lesson-start',lessonStartMode)}catch{}};
  $('#settings-demonstration-speed').onchange=e=>setDemonstrationSpeed(e.target.value);
  $('#settings-save-rating').onclick=()=>{const goalInput=$('#settings-rating-goal');if(!goalInput.reportValidity())return;const goal=Number(goalInput.value);if(goal<100||goal>3500){goalInput.focus();$('#settings-rating-status').textContent='Choose a goal between 100 and 3,500.';return}state.profile||={currentRating:null,startRating:null,platform:''};state.profile.goal=goal;save();render();$('#settings-rating-status').textContent='Goal saved.'};
@@ -1863,6 +1917,7 @@ function openGameSettings(){
  $('#settings-premoves').onchange=e=>{premovesEnabled=e.target.checked;try{localStorage.setItem('chess-premoves',premovesEnabled?'on':'off')}catch{};if(!premovesEnabled&&state.match){clearPremoves(state.match);gameSelection=null;save();render()}};
  bindBotPickers(dialog);
  dialog.showModal();
+ if (section === 'victory' && victoryPanel) victoryPanel.querySelector('#toggle-victory-effects').focus();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(dialog.open)updateSettingsPreview()}));
 }
 

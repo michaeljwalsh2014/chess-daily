@@ -167,14 +167,16 @@ export function animateCelebration(canvas, confetti, effect) {
   requestAnimationFrame(frame);
 }
 
-export function celebrateVictory(effect) {
-  if (!effect || effect === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function celebrateVictory(effect, preview) {
+  if (!effect || effect === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   const overlay = document.createElement('div');
   overlay.className = 'daily-celebration daily-celebration-full';
   overlay.setAttribute('aria-hidden', 'true');
   const canvas = document.createElement('canvas');
   overlay.append(canvas);
-  document.body.append(overlay);
+  if (preview) preview.querySelector('.daily-celebration')?.remove();
+  (preview ?? document.body).append(overlay);
   animateCelebration(canvas, true, effect);
   setTimeout(() => overlay.remove(), 2900);
+  return true;
 }
