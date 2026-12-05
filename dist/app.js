@@ -154,7 +154,7 @@ function go(v){
     v = 'membership';
     toast('Bot Arena is included with Pro.');
   }
-  if(v!=='games')reviewActivity=null;if(view==='review'&&v!=='review')stopPuzzleReviewAnalysis();if(['game','learn','training','games','review','arena','arena-live','endgame-demo'].includes(v))pauseRatingAnalysis();if(v==='settings'&&state.profile){openGameSettings();return}if(view==='game'&&v!=='game'){liveHistoryStep=null;stopSantaCelebration()}if(view==='learn'&&v!=='learn'){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);lessonTimer=null;lessonState=null}if(view==='endgame-demo'&&v!=='endgame-demo'){clearTimeout(endgameDemoTimer);endgameDemoTimer=null;stopEndgameSearch()}if(view==='arena-live'&&v!=='arena-live')stopArena();if(view==='games'&&v!=='games'){cancelReviewAnalysis();resetReviewVariation()}flushTime();const enteringLesson=v==='learn'&&view!=='learn';view=v;selectedSquare=null;feedback=null;if(v==='training')paused=false;lastTick=Date.now();if(enteringLesson)lessonStart();else render();window.scrollTo({top:0,behavior:'instant'})}
+  if(v!=='games')reviewActivity=null;if(view==='review'&&v!=='review')stopPuzzleReviewAnalysis();if(['game','learn','training','games','review','arena','arena-live','endgame-demo'].includes(v))pauseRatingAnalysis();if(v==='settings'&&state.profile){openGameSettings();return}if(view==='game'&&v!=='game'){liveHistoryStep=null;stopSantaCelebration()}if(view==='learn'&&v!=='learn'){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);lessonTimer=null;lessonState=null}if(view==='endgame-demo'&&v!=='endgame-demo'){clearTimeout(endgameDemoTimer);endgameDemoTimer=null;stopEndgameSearch()}if(view==='arena-live'&&v!=='arena-live')stopArena();if(view==='games'&&v!=='games'){cancelReviewAnalysis();resetReviewVariation()}flushTime();const enteringLesson=v==='learn'&&view!=='learn';view=v;selectedSquare=null;feedback=null;if(v==='training')paused=false;lastTick=Date.now();if(enteringLesson)lessonStart();else render();window.scrollTo({top:0,behavior:'instant'});if(v==='dashboard')void openReleaseNotes(true)}
 function render(){checkStreakReward();checkChecklistReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&state.homeStyle!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&state.homeStyle==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='home-style')html=homeStylePage();else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view===MONTHLY_GAME)html=monthlyBotPage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':view==='games'&&reviewGameIndex!=null?`.review-room[data-review-game="${reviewGameIndex}"]`:null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval&&retainedEval!==freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();if(view==='progress')updateRatingAnalysisStatus();}
 function setupPage(first){const p=state.profile||{},known=p.currentRating!=null||currentRating()!=null;return `<div class="setup"><div class="intro"><div class="eyebrow">${first?'A BETTER WAY TO PRACTICE':'YOUR TRAINING PLAN'}</div><h1 style="margin-top:13px">${first?'Start where you are.':'Make this your training room.'}</h1><p>${first?'Tell us a little about your chess. We’ll find the right challenge together.':'Your game rating and puzzle difficulty are separate. Your solves guide the training.'}</p></div><form id="profile-form" class="panel"><h2>${first?'First, your starting point':'Your rating & goal'}</h2><p class="fine">An Elo is a chess rating. It’s completely fine if you don’t have one yet.</p><div class="setup-choices"><label class="choice"><input type="radio" name="known" value="yes" ${known?'checked':''}>I know my rating</label><label class="choice"><input type="radio" name="known" value="no" ${known?'':'checked'}>I don’t know my rating</label></div><div class="form-grid"><label class="form-field">Current game rating<input id="current-rating" name="current" type="number" min="100" max="3500" step="1" value="${known?currentRating():''}" placeholder="For example, 950" ${known?'required':'disabled'}><small>Use a rapid rating from the platform you play on.</small></label><label class="form-field">The rating I’m working toward<input name="goal" type="number" min="100" max="3500" step="1" value="${p.goal||1500}" required><small>A direction to work toward, without a deadline.</small></label><label class="form-field full">Chess platform / time control<input name="platform" value="${esc(p.platform||'')}" placeholder="For example, Chess.com rapid"><small>Optional. Keep rating updates comparable.</small></label></div>${!first?'<label class="inline-check section-space"><input type="checkbox" name="recalibrate">Start a fresh difficulty calibration from this rating</label><p class="fine muted">Your journal and used positions will be kept.</p>':''}<button class="button primary">${first?'Create my training plan':'Save training plan'}</button><p class="fine muted" style="margin:14px 0 0;text-align:center">${known?'We’ll start near your level and adjust with each puzzle.':'No rating? We start easy. Fast, accurate solves bring harder puzzles.'}</p></form>${first?'<div class="setup-benefits"><div><b>Real positions</b>Rated puzzles from real games.</div><div><b>Your pace</b>Difficulty follows your answers.</div><div><b>Fresh practice</b>No automatic position repeats.</div></div>':`<details class="panel section-space"><summary>Backups & help</summary><div hidden><h2>How your coach adjusts</h2><p class="fine">A clean solve means no incorrect moves, hints, or solution reveals. Two or more quick, clean solves raise difficulty more quickly. A thoughtful solve keeps the challenge manageable. Mistakes hold the level steady; repeated struggles bring a small step down.</p><p class="fine">Time is measured while the training room is visible and unpaused. Longer lines get more thinking time. Puzzle ratings are training difficulty, not an estimate of your game rating.</p><p class="fine">There are ${fmt(bank.length)} real positions. New sessions avoid both used IDs and used board positions. If a skill runs out, the app asks you to choose another skill.</p></div><div class="row wrap"><button class="button secondary" type="button" data-export>Export my backup</button><label class="button secondary" style="cursor:pointer">Restore a backup<input type="file" class="restore-file" accept="application/json" hidden></label></div><p class="fine muted" style="margin:15px 0 0">Your records live in this browser. Export a backup to move them to another device.</p></details>`}</div>`}
 function homeStylePage(){return `<div class="simple-home home-style-choice"><div class="eyebrow">ONE LAST CHOICE</div><h1>Choose your home page.</h1><p>Pick the view you want to see when you open Chess, daily. You can change it any time in Settings.</p><div class="home-style-options"><button class="panel home-style-option" data-home-style="checklist"><div class="eyebrow">CHECKLIST</div><h2>Your daily practice</h2><p>See your daily goals and pick what to work on next.</p><span class="button primary">Use checklist</span></button><button class="panel home-style-option" data-home-style="board"><div class="eyebrow">BOARD</div><h2>Start with a game</h2><p>Open to a chessboard with a quick way to start playing.</p><div class="style-board-preview">${boardHTML(new Chess(),{staticBoard:true})}</div><span class="button primary">Use board</span></button></div></div>`}
@@ -2119,15 +2119,48 @@ window.addEventListener('storage', event => {
   if (['challenge', 'coins', 'store', 'streak'].includes(view)) render();
   if (view === 'game' && !state.match) render();
 });
-const releaseNotesVersion = '2026-12-05-monthly-announcement';
-function openReleaseNotes(automatic = false) {
+const RELEASE_NOTES_URL = 'release-notes.json';
+let pendingReleaseNotes;
+function loadReleaseNotes() {
+  pendingReleaseNotes ??= fetch(RELEASE_NOTES_URL, {cache:'no-cache'})
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null)
+    .finally(() => { pendingReleaseNotes = null; });
+  return pendingReleaseNotes;
+}
+async function openReleaseNotes(automatic = false) {
   const dialog = $('#release-notes-dialog');
-  if (dialog.open || $('dialog[open]')) return;
-  if (automatic && (!state.profile || state.showReleaseNotes === false ||
-      state.seenReleaseNotes === releaseNotesVersion || (state.match && !state.match.result))) return;
+  const blocked = () => dialog.open || $('dialog[open]') || (automatic &&
+    (!state.profile || state.showReleaseNotes === false || view !== 'dashboard' ||
+     (state.match && !state.match.result)));
+  if (blocked()) return;
+  const note = await loadReleaseNotes();
+  if (blocked()) return;
+  const today = rewardDate();
+  const current = note?.date === today && Number.isSafeInteger(note.revision) &&
+    note.revision > 0 && Array.isArray(note.items) && note.items.length > 0 &&
+    note.items.every(item => typeof item === 'string' && item.trim());
+  const key = current ? today + '-r' + note.revision : null;
+  if (automatic && (!current || state.seenReleaseNotes === key)) return;
+
+  const status = $('#release-notes-status');
+  const list = $('#release-notes-items');
+  status.textContent = current
+    ? new Date(today + 'T12:00:00Z').toLocaleDateString('en-US', {
+        dateStyle:'long', timeZone:'America/Chicago',
+      })
+    : 'No new updates today.';
+  list.replaceChildren(...(current ? note.items.map(item => {
+    const li = document.createElement('li');
+    li.textContent = item;
+    return li;
+  }) : []));
+  list.hidden = !current;
   dialog.showModal();
-  state.seenReleaseNotes = releaseNotesVersion;
-  save();
+  if (current && state.seenReleaseNotes !== key) {
+    state.seenReleaseNotes = key;
+    save();
+  }
 }
 
 function welcomePro() {
@@ -2486,7 +2519,7 @@ function openGameSettings(section){
      ${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p>
      ${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}
      ${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}
-     <div class="settings-field release-notes-settings"><label class="settings-toggle"><input type="checkbox" id="settings-release-notes" ${state.showReleaseNotes!==false?'checked':''}> <span>Show new feature announcements<small>Show a message when Chess Daily has new features.</small></span></label><button class="button secondary small" type="button" id="settings-open-release-notes">See what’s new</button></div>
+     <div class="settings-field release-notes-settings"><label class="settings-toggle"><input type="checkbox" id="settings-release-notes" ${state.showReleaseNotes!==false?'checked':''}> <span>Show new feature announcements<small>Show today’s release note when Chess Daily has new updates.</small></span></label><button class="button secondary small" type="button" id="settings-open-release-notes">See what’s new</button></div>
    `]
  ];
  dialog.innerHTML = `<form method="dialog">
