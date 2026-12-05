@@ -463,7 +463,7 @@ function updatePuzzleReviewEngine() {
   const status = $('#puzzle-review-engine');
   if (!status || !review) return;
   const playBest = $('#puzzle-review-best');
-  playBest.hidden = true;
+  playBest.style.display = 'none';
   const board = puzzleReviewPosition();
   const fen = board.fen();
   if (board.isCheckmate() || board.isDraw()) {
@@ -474,7 +474,7 @@ function updatePuzzleReviewEngine() {
   if (cached) {
     status.textContent = cached.san ? `Engine’s best move: ${cached.san}` : 'Analysis unavailable. Change positions to retry.';
     if (cached.san) {
-      playBest.hidden = false;
+      playBest.style.display = '';
       playBest.onclick = () => tryPuzzleReviewMove(cached.san);
     }
     return;
@@ -515,7 +515,7 @@ function reviewPage() {
       <p class="fine">Move ${step} of ${length} · ${board.turn()==='w'?'White':'Black'} to move</p></div>
       <div class="panel"><h2>${review.branch?'Your variation':'Puzzle line'}</h2>
         <p id="puzzle-review-engine" role="status"></p>
-        <button class="button secondary small" id="puzzle-review-best" hidden>Play engine move</button>
+        <button class="button secondary small" id="puzzle-review-best" style="display:none">Play engine move</button>
         ${review.branch && step ? `<p>${esc(review.branch.slice(0, step).join(' · '))}</p>` : ''}
         ${review.branch ? '<button class="button secondary" id="puzzle-review-main">Return to puzzle line</button>' : `<p>${esc(rows[review.step-1]?.text || 'Step through the line or try a different move.')}</p>`}
         ${moves.length ? `<label class="form-field">Try a move<select id="puzzle-review-variation"><option value="">Choose a legal move</option>${moves.map(move=>`<option value="${esc(move)}">${esc(move)}</option>`).join('')}</select></label>` : ''}
