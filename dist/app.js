@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
 import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-little-fish-free';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261205-adaptive-play';
-import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-victory-setup';
+import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-goal-credit';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -104,19 +104,17 @@ function restoreChecklist() {
   const date = localDate();
   const day = dailyChecklistKey();
   const playedToday = (state.games || []).filter(game => game.date === date);
-  const sessionsToday = [...state.sessions, state.active].filter(session => session?.date === date);
-  const solved = new Set(sessionsToday.flatMap(session => (session.results || [])
-    .filter(result => !result.revealed).map(result => result.id)));
-  for (const id of state.dailyActivity?.day === day ? state.dailyActivity.solved || [] : []) solved.add(id);
+  const activityRestored = restorePuzzleSolves(state, day, [...state.sessions, state.active]);
 
-  if (recoverDailyGoals(state, day, {
-    puzzles: solved.size >= 3,
+  const goalsRestored = recoverDailyGoals(state, day, {
+    puzzles: state.dailyActivity?.day === day && (state.dailyActivity.solved?.length ?? 0) >= 3,
     rapid: playedToday.some(game => rapidGameWon(game, controlInfo(game.control))),
     review: (state.games || []).some(game => game.reviewedOn === date),
     lesson: Object.values(state.skillLessonReviews || {}).some(lesson =>
       lesson.solved === true && localDate(new Date(lesson.lastPracticedAt)) === date),
     endgame: playedToday.some(game => game.kind === 'endgame' && game.result === 'win'),
-  })) save();
+  });
+  if (activityRestored || goalsRestored) save();
 }
 function completeDailyGoal(goal) {
   const day = dailyChecklistKey();
@@ -311,7 +309,7 @@ function submitMove(move){
  save();render();
 }
 function learnPuzzleData(p,a,revealed){try{const solution=new Chess(p.fen),moves=revealed?(a.solution||p.moves):a.moves.map(m=>m.uci);for(const code of moves){const fen=solution.fen(),move=solution.move(uci(code));if(!move)break;state.megalodonLearning=learnMoveChoice(state.megalodonLearning,fen,move.from+move.to+(move.promotion||''),1)}for(const mistake of a.mistakes||[]){const before=new Chess(p.fen);for(const code of (a.solution||p.moves).slice(0,mistake.ply))before.move(uci(code));const chosen=before.move(mistake.move);if(chosen)state.megalodonLearning=learnMoveChoice(state.megalodonLearning,before.fen(),chosen.from+chosen.to+(chosen.promotion||''),-1)}}catch{}}
-function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);if(!revealed&&countPuzzle(state,dailyChecklistKey(),p.id))completeDailyGoal('puzzles');replayStep=(a.solution||p.moves).length;feedback=null;save();render()}
+function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);if(!revealed&&countPuzzle(state,dailyChecklistKey(),p.id))completeDailyGoal('puzzles');replayStep=(a.solution||p.moves).length;feedback=null;save();render()}
 function describeMove(m){return `${names[m.piece]} ${m.from} to ${m.to}${m.captured?', capturing a '+names[m.captured]:''}${m.promotion?', promoting to a '+names[m.promotion]:''}${m.san.endsWith('#')?', checkmate':m.san.endsWith('+')?', giving check':''}`}
 function explainPuzzleReply(reply){
  const before=new Chess(reply.before),after=new Chess(reply.after);
@@ -1777,9 +1775,9 @@ document.addEventListener('visibilitychange',()=>{
     if (pendingSave !== null) save();
   } else queueRatingAnalysis();
 });
-window.addEventListener('pagehide',()=>{settleMatch();flushTime();save()});
+window.addEventListener('pagehide',()=>{settleMatch();flushTime();if(pendingSave!==null)save()});
 $('#game-settings-dialog').addEventListener('close',queueRatingAnalysis);
-setInterval(()=>{if(view==='game'&&state.match?.clock&&!state.match.result&&!state.match.paused){if(settleClock(state.match)){stopEngine();recordGame();save();render()}else{const w=$('#white-clock'),b=$('#black-clock');if(w)w.textContent=clockDisplay(state.match.clock.w);if(b)b.textContent=clockDisplay(state.match.clock.b);updateLowTimeWarning()}}if(view==='arena-live'&&arenaMatch&&!arenaMatch.paused&&!arenaMatch.result){if(tickArena())render();else{const w=$('#arena-white-clock'),b=$('#arena-black-clock');if(w)w.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.w):'Untimed';if(b)b.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.b):'Untimed'}}},50);setInterval(()=>{const day=dailyChecklistKey();todayGoals(state,day);if(day!==displayedChecklistDay){displayedChecklistDay=day;if(['dashboard','checklist','streak'].includes(view))render()}if(state.match&&!state.match.result&&!state.match.paused){const ended=settleMatch();if(view==='game'){if(ended)render();else{if($('#white-clock'))$('#white-clock').textContent=state.match.clock?clockDisplay(state.match.clock.w):'Untimed';if($('#black-clock'))$('#black-clock').textContent=state.match.clock?clockDisplay(state.match.clock.b):'Untimed'}}}flushTime();if($('#session-time')&&state.active)$('#session-time').textContent=duration(state.active.seconds);if($('#puzzle-time')&&state.active?.puzzle)$('#puzzle-time').textContent=relativeTime(state.active.puzzle.seconds)},1000);
+setInterval(()=>{if(view==='game'&&state.match?.clock&&!state.match.result&&!state.match.paused){if(settleClock(state.match)){stopEngine();recordGame();save();render()}else{const w=$('#white-clock'),b=$('#black-clock');if(w)w.textContent=clockDisplay(state.match.clock.w);if(b)b.textContent=clockDisplay(state.match.clock.b);updateLowTimeWarning()}}if(view==='arena-live'&&arenaMatch&&!arenaMatch.paused&&!arenaMatch.result){if(tickArena())render();else{const w=$('#arena-white-clock'),b=$('#arena-black-clock');if(w)w.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.w):'Untimed';if(b)b.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.b):'Untimed'}}},50);setInterval(()=>{const day=dailyChecklistKey();todayGoals(state,day);if(day!==displayedChecklistDay){displayedChecklistDay=day;restoreChecklist();if(['dashboard','checklist','streak'].includes(view))render()}if(state.match&&!state.match.result&&!state.match.paused){const ended=settleMatch();if(view==='game'){if(ended)render();else{if($('#white-clock'))$('#white-clock').textContent=state.match.clock?clockDisplay(state.match.clock.w):'Untimed';if($('#black-clock'))$('#black-clock').textContent=state.match.clock?clockDisplay(state.match.clock.b):'Untimed'}}}flushTime();if($('#session-time')&&state.active)$('#session-time').textContent=duration(state.active.seconds);if($('#puzzle-time')&&state.active?.puzzle)$('#puzzle-time').textContent=relativeTime(state.active.puzzle.seconds)},1000);
 setInterval(() => {
   if (view !== 'games' || !reviewActivity) return;
   tickReviewActivity();

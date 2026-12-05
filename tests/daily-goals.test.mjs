@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rapidGameWon, todayGoals, countPuzzle, recoverDailyGoals, awardGoal, undoGoal } from '../dist/daily-goals.js';
+import { rapidGameWon, todayGoals, countPuzzle, restorePuzzleSolves, recoverDailyGoals, awardGoal, undoGoal } from '../dist/daily-goals.js';
 import { CONTROLS } from '../dist/game-core.js';
 
 test('the rapid checklist goal requires a win in a qualifying game', () => {
@@ -12,8 +12,10 @@ test('the rapid checklist goal requires a win in a qualifying game', () => {
   assert.equal(rapidGameWon(win, CONTROLS['15+10']), true);
   assert.equal(rapidGameWon(win, CONTROLS['5']), false);
   assert.equal(rapidGameWon({ ...win, kind: 'daily-challenge' }, CONTROLS['10']), false);
-  assert.equal(rapidGameWon({ ...win, reason: 'Time expired', moves: ['e4'] }, CONTROLS['10']), false);
-  assert.equal(rapidGameWon({ ...win, reason: 'Time expired' }, CONTROLS['10']), true);
+  assert.equal(rapidGameWon({ ...win, reason: 'Time expired', moves: ['e4'] }, CONTROLS['10']), true);
+  assert.equal(rapidGameWon({ ...win, reason: 'Time expired', moves: [] }, CONTROLS['10']), false);
+  assert.equal(rapidGameWon({ ...win, kind: undefined }, CONTROLS['10']), true);
+  assert.equal(rapidGameWon({ ...win, kind: 'power-up' }, CONTROLS['10']), false);
 });
 
 test('reload and new activity retain saved checkmarks when activity metadata is missing', () => {
@@ -34,4 +36,22 @@ test('verified activity restores missing goals but honors an explicit undo', () 
   assert.equal(recoverDailyGoals(state, day, { rapid: true, puzzles: true }), true);
   assert.deepEqual(todayGoals(state, day), { rapid: false, puzzles: true, lesson: true });
   assert.equal(recoverDailyGoals(state, day, { rapid: true, puzzles: true }), false);
+});
+
+test('an overnight puzzle session restores partial credit by solve date', () => {
+  const day = 'daily:2026-12-05';
+  const state = { checks: {} };
+  const sessions = [
+    {date: '2026-12-04', results: [
+      {id: 'yesterday'},
+      {id: 'first', solvedOn: '2026-12-05'},
+      {id: 'revealed', solvedOn: '2026-12-05', revealed: true},
+      {id: 'tomorrow', solvedOn: '2026-12-06'},
+    ]},
+    {date: '2026-12-05', results: [{id: 'second'}, {id: 'first'}]},
+  ];
+  assert.equal(restorePuzzleSolves(state, day, sessions), true);
+  assert.deepEqual(state.dailyActivity.solved, ['first', 'second']);
+  assert.equal(restorePuzzleSolves(state, day, sessions), false);
+  assert.equal(countPuzzle(state, day, 'third'), true);
 });

@@ -21,6 +21,24 @@ export function recoverDailyGoals(state, day, verified = {}) {
   return true;
 }
 
+export function restorePuzzleSolves(state, day, sessions) {
+  const date = day.slice('daily:'.length);
+  const saved = state.dailyActivity?.day === day ? state.dailyActivity.solved : [];
+  const solved = new Set(saved);
+  for (const session of sessions) {
+    for (const result of session?.results || []) {
+      if (result.id && !result.revealed && (result.solvedOn ?? session.date) === date) {
+        solved.add(result.id);
+      }
+    }
+  }
+  if (solved.size && solved.size !== (saved?.length ?? 0)) {
+    activityFor(state, day).solved = [...solved];
+    return true;
+  }
+  return false;
+}
+
 export function countPuzzle(state, day, id) {
   const {solved} = activityFor(state, day);
   if (solved.includes(id)) return false;
@@ -29,10 +47,9 @@ export function countPuzzle(state, day, id) {
 }
 
 export function rapidGameWon(match, timeControl) {
-  if (match.kind !== 'game' || !timeControl || match.result !== 'win') return false;
+  if ((match.kind ?? 'game') !== 'game' || match.exercise || !timeControl || match.result !== 'win') return false;
   const estimatedSeconds = timeControl.seconds + 40 * timeControl.increment;
-  const minimumMoves = /resigned|time/i.test(match.reason ?? '') ? 10 : 2;
-  return estimatedSeconds >= 600 && estimatedSeconds < 3600 && match.moves.length >= minimumMoves;
+  return estimatedSeconds >= 600 && estimatedSeconds < 3600 && match.moves?.length > 0;
 }
 
 export function awardGoal(state, day, goal, now = Date.now()) {
