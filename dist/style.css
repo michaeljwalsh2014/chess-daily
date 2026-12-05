@@ -181,16 +181,16 @@ body.layout-ipad.ipad-game .game-clocks .game-clock{min-height:86px}
 /* Keep the board home within the viewport when there is room for its controls. */
 body.board-home-active footer{display:none}
 @media(min-width:761px) and (min-height:600px){
- body.board-home-active{height:100dvh;overflow:hidden}
- body.board-home-active .app-shell{height:100dvh;overflow:hidden}
- body.board-home-active main{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
- body.board-home-active .topbar,body.board-home-active .primary-nav{flex-shrink:0}
- body.board-home-active #content{flex:1;min-height:0;padding:clamp(8px,2dvh,24px) 0!important}
- body.board-home-active .board-home{height:100%;min-height:0;display:flex;flex-direction:column}
- body.board-home-active .board-home-heading{flex:0 0 auto;margin-bottom:12px}
- body.board-home-active .board-home-layout{flex:1;min-height:0;width:100%}
- body.board-home-active .board-home-board{width:min(100%,calc(100dvh - 290px));max-height:100%;aspect-ratio:1}
- body.board-home-active .board-home-board .board{height:100%}
+ body.board-home-active:where(:not(.layout-iphone)){height:100dvh;overflow:hidden}
+ body.board-home-active:where(:not(.layout-iphone)) .app-shell{height:100dvh;overflow:hidden}
+ body.board-home-active:where(:not(.layout-iphone)) main{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ body.board-home-active:where(:not(.layout-iphone)) .topbar,body.board-home-active:where(:not(.layout-iphone)) .primary-nav{flex-shrink:0}
+ body.board-home-active:where(:not(.layout-iphone)) #content{flex:1;min-height:0;padding:clamp(8px,2dvh,24px) 0!important}
+ body.board-home-active:where(:not(.layout-iphone)) .board-home{height:100%;min-height:0;display:flex;flex-direction:column}
+ body.board-home-active:where(:not(.layout-iphone)) .board-home-heading{flex:0 0 auto;margin-bottom:12px}
+ body.board-home-active:where(:not(.layout-iphone)) .board-home-layout{flex:1;min-height:0;width:100%}
+ body.board-home-active:where(:not(.layout-iphone)) .board-home-board{width:min(100%,calc(100dvh - 290px));max-height:100%;aspect-ratio:1}
+ body.board-home-active:where(:not(.layout-iphone)) .board-home-board .board{height:100%}
 }
 
 .material-summary{border-bottom:1px solid var(--line);padding:0 0 8px;margin-bottom:8px;font-size:12px;line-height:1.3}.material-summary strong{display:block;margin-bottom:5px}.material-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}.captured-pieces{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap}.captured-pieces img{width:23px;height:23px;object-fit:contain}.material-summary .muted{font-size:12px}
@@ -950,3 +950,165 @@ body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board) .piece-img
   outline-offset: 2px;
 }
 .settings-panel { margin-block: 16px; }
+
+/* iPhone pages use document scrolling, including in landscape. */
+body.layout-iphone .app-shell {
+  width: min(100%, 520px);
+}
+body.layout-iphone:not(.focus-training) main {
+  padding-inline: clamp(10px, 3vw, 16px);
+}
+body.layout-iphone .sidebar {
+  display: none;
+}
+body.layout-iphone .topbar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.layout-iphone .topbar-title,
+body.layout-iphone .topbar-tools {
+  width: auto;
+}
+body.layout-iphone .topbar-tools time {
+  display: none;
+}
+body.layout-iphone nav.primary-nav {
+  flex-wrap: nowrap;
+  margin-top: 0;
+  scroll-padding-inline: 6px;
+}
+body.layout-iphone .primary-nav button,
+body.layout-iphone :is(.board-home, .game-room, .quick-game-panel, .focus-room) .button {
+  min-height: 44px;
+}
+body.layout-iphone .primary-nav button {
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+body.layout-iphone .board-home {
+  height: auto;
+  margin-top: 0;
+}
+body.layout-iphone .board-home-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+body.layout-iphone .board-home-side {
+  max-height: none;
+  overflow: visible;
+}
+body.layout-iphone .board-home-board {
+  width: 100%;
+  max-height: none;
+}
+body.layout-iphone .board-home-board .board {
+  height: auto;
+  aspect-ratio: 1;
+}
+body.layout-iphone .board-home-checklist label {
+  min-height: 44px;
+}
+body.layout-iphone .board-home-checklist input {
+  width: 20px;
+  height: 20px;
+}
+
+body.layout-iphone .game-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+body.layout-iphone .game-setup > * {
+  min-width: 0;
+  width: 100%;
+}
+body.layout-iphone .quick-game-panel .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.layout-iphone .game-room .game-clocks .game-clock {
+  min-width: 0;
+  min-height: 72px;
+  grid-template-rows: 1fr auto;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+body.layout-iphone .game-room .game-status,
+body.layout-iphone .game-room .game-status :is(h2, .fine) {
+  min-height: 0;
+}
+body.layout-iphone .result-overlay {
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  overflow-y: auto;
+}
+body.layout-iphone .result-card {
+  padding: 12px;
+}
+body.layout-iphone .result-card h1 {
+  font-size: 24px;
+}
+body.layout-iphone .result-card p {
+  font-size: 14px;
+}
+
+body.layout-iphone.focus-training {
+  overflow: visible;
+}
+body.layout-iphone.focus-training main,
+body.layout-iphone.focus-training #content {
+  padding: 0;
+}
+body.layout-iphone .board:not(:has([data-square])) {
+  touch-action: pan-y pinch-zoom;
+}
+body.layout-iphone .focus-room {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  padding: 10px clamp(10px, 3vw, 16px) 18px;
+}
+body.layout-iphone .focus-toolbar {
+  flex-wrap: wrap;
+}
+body.layout-iphone .focus-toolbar > b {
+  flex: 1 1 0;
+  min-width: 0;
+}
+body.layout-iphone .focus-clock {
+  flex: 1 0 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+body.layout-iphone .focus-board,
+body.layout-iphone .focus-status {
+  flex: none;
+  width: 100%;
+}
+body.layout-iphone .focus-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+body.layout-iphone .focus-challenge {
+  flex-wrap: wrap;
+}
+body.layout-iphone .focus-board .board {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+body.layout-iphone #game-settings-dialog {
+  padding: 14px;
+}
+body.layout-iphone .settings-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body.layout-iphone .settings-tabs [role="tab"] {
+  white-space: normal;
+  padding: 5px 4px;
+}
