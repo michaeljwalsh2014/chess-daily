@@ -30,11 +30,30 @@ export function challengeBotForRating(rating, difficulty = 'normal', assignedNor
   return normal;
 }
 
-export function recommendedBotKeys(available, currentRating) {
+const recommendationRange = 400;
+
+export function recommendedBotKeys(available, currentRating, lastGame) {
   const baseline = Number.isFinite(currentRating) && currentRating > 0 ? currentRating : 700;
-  const nearby = available.filter(key => {
-    const rating = recommendationRatings[key];
-    return rating >= baseline && rating <= baseline + 400;
-  }).sort((a, b) => recommendationRatings[a] - recommendationRatings[b]);
-  return [...nearby.slice(0, 2), ...available.filter(key => key === '8')];
+  const ranked = available.filter(key => key in recommendationRatings)
+    .sort((a, b) => recommendationRatings[a] - recommendationRatings[b]);
+  const nearby = ranked.filter(key => recommendationRatings[key] >= baseline &&
+    recommendationRatings[key] <= baseline + recommendationRange);
+  const auto = available.filter(key => key === '8');
+  const previous = String(lastGame?.level);
+  const previousRating = recommendationRatings[previous];
+  const result = lastGame?.result;
+  if (previousRating == null || !['win', 'loss', 'draw'].includes(result)) {
+    return [...nearby.slice(0, 2), ...auto];
+  }
+
+  const step = result === 'win'
+    ? ranked.find(key => recommendationRatings[key] > previousRating &&
+      recommendationRatings[key] <= previousRating + recommendationRange)
+    : result === 'loss'
+      ? ranked.findLast(key => recommendationRatings[key] < previousRating &&
+        recommendationRatings[key] >= previousRating - recommendationRange)
+      : ranked.find(key => key === previous);
+  const rematch = ranked.filter(key => key === previous);
+  const named = [...new Set([...(step ? [step] : []), ...rematch, ...nearby])].slice(0, 2);
+  return step ? [...named, ...auto] : [...auto, ...named];
 }

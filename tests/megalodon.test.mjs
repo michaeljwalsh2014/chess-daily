@@ -46,7 +46,7 @@ test('Megalodon clock unlock applies in every bot filter and Bot Arena',()=>{
   const ctx=vm.createContext({
     LEVELS,recommendationRatings,recommendedBotKeys,FREE_BOTS,ownsUnlock,
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
-    currentRating:()=>rating,
+    currentRating:()=>rating,ratedGames:()=>[],
   });
   vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
   const controls=[...Object.keys(CONTROLS),'custom:120'];
