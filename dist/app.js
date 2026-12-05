@@ -188,13 +188,16 @@ function streakPeriod() {
   const month = today.getMonth();
   todayGoals(state, dailyChecklistKey());
   const dates = practiceDates(state.checks, today);
-  const covered = new Set(redeemedStreakDays(readWallet(), state.streakRedemptions));
+  const wallet = readWallet();
+  const covered = new Set(redeemedStreakDays(wallet, state.streakRedemptions));
   const format = (date, options) => date.toLocaleDateString('en-US', options);
   if (streakScale === 'Days') {
     const start = new Date(year, month + streakOffset, 1);
     const length = new Date(year, month + streakOffset + 1, 0).getDate();
     const practiced = new Set(dates);
-    const milestones = new Set(streakHistory(state.checks, today, [...covered]).milestones);
+    const milestones = new Set(wallet.entries
+      .filter(entry => entry.kind === 'streak' && entry.coins === STREAK_REWARD)
+      .map(entry => entry.date));
     const entries = Array.from({ length }, (_, index) => {
       const date = new Date(year, month + streakOffset, index + 1);
       const key = localDate(date);
@@ -232,7 +235,7 @@ function streakPage() {
   return `<div class="simple-home streak-page">
     <h1>Your streak</h1>
     ${streakHTML()}
-    <p class="fine">★ Earn ${STREAK_REWARD} coins every seven days you keep your streak going.</p>
+    <p class="fine">Gold dates mark the days you earned a ${STREAK_REWARD}-coin streak reward.</p>
     <section class="panel section-space row wrap">
       <div><h2>Streak redeems</h2><p>${redeems} of ${STREAK_REDEEM_LIMIT} available. One is used automatically for each missed day while your streak is active.</p></div>
       <button type="button" class="button secondary" data-goto="store">Visit store</button>
@@ -249,7 +252,7 @@ function streakPage() {
       ${daily ? `<div class="streak-weekdays" aria-hidden="true">${weekdays.map(day => `<span>${day}</span>`).join('')}</div>` : ''}
       <ul class="streak-entries ${daily ? 'streak-calendar' : ''}">
         ${entries.map(({ label, description, count, milestone, redeemed, future }, index) => `<li class="${(count || redeemed) ? 'practiced' : ''} ${future ? 'future' : ''} ${milestone ? 'streak-milestone' : ''}" ${daily && index === 0 ? `style="grid-column-start:${leading + 1}"` : ''}>
-          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'covered by a streak redeem' : future ? 'upcoming' : 'no practice'}${milestone ? ', seven-day streak milestone' : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
+          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'covered by a streak redeem' : future ? 'upcoming' : 'no practice'}${milestone ? `, earned ${STREAK_REWARD} streak coins` : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
         </li>`).join('')}
       </ul>
     </section>
@@ -787,7 +790,7 @@ function checkStreakReward() {
     .then(coins => {
       if (coins) {
         toast('You earned '+coins+' coins for streak milestones!');
-        if (view === 'coins' || view === 'store') render();
+        if (['coins', 'store', 'streak'].includes(view)) render();
       }
     })
     .catch(() => toast('Your browser could not save the streak reward.'))
@@ -1903,7 +1906,7 @@ setInterval(() => {
 }, 1000);
 window.addEventListener('storage', event => {
   if (event.key !== walletStorageKey) return;
-  if (['challenge', 'coins', 'store'].includes(view)) render();
+  if (['challenge', 'coins', 'store', 'streak'].includes(view)) render();
   if (view === 'game' && !state.match) render();
 });
 const releaseNotesVersion = '2026-12-05-new-bots';

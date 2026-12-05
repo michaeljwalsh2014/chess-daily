@@ -101,6 +101,6 @@ test('the Streak page marks both reward dates and the Store offers a funded rede
   assert.deepEqual(entries.map(entry => [entry.date.slice(-2), entry.coins]), [['10', 15], ['17', 15]]);
   assert.deepEqual([...page.matchAll(/streak-milestone"[^>]*>\s*<span aria-hidden="true">(\d+) ★/g)]
     .map(match => match[1]), ['10', '17']);
-  assert.equal((page.match(/seven-day streak milestone/g) || []).length, 2);
+  assert.equal((page.match(/earned 15 streak coins/g) || []).length, 2);
   assert.match(store, /data-buy-streak-redeem\s*>Buy for 7 coins/);
 });

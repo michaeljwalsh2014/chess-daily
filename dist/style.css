@@ -655,7 +655,13 @@ body.layout-ipad.focus-training .focus-challenge > span {
 .streak-entries { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); list-style: none; padding: 0; margin: 0; }
 .streak-entries li { display: grid; place-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; font-size: .86rem; }
 .streak-entries .practiced { background: var(--sage); color: var(--ink); font-weight: 700; }
-.streak-entries .streak-milestone { background: #ffd17a; border-color: #c67824; color: #542600; font-weight: 700; }
+.streak-calendar li.streak-milestone {
+  background: #ffc83d;
+  border-color: #ad7200;
+  color: #392300;
+  box-shadow: inset 0 0 0 1px #ffe28a;
+  font-weight: 800;
+}
 .streak-entries .future { opacity: .55; }
 .streak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
