@@ -1174,8 +1174,9 @@ body.layout-iphone .settings-tabs [role="tab"] {
   72%, 100% { visibility: visible; }
 }
 @keyframes santa-mouth {
-  0%, 15%, 32%, 49%, 76%, 85%, 100% { transform: scaleY(.55); }
-  8%, 24%, 41%, 69%, 80% { transform: scaleY(1.25); }
+  0%, 3%, 12%, 16%, 25%, 29%, 54%, 76%, 85%, 100% { transform: scaleY(.55); }
+  7%, 22%, 35%, 69%, 80% { transform: scaleY(1.25); }
+  47% { transform: scaleY(.85); }
 }
 @media (prefers-reduced-motion: reduce) {
   .santa-celebration svg * { animation: none; }
