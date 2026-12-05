@@ -42,7 +42,7 @@ test('a quick drop uses the release square even without a pointermove',()=>{
   const dragGesture={pointer:1,board,square:origin,from:'g1',x:0,y:0,centerX:0,centerY:0};
   let onRelease,move;
   const ctx=vm.createContext({
-    document:{addEventListener(_,handler){onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
+    MONTHLY_GAME:'monthly-bot', document:{addEventListener(_,handler){onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
     dragGesture,clearDrag:()=>dragGesture,view:'game',suppressBoardClick:false,dragDropInProgress:false,
     state:{match:{}},gameSelection:null,selectedSquare:null,dynamiteArmed:false,setTimeout(){},
     handleGameSquare(to){move={from:ctx.gameSelection,to}},
@@ -54,6 +54,11 @@ test('a quick drop uses the release square even without a pointermove',()=>{
   assert.equal(ctx.suppressBoardClick,true);
 
   ctx.state.match=null;
+  move=null;
+  onRelease({pointerId:1,clientX:10,clientY:12});
+  assert.deepEqual(move,{from:'g1',to:'f3'});
+
+  ctx.view='monthly-bot';
   move=null;
   onRelease({pointerId:1,clientX:10,clientY:12});
   assert.deepEqual(move,{from:'g1',to:'f3'});
@@ -81,7 +86,7 @@ test('fast practice drops use the piece center and the correct move handler',()=
   for(const [view,handler] of [['training','trySquare'],['learn','lessonSquare'],['endgame-demo','endgameTrySquare']]){
     let onRelease,move;
     const ctx=vm.createContext({
-      document:{
+      MONTHLY_GAME:'monthly-bot', document:{
         addEventListener(_,callback){onRelease=callback},
         elementFromPoint(x){return {closest:()=>x<40?intended:neighbor}},
       },
@@ -102,7 +107,7 @@ test('a touch release selects a board square without a browser click',()=>{
   const square={dataset:{square:'e4'},closest:()=>board};
   let onRelease, selected;
   const ctx=vm.createContext({
-    document:{
+    MONTHLY_GAME:'monthly-bot', document:{
       addEventListener(_,handler){onRelease=handler},
       elementFromPoint:()=>({closest:()=>square}),
     },

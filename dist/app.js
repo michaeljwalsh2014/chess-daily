@@ -773,6 +773,10 @@ function parkLockedMonthlyGame(data) {
   return true;
 }
 
+function canQuickPlayMonthlyBot() {
+  return hasPlan() && canQuickPlayFromHome() && !state.savedMonthlyMatch;
+}
+
 function monthlyBotPage() {
   if (!hasPlan()) return `<section class="simple-home">
     <h1>Bot of the Month</h1>
@@ -782,15 +786,17 @@ function monthlyBotPage() {
     </div>
   </section>`;
   const bot = monthlyBot();
+  const quickPlay = canQuickPlayMonthlyBot();
   const active = state.match && !state.match.result;
   const current = active && state.match.kind === MONTHLY_GAME && state.match.monthlyDate === bot.month;
   return `<section class="simple-home monthly-bot-page">
-    <div class="monthly-bot-preview" ${bot.theme ? `data-bot-board="${bot.theme}"` : ''}>${boardHTML(new Chess(), {staticBoard:true,pieceImage:(color,type)=>matchPieceImage(bot.level,color,type)})}</div>
+    <div class="monthly-bot-preview" ${bot.theme ? `data-bot-board="${bot.theme}"` : ''}>${boardHTML(new Chess(), {interactive:quickPlay,staticBoard:!quickPlay,pieceImage:(color,type)=>matchPieceImage(bot.level,color,type)})}</div>
     <div class="panel monthly-bot-panel">
       ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
       <h1>${LEVELS[bot.level].name}</h1>
       <p><strong>${bot.rating} Elo</strong> · Untimed · No rewards</p>
+      ${quickPlay ? '<p class="fine">Move a white piece to start the game.</p>' : ''}
       ${current ? '<button class="button primary" data-goto="game">Continue game</button>'
         : active ? '<p role="status">Finish or save your current game to play this month’s bot.</p><button class="button secondary" data-goto="game">Continue current game</button>'
         : state.savedMonthlyMatch ? '<button class="button primary" id="start-monthly-bot">Resume saved monthly game</button>'
@@ -799,8 +805,9 @@ function monthlyBotPage() {
   </section>`;
 }
 
-function startMonthlyBot(restart = false) {
+function startMonthlyBot(restart = false, openingMove = null) {
   if (!hasPlan()) return go('membership');
+  if (openingMove && !canQuickPlayMonthlyBot()) return;
   if (state.match && !state.match.result && !(restart && state.match.kind === MONTHLY_GAME)) return;
   const saved = state.savedMonthlyMatch;
   if (saved && !restart) {
@@ -810,7 +817,9 @@ function startMonthlyBot(restart = false) {
   }
   const bot = monthlyBot();
   if (bot.theme) preloadPieces(bot.theme).catch(()=>{});
-  beginMatch(makeMatch(bot.level, '0', {kind: MONTHLY_GAME, monthlyDate: bot.month}));
+  const game = makeMatch(bot.level, '0', {kind: MONTHLY_GAME, monthlyDate: bot.month});
+  if (openingMove) commitMove(game, openingMove, game.runningSince);
+  beginMatch(game);
 }
 
 function challengePage() {
@@ -2193,9 +2202,10 @@ document.addEventListener('pointerdown',e=>{
  if(!image)return;
  const puzzleReview=view==='review'&&review;
  const reviewGame=view==='games'&&!reviewDrawMode?state.games?.[reviewGameIndex]:null;
- const game=view==='dashboard'?new Chess():puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'?(state.match?gameBoardPosition(state.match,match()):new Chess()):view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
+ const openingPreview = view === 'dashboard' || view === MONTHLY_GAME;
+ const game=openingPreview?new Chess():puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'?(state.match?gameBoardPosition(state.match,match()):new Chess()):view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
  if(!game)return;
- const color=puzzleReview||reviewGame?game.turn():view==='dashboard'||view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(state.active.puzzle.id).fen).turn();
+ const color=puzzleReview||reviewGame?game.turn():openingPreview||view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(state.active.puzzle.id).fen).turn();
  const from=square.dataset.square, held=game.get(from);
  if(held?.color!==color)return;
  const rect=image.getBoundingClientRect(),ghost=image.cloneNode();
@@ -2249,7 +2259,10 @@ function clearDrag(){
 }
 function handleOpeningSquare(square) {
  const setup = view === 'game';
- if (setup ? state.homeQuickPlay === false || state.match : !canQuickPlayFromHome()) return;
+ const monthly = view === MONTHLY_GAME;
+ const enabled = setup ? state.homeQuickPlay !== false && !state.match
+   : monthly ? canQuickPlayMonthlyBot() : canQuickPlayFromHome();
+ if (!enabled) return;
  const board = new Chess();
  if (!(dragDropInProgress && selectedSquare) && board.get(square)?.color === 'w') {
   selectedSquare = selectedSquare === square ? null : square;
@@ -2262,12 +2275,13 @@ function handleOpeningSquare(square) {
  if (!move) return toast('Choose a highlighted square.');
  const openingMove = { from: move.from, to: move.to };
  if (setup) return startMatch(null, openingMove);
+ if (monthly) return startMonthlyBot(false, openingMove);
  const game = makeMatch(homeBotLevel(), '10');
  commitMove(game, openingMove, game.runningSince);
  beginMatch(game);
 }
 function handleBoardSquare(square){
- if(view==='dashboard'||(view==='game'&&!state.match))handleOpeningSquare(square);
+ if(view==='dashboard'||view===MONTHLY_GAME||(view==='game'&&!state.match))handleOpeningSquare(square);
  else if(view==='game') {
   if (dynamiteArmed) useDynamite(square);
   else handleGameSquare(square);
@@ -2455,7 +2469,7 @@ function openGameSettings(section){
      <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s themed board or pieces in the preview and match.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label>
-     <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">On Play Computer, your first legal move starts a game with the selected bot and time control. On the Board home layout, it starts a 10-minute game against a bot near your level.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">Move on the preview board to start a game in Play Computer or Bot of the Month. On the Board home layout, start a 10-minute game against a bot near your level.</small></span></label>
      ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
      ${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}
    `],
@@ -2505,9 +2519,10 @@ function openGameSettings(section){
  $('#settings-quick-play').onchange = event => {
   state.homeQuickPlay = event.target.checked;
   const setup = view === 'game' && !state.match;
-  if (view === 'dashboard' || setup) selectedSquare = null;
+  const preview = view === 'dashboard' || view === MONTHLY_GAME;
+  if (preview || setup) selectedSquare = null;
   save();
-  if (view === 'dashboard') render();
+  if (preview) render();
   if (setup) updateGameSetupPreview($('#game-level').value);
  };
  $('#settings-layout').onchange=e=>{const value=e.target.value;if(!['auto','iphone','ipad','computer'].includes(value))return;layoutMode=value;try{localStorage.setItem('chess-layout',value)}catch{}applyLayoutMode()};

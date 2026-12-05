@@ -84,6 +84,29 @@ export function setupQuickPlayFlow({ enabled, from = 'e2', to = 'e4', drag = fal
     dragDropInProgress=false;
   }
 }
+export function monthlyQuickPlayFlow({ enabled = true, member = true, drag = false, saved = false, active = false, to = 'e4' } = {}) {
+  state = normalize(null);
+  state.homeQuickPlay = enabled;
+  state.match = null;
+  inviteMembership = member;
+  view = MONTHLY_GAME;
+  selectedSquare = null;
+  toast = () => {};
+  if (saved) state.savedMonthlyMatch = {moves:['d4']};
+  if (active) state.match = {moves:['Nf3']};
+  const page = monthlyBotPage();
+  if (drag) {
+    selectedSquare = 'e2';
+    dragDropInProgress = true;
+  } else handleOpeningSquare('e2');
+  const beforeMove = state.match;
+  try {
+    handleOpeningSquare(to);
+    return {page, beforeMove, match:state.match, saved:state.savedMonthlyMatch};
+  } finally {
+    dragDropInProgress = false;
+  }
+}
 export async function streakRewardFlow() {
   state = normalize(null);
   const now = new Date();
@@ -107,7 +130,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,streakRewardFlow,monthlyBotFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -234,5 +257,26 @@ test('Bot of the Month resets the board and saves a win without progress rewards
   } finally {
     globalThis.Date = realDate;
     delete globalThis.window;
+  }
+});
+
+test('monthly Quick Play starts the monthly game with the first move and respects existing games', t => {
+  const previousWindow = globalThis.window;
+  globalThis.window = {scrollTo() {}};
+  t.after(() => { globalThis.window = previousWindow; });
+  for (const drag of [false, true]) {
+    const { page, beforeMove, match } = monthlyQuickPlayFlow({drag});
+    assert.match(page, /data-square="e2"/);
+    assert.equal(beforeMove, null);
+    assert.deepEqual(match.moves, ['e4']);
+    assert.equal(match.kind, 'monthly-bot');
+    assert.equal(match.control, '0');
+    assert.equal(match.turn, 'b');
+  }
+  assert.equal(monthlyQuickPlayFlow({to:'e5'}).match, null);
+  for (const options of [{enabled:false}, {member:false}, {saved:true}, {active:true}]) {
+    const { page, beforeMove, match } = monthlyQuickPlayFlow(options);
+    assert.doesNotMatch(page, /data-square=/);
+    assert.equal(match, beforeMove);
   }
 });
