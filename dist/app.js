@@ -596,25 +596,32 @@ function coinsPage() {
   const names = { review: 'Game review', 'dynamite-purchase': 'Dynamite purchase', challenge: 'Beat the Bot', streak: 'Seven-day streak', checklist: 'Daily checklist complete',
     'challenge-rematch': 'Beat the Bot rematch win', 'challenge-rematch-purchase': 'Beat the Bot rematch purchase' };
   const date = rewardDate();
-  const earned = wonChallenge(wallet, date);
-  const rematchReady = availableChallengeRound(wallet, date) === 'rematch';
+  const checklistDate = localDate();
+  const round = availableChallengeRound(wallet, date);
   const member = hasPlan('unlimited_reviews');
+  const reviewsToday = reviewCount(wallet, date);
+  const reviewAvailable = member || (reviewsToday < FREE_REVIEW_LIMIT && (state.games || []).some(game =>
+    game.kind !== 'power-up' && game.moves?.length > 20 && !reviewedForCoins(wallet, reviewId(game))));
+  const checklistAvailable = !checklistRewardEarned(wallet, checklistDate);
+  const streakAvailable = !wallet.entries.some(entry => entry.kind === 'streak' && entry.date === checklistDate);
+  const rematch = round === 'rematch';
   return `<div class="simple-home"><h1>Coins</h1>
     <section class="panel section-space row wrap"><h2>${fmt(balance(wallet))} coins</h2><button class="button primary" data-goto="store">Visit store</button></section>
     <section class="panel section-space"><h2>How to earn coins</h2>
       <div class="coin-earning-list">
-        <div class="coin-earning-row row wrap"><div><h3>Beat the Bot <span class="badge">${rematchReady ? '+4' : '+3 to +8'} coins</span></h3>
-          <p>${rematchReady ? 'Your rematch is ready. Win to earn another reward.' : earned ? 'You earned today’s daily reward.' : 'Win the daily challenge. You can retry until you win.'}</p></div>
-          <button class="button secondary" data-goto="challenge">${rematchReady ? 'Play rematch' : earned ? 'View challenge' : 'Play today’s bot'}</button></div>
-        <div class="coin-earning-row row wrap"><div><h3>Review a game <span class="badge">+2 coins</span></h3>
-          <p>Spend 30 active seconds reviewing a game longer than 10 moves. ${member ? 'Unlimited qualifying reviews.' : `${reviewCount(wallet,date)} of ${FREE_REVIEW_LIMIT} rewards claimed today.`}</p></div>
-          <button class="button secondary" data-review-games>Choose a game</button></div>
-        <div class="coin-earning-row row wrap"><div><h3>Complete all five daily goals <span class="badge">+${CHECKLIST_REWARD} coins</span></h3>
-          <p>${checklistRewardEarned(wallet, localDate()) ? 'You earned today’s checklist bonus.' : 'Finish every goal on today’s checklist to earn the bonus.'}</p></div>
-          <button class="button secondary" data-goto="checklist">Open daily checklist</button></div>
-        <div class="coin-earning-row row wrap"><div><h3>Keep a streak <span class="badge">+15 coins</span></h3>
+        ${round ? `<div class="coin-earning-row row wrap"><div><h3>${rematch ? 'Beat the Bot rematch' : 'Beat the Bot'} <span class="badge">${rematch ? '+' + REMATCH_REWARD : '+3 to +8'} coins</span></h3>
+          <p>${rematch ? 'Your rematch is ready. Win to earn another reward.' : 'Win the daily challenge. You can retry until you win.'}</p></div>
+          <button class="button secondary" data-goto="challenge">${rematch ? 'Play rematch' : 'Play today’s bot'}</button></div>` : ''}
+        ${reviewAvailable ? `<div class="coin-earning-row row wrap"><div><h3>Review a game <span class="badge">+2 coins</span></h3>
+          <p>Spend 30 active seconds reviewing a game longer than 10 moves. ${member ? 'Unlimited qualifying reviews.' : `${reviewsToday} of ${FREE_REVIEW_LIMIT} rewards claimed today.`}</p></div>
+          <button class="button secondary" data-review-games>Choose a game</button></div>` : ''}
+        ${checklistAvailable ? `<div class="coin-earning-row row wrap"><div><h3>Complete all five daily goals <span class="badge">+${CHECKLIST_REWARD} coins</span></h3>
+          <p>Finish every goal on today’s checklist to earn the bonus.</p></div>
+          <button class="button secondary" data-goto="checklist">Open daily checklist</button></div>` : ''}
+        ${streakAvailable ? `<div class="coin-earning-row row wrap"><div><h3>Keep a streak <span class="badge">+15 coins</span></h3>
           <p>Complete a daily practice goal seven days in a row.</p></div>
-          <button class="button secondary" data-goto="checklist">Open daily checklist</button></div>
+          <button class="button secondary" data-goto="checklist">Open daily checklist</button></div>` : ''}
+        ${!round && !reviewAvailable && !checklistAvailable && !streakAvailable ? '<p>No coin rewards available right now.</p>' : ''}
       </div>
     </section>
     <section class="panel section-space"><h2>Recent activity</h2>${wallet.entries.length
@@ -1815,7 +1822,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>{settleMatch();flushTime();if(pendingSave!==null)save()});
 $('#game-settings-dialog').addEventListener('close',queueRatingAnalysis);
-setInterval(()=>{if(view==='game'&&state.match?.clock&&!state.match.result&&!state.match.paused){if(settleClock(state.match)){stopEngine();recordGame();save();render()}else{const w=$('#white-clock'),b=$('#black-clock');if(w)w.textContent=clockDisplay(state.match.clock.w);if(b)b.textContent=clockDisplay(state.match.clock.b);updateLowTimeWarning()}}if(view==='arena-live'&&arenaMatch&&!arenaMatch.paused&&!arenaMatch.result){if(tickArena())render();else{const w=$('#arena-white-clock'),b=$('#arena-black-clock');if(w)w.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.w):'Untimed';if(b)b.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.b):'Untimed'}}},50);setInterval(()=>{const day=dailyChecklistKey();todayGoals(state,day);if(day!==displayedChecklistDay){displayedChecklistDay=day;restoreChecklist();if(['dashboard','checklist','streak'].includes(view))render()}if(state.match&&!state.match.result&&!state.match.paused){const ended=settleMatch();if(view==='game'){if(ended)render();else{if($('#white-clock'))$('#white-clock').textContent=state.match.clock?clockDisplay(state.match.clock.w):'Untimed';if($('#black-clock'))$('#black-clock').textContent=state.match.clock?clockDisplay(state.match.clock.b):'Untimed'}}}flushTime();if($('#session-time')&&state.active)$('#session-time').textContent=duration(state.active.seconds);if($('#puzzle-time')&&state.active?.puzzle)$('#puzzle-time').textContent=relativeTime(state.active.puzzle.seconds)},1000);
+setInterval(()=>{if(view==='game'&&state.match?.clock&&!state.match.result&&!state.match.paused){if(settleClock(state.match)){stopEngine();recordGame();save();render()}else{const w=$('#white-clock'),b=$('#black-clock');if(w)w.textContent=clockDisplay(state.match.clock.w);if(b)b.textContent=clockDisplay(state.match.clock.b);updateLowTimeWarning()}}if(view==='arena-live'&&arenaMatch&&!arenaMatch.paused&&!arenaMatch.result){if(tickArena())render();else{const w=$('#arena-white-clock'),b=$('#arena-black-clock');if(w)w.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.w):'Untimed';if(b)b.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.b):'Untimed'}}},50);setInterval(()=>{const day=dailyChecklistKey();todayGoals(state,day);if(day!==displayedChecklistDay){displayedChecklistDay=day;restoreChecklist();if(['dashboard','checklist','streak','coins'].includes(view))render()}if(state.match&&!state.match.result&&!state.match.paused){const ended=settleMatch();if(view==='game'){if(ended)render();else{if($('#white-clock'))$('#white-clock').textContent=state.match.clock?clockDisplay(state.match.clock.w):'Untimed';if($('#black-clock'))$('#black-clock').textContent=state.match.clock?clockDisplay(state.match.clock.b):'Untimed'}}}flushTime();if($('#session-time')&&state.active)$('#session-time').textContent=duration(state.active.seconds);if($('#puzzle-time')&&state.active?.puzzle)$('#puzzle-time').textContent=relativeTime(state.active.puzzle.seconds)},1000);
 setInterval(() => {
   if (view !== 'games' || !reviewActivity) return;
   tickReviewActivity();
