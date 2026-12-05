@@ -608,9 +608,6 @@ function membershipPage() {
 
 function coinsPage() {
   const wallet = readWallet();
-  const names = { review: 'Game review', 'dynamite-purchase': 'Dynamite purchase', challenge: 'Beat the Bot', streak: 'Seven-day streak', checklist: 'Daily checklist complete',
-    'streak-redeem-purchase': 'Streak redeem', 'streak-redeem-use': 'Streak redeem used',
-    'challenge-rematch': 'Beat the Bot rematch win', 'challenge-rematch-purchase': 'Beat the Bot rematch purchase' };
   const date = rewardDate();
   const checklistDate = localDate();
   const round = availableChallengeRound(wallet, date);
@@ -640,9 +637,7 @@ function coinsPage() {
         ${!round && !reviewAvailable && !checklistAvailable && !streakAvailable ? '<p>No coin rewards available right now.</p>' : ''}
       </div>
     </section>
-    <section class="panel section-space"><h2>Recent activity</h2>${wallet.entries.length
-      ? `<ul>${wallet.entries.filter(entry => entry.kind !== 'dynamite-used').slice(-12).reverse().map(entry => `<li>${esc(entry.date)} · ${entry.coins > 0 ? '+' : ''}${entry.coins} · ${esc(names[entry.kind] || (entry.kind === 'unlock' ? STORE_UNLOCKS[entry.id]?.name : LEVELS[entry.level]?.name) || 'Store purchase')}</li>`).join('')}</ul>`
-      : '<p>Your rewards and purchases will appear here.</p>'}</section></div>`;
+    </div>`;
 }
 
 function rematchOfferHTML(wallet, date) {
