@@ -1,5 +1,5 @@
 const sets=new Map();
-export function pieceURL(theme,color,type){return `pieces/${theme==='classic'?'':theme+'/'}${color}${type.toUpperCase()}.${theme==='castle'?'png':'svg'}?v=${theme==='megalodon'&&type.toLowerCase()==='b'?'20261205-pearl-bishop':theme==='ghost-reef'?'20261205-contrast':'20261114-25'}`}
+export function pieceURL(theme,color,type){return `pieces/${theme==='classic'?'':theme+'/'}${color}${type.toUpperCase()}.${theme==='castle'?'png':'svg'}?v=${theme==='megalodon'&&type.toLowerCase()==='b'?'20261205-pearl-bishop':theme==='christmas'?'20261205-north-pole':theme==='ghost-reef'?'20261205-contrast':'20261114-25'}`}
 // Keep decoded images alive for the session, including pieces not on the board yet.
 export function preloadPieces(theme,ImageClass=globalThis.Image){
  if(!ImageClass)return Promise.resolve([]);

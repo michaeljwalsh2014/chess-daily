@@ -10,7 +10,7 @@ import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
 import {patchGameView,syncBoard} from './game-view.js?v=20261122-piece-drag';
-import {pieceURL,preloadPieces} from './piece-assets.js?v=20261205-pearl-bishop';
+import {pieceURL,preloadPieces} from './piece-assets.js?v=20261205-north-pole';
 import {EXTRA_SKILLS} from './skill-lessons.js?v=100';
 let reviewDrawMode=false,reviewArrowGesture=null;const reviewDrawings=new Map();
 let liveHistoryStep=null;
@@ -787,8 +787,9 @@ function monthlyBotPage() {
   return `<section class="simple-home monthly-bot-page">
     <div class="monthly-bot-preview" ${bot.theme ? `data-bot-board="${bot.theme}"` : ''}>${boardHTML(new Chess(), {staticBoard:true,pieceImage:(color,type)=>matchPieceImage(bot.level,color,type)})}</div>
     <div class="panel monthly-bot-panel">
+      ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
-      <h1>${bot.theme === 'christmas' ? '<span aria-hidden="true">🎅</span> ' : ''}${LEVELS[bot.level].name}</h1>
+      <h1>${LEVELS[bot.level].name}</h1>
       <p><strong>${bot.rating} Elo</strong> · Untimed · No rewards</p>
       ${current ? '<button class="button primary" data-goto="game">Continue game</button>'
         : active ? '<p role="status">Finish or save your current game to play this month’s bot.</p><button class="button secondary" data-goto="game">Continue current game</button>'
