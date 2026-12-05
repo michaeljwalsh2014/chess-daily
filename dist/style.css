@@ -695,7 +695,3 @@ body[data-board-theme=classic] .square.dark{background:#b58863}
 .coin-earning-row h3{margin:0 0 6px}
 .coin-earning-row p{margin:0}
 .challenge-reward{font-weight:750}
-
-.challenge-difficulty-labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
-.challenge-difficulty-labels :first-child{text-align:left}
-.challenge-difficulty-labels :last-child{text-align:right}

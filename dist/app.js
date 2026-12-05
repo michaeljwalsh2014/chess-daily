@@ -431,12 +431,6 @@ function storePage() {
 
 let challengeDifficulty = 'normal';
 const challengeDifficultyLabels = { easier: 'Easier', normal: 'Normal', harder: 'Harder' };
-const challengeDifficulties = Object.keys(challengeDifficultyLabels);
-
-function challengeDifficultyText(difficulty) {
-  return `${challengeDifficultyLabels[difficulty]}, ${CHALLENGE_REWARDS[difficulty]} coins`;
-}
-
 function challengePage() {
   const date = rewardDate();
   const wallet = readWallet();
@@ -453,12 +447,9 @@ function challengePage() {
     : `+${dailyCoins} coins earned from today’s challenge`;
   return `<div class="simple-home"><h1>${rematch ? 'Beat the Bot rematch' : 'Beat the Bot'}</h1>
     <section class="panel section-space">
-      ${round === 'daily' && !active ? `<div class="settings-field">
-        <label for="challenge-difficulty">Difficulty</label>
-        <input type="range" id="challenge-difficulty" min="0" max="2" step="1"
-          value="${challengeDifficulties.indexOf(difficulty)}" aria-valuetext="${challengeDifficultyText(difficulty)}">
-        <div class="challenge-difficulty-labels" aria-hidden="true">${Object.values(challengeDifficultyLabels).map(label => `<small>${label}</small>`).join('')}</div>
-      </div>` : ''}
+      ${round === 'daily' && !active
+        ? settingsPicker('challenge-difficulty', 'Difficulty', challengeDifficultyLabels, difficulty)
+        : ''}
       <h2 id="challenge-opponent">${LEVELS[level].name}</h2>
       <p class="fine">${active ? 'Finish or save this game before changing difficulty.' :
         rematch ? 'Face the same opponent you beat today.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
@@ -524,17 +515,19 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){
 const difficultyControl = $('#challenge-difficulty');
-if (difficultyControl) difficultyControl.oninput = () => {
-  challengeDifficulty = challengeDifficulties[difficultyControl.valueAsNumber];
-  difficultyControl.setAttribute('aria-valuetext', challengeDifficultyText(challengeDifficulty));
-  const wallet = readWallet(), date = rewardDate();
-  const opponent = challengeOpponent(wallet, date, 'daily', challengeDifficulty);
-  $('#challenge-opponent').textContent = LEVELS[opponent].name;
-  const start = $('#start-daily-challenge');
-  start.dataset.opponent = String(opponent);
-  start.dataset.normalOpponent = String(challengeOpponent(wallet, date, 'daily', 'normal'));
-  $('#challenge-reward').textContent = `Win to earn +${CHALLENGE_REWARDS[challengeDifficulty]} coins`;
-};
+if (difficultyControl) {
+  bindBotPickers();
+  difficultyControl.onchange = () => {
+    challengeDifficulty = difficultyControl.value;
+    const wallet = readWallet(), date = rewardDate();
+    const opponent = challengeOpponent(wallet, date, 'daily', challengeDifficulty);
+    $('#challenge-opponent').textContent = LEVELS[opponent].name;
+    const start = $('#start-daily-challenge');
+    start.dataset.opponent = String(opponent);
+    start.dataset.normalOpponent = String(challengeOpponent(wallet, date, 'daily', 'normal'));
+    $('#challenge-reward').textContent = `Win to earn +${CHALLENGE_REWARDS[challengeDifficulty]} coins`;
+  };
+}
 if($('#start-daily-challenge'))$('#start-daily-challenge').onclick=startDailyChallenge;
 if($('[data-review-games]'))$('[data-review-games]').onclick=()=>{reviewGameIndex=null;go('games')};
 const rematchButton = $('[data-buy-rematch]');
