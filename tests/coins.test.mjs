@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { FREE_BOTS, awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { FREE_BOTS, awardChallenge, assignedChallengeBot, awardReview, awardStreak, awardChecklist, checklistRewardEarned, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 test('Little Fish is included in the free bot lineup', () => {
   assert.ok(FREE_BOTS.includes(2));
@@ -193,4 +193,16 @@ test('Dynamite respects opt-in, tier pricing, and single-use inventory', () => {
   assert.equal(spendDynamite(wallet, options), true);
   assert.equal(spendDynamite(wallet, options), true);
   assert.equal(spendDynamite(wallet, options), false);
+});
+
+test('all five checklist goals earn five coins once per local checklist date', () => {
+  const wallet = newWallet();
+  const complete = {puzzles: true, rapid: true, review: true, lesson: true, endgame: true};
+  assert.equal(awardChecklist(wallet, launch, {...complete, lesson: false, extra: true}), 0);
+  assert.equal(checklistRewardEarned(wallet, launch), false);
+  assert.equal(awardChecklist(wallet, launch, complete), 5);
+  assert.equal(checklistRewardEarned(wallet, launch), true);
+  assert.equal(awardChecklist(wallet, launch, complete), 0);
+  assert.equal(awardChecklist(wallet, '2026-12-05', complete), 5);
+  assert.equal(balance(wallet), 10);
 });

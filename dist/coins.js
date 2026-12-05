@@ -2,6 +2,7 @@ import { lineup } from './daily-lineup.js?v=20261205-store-bots';
 import { recommendationRatings } from './bot-recommendations.js?v=20261205-store-bots';
 
 export const FREE_REVIEW_LIMIT = 2;
+export const CHECKLIST_REWARD = 5;
 export const CHALLENGE_REWARDS = { easier: 3, normal: 5, harder: 8 };
 export const REMATCH_COST = 3;
 export const REMATCH_REWARD = 4;
@@ -136,6 +137,16 @@ export function awardChallenge(wallet, { date, id, level, result, ended, challen
   const coins = rematch ? REMATCH_REWARD : CHALLENGE_REWARDS[difficulty];
   wallet.entries.push({ kind: challengeRewardKind(challengeRound), date, level, difficulty, coins });
   return coins;
+}
+
+export const checklistRewardEarned = (wallet, date) =>
+  wallet.entries.some(entry => entry.kind === 'checklist' && entry.date === date);
+
+export function awardChecklist(wallet, date, checks) {
+  if (!['puzzles', 'rapid', 'review', 'lesson', 'endgame'].every(goal => checks[goal] === true) ||
+      checklistRewardEarned(wallet, date)) return 0;
+  wallet.entries.push({kind: 'checklist', date, coins: CHECKLIST_REWARD});
+  return CHECKLIST_REWARD;
 }
 
 export function awardStreak(wallet, { date, current, completedToday }) {

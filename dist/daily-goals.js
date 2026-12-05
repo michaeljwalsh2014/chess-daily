@@ -75,7 +75,7 @@ export function undoGoal(state, day, currentDay, goal, now = Date.now()) {
 }
 
 let activeCelebration;
-export function celebrateGoal(count, streak) {
+export function celebrateGoal(count, streak, coins = 0) {
   activeCelebration?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'daily-celebration ' + (count === 5 ? 'daily-celebration-full' : 'daily-celebration-flame');
@@ -83,9 +83,9 @@ export function celebrateGoal(count, streak) {
   card.className = 'daily-celebration-card';
   card.setAttribute('role', 'status');
   const title = document.createElement('strong');
-  title.textContent = count === 5 ? 'All five goals complete!' : streak + '-day streak';
+  title.textContent = count === 5 ? 'Yay! All five goals complete!' : streak + '-day streak';
   const detail = document.createElement('span');
-  detail.textContent = count === 5 ? 'Daily checklist complete' : 'One goal complete';
+  detail.textContent = count === 5 ? `+${coins} coins for completing all your goals!` : 'One goal complete';
   card.append(title, detail);
   overlay.append(card);
   document.body.append(overlay);
@@ -96,7 +96,7 @@ export function celebrateGoal(count, streak) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     (count === 5 ? overlay : card).prepend(canvas);
-    animateCelebration(canvas, count === 5);
+    animateCelebration(canvas, count === 5, undefined, count === 5 ? confettiParticleScale() : 1);
   }
   setTimeout(() => {
     overlay.remove();
@@ -193,6 +193,12 @@ export function celebrateVictory(effect, preview) {
   overlay.append(canvas);
   if (preview) preview.querySelector('.daily-celebration')?.remove();
   (preview ?? document.body).append(overlay);
+  animateCelebration(canvas, true, effect, confettiParticleScale());
+  setTimeout(() => overlay.remove(), 2900);
+  return true;
+}
+
+function confettiParticleScale() {
   const layout = document.body.classList;
   const device = window.navigator;
   const isIPad = /iPad/i.test(device.userAgent) ||
@@ -200,7 +206,5 @@ export function celebrateVictory(effect, preview) {
   let particleScale = 1.65;
   if (layout.contains('layout-iphone')) particleScale = .8;
   else if (isIPad || layout.contains('layout-ipad')) particleScale = 1.2;
-  animateCelebration(canvas, true, effect, particleScale);
-  setTimeout(() => overlay.remove(), 2900);
-  return true;
+  return particleScale;
 }
