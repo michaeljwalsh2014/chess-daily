@@ -587,7 +587,33 @@ let lastRatingInteraction=0;
 let ratingAnalysisWorker=null,ratingAnalysisToken=0,ratingAnalysisTimer=null,ratingAnalysisBusy=false,ratingAnalysisStatus='';
 function match(){return gameFrom(state.match)}
 function stopEngine(){job++;clearTimeout(replyTimer);engine?.terminate();engine=null;thinking=false;}
-function recordGame(c=match(),ended=false){const m=state.match;if(m.recorded)return;const summary=gameSummary(m);m.id||=Date.now();state.games||=[];state.games.push({...m,moves:[...m.moves],result:ended?'ended':m.result||(c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw'),date:localDate(),checks:summary.checks,lost:summary.lost,recorded:true});m.recorded=true;if(m.kind==='daily-challenge'&&!ended&&m.result==='win')payChallenge(m);if(!ended&&['win','loss','draw'].includes(m.result)){state.megalodonLearning=learnGame(state.megalodonLearning,{moves:m.moves,fen:m.fen,result:m.result,side:'both'})}if(!ended&&m.kind==='endgame'&&m.result==='win'){state.endgamesDone||=[];if(!state.endgamesDone.includes(m.exercise))state.endgamesDone.push(m.exercise);completeDailyGoal('endgame')}else if(!ended&&rapidGameWon(m,controlInfo(m.control)))completeDailyGoal('rapid');save()}
+function recordGame(c=match(),ended=false){
+  const m=state.match;
+  if(m.recorded)return;
+  const summary=gameSummary(m);
+  m.id||=Date.now();
+  const result=ended?'ended':m.result||(c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw');
+  const record={...m,moves:[...m.moves],result,date:localDate(),checks:summary.checks,lost:summary.lost,recorded:true};
+  state.games||=[];
+  state.games.push(record);
+  m.recorded=true;
+
+  // Award from the same result shown in history, before optional bot learning.
+  if(!ended&&record.kind==='endgame'&&result==='win'){
+    state.endgamesDone||=[];
+    if(!state.endgamesDone.includes(record.exercise))state.endgamesDone.push(record.exercise);
+    completeDailyGoal('endgame');
+  }else if(!ended&&rapidGameWon(record,controlInfo(record.control))){
+    completeDailyGoal('rapid');
+  }
+  save();
+
+  if(!ended&&record.kind==='daily-challenge'&&result==='win')payChallenge(record);
+  if(!ended&&['win','loss','draw'].includes(result)){
+    state.megalodonLearning=learnGame(state.megalodonLearning,{moves:record.moves,fen:record.fen,result,side:'both'});
+    save();
+  }
+}
 function ratedGames(){return (state.games||[]).filter(g=>g.kind!=='endgame'&&['win','loss','draw'].includes(g.result)&&g.moves?.length).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.id||0)-Number(b.id||0))}
 function gameAnalysisAt(g,step){return step===0?g.startingAnalysis:g.analysis?.[step-1]}
 function puzzleAttempts(){return [...(state.sessions||[]).flatMap(session=>session.results||[]),...(state.active?.results||[])]}
@@ -1171,6 +1197,13 @@ async function completeGameReview({ finish = false } = {}) {
   }
 }
 
+function canClaimSavedRapidWin(game) {
+  const date=localDate();
+  const day='daily:'+date;
+  return !!game && game.date===date && !todayGoals(state,day).rapid &&
+    rapidGameWon(game,controlInfo(game.control));
+}
+
 function gamesPage(){
   const games=state.games||[];
   if(reviewGameIndex==null||!games[reviewGameIndex]){reviewVisitGame=null;reviewedMoves.clear();}
@@ -1193,7 +1226,7 @@ function gamesPage(){
   const shownColor=analysis?r?.color:previousColor;
   const suggestion=reviewSuggestion(c,gameStep===0?g.startingAnalysis:analysis);
   const ev=gameStep===0?evaluation({engine:'search',actualScore:0,actualMate:null},'w'):evaluation(shownAnalysis,shownColor);
-  return `<div class="review-room"><div class="row wrap"><button class="button secondary" id="all-games">All games</button><h2>Move ${gameStep} of ${g.moves.length}</h2><button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button></div><div class="row wrap review-reward-row"><button class="button secondary" id="claim-review-coins" disabled>Claim review coins</button><p class="fine" id="review-reward-status"></p></div>${reviewReady?'':`<p class="fine muted review-finish-hint">Inspect ${Math.min(3,g.moves.length)} analyzed moves to finish the review.</p>`}${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board">${boardHTML(c,{staticBoard:true,last:r})}${reviewArrowsHTML(suggestion)}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':'Finding the best move…'}</p><div class="row wrap review-arrow-tools"><button class="button secondary small" id="review-draw-mode" aria-pressed="${reviewDrawMode}">${reviewDrawMode?'Drawing arrows: on':'Draw arrows'}</button><button class="button secondary small" id="review-clear-arrows">Clear my arrows</button>${gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw an arrow. Right-click a square to mark it. On touch screens, turn on Draw arrows first.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${gameStep===0?'disabled':''}>Previous move</button><button class="button primary" id="game-next" ${gameStep===g.moves.length?'disabled':''}>Next move</button></div></div></div></div>`
+  return `<div class="review-room"><div class="row wrap"><button class="button secondary" id="all-games">All games</button><h2>Move ${gameStep} of ${g.moves.length}</h2><button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button></div><div class="row wrap review-reward-row"><button class="button secondary" id="claim-review-coins" disabled>Claim review coins</button>${canClaimSavedRapidWin(g)?'<button class="button secondary" id="claim-rapid-win">Count today’s rapid win</button>':''}<p class="fine" id="review-reward-status"></p></div>${reviewReady?'':`<p class="fine muted review-finish-hint">Inspect ${Math.min(3,g.moves.length)} analyzed moves to finish the review.</p>`}${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board">${boardHTML(c,{staticBoard:true,last:r})}${reviewArrowsHTML(suggestion)}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':'Finding the best move…'}</p><div class="row wrap review-arrow-tools"><button class="button secondary small" id="review-draw-mode" aria-pressed="${reviewDrawMode}">${reviewDrawMode?'Drawing arrows: on':'Draw arrows'}</button><button class="button secondary small" id="review-clear-arrows">Clear my arrows</button>${gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw an arrow. Right-click a square to mark it. On touch screens, turn on Draw arrows first.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${gameStep===0?'disabled':''}>Previous move</button><button class="button primary" id="game-next" ${gameStep===g.moves.length?'disabled':''}>Next move</button></div></div></div></div>`
 }
 function cancelReviewAnalysis(){clearTimeout(reviewIdleTimer);reviewIdleTimer=null;reviewIdleKey='';reviewAnalyzeAll=false;if(analysisBusy)reviewAttempts.delete(reviewGameIndex+':'+analysisStep);analysisToken++;analysisWorker?.terminate();analysisWorker=null;analysisBusy=false;analysisStep=0}
 function startReviewAnalysis(gameIndex,step,chain=true,mode='quick'){
@@ -1249,6 +1282,12 @@ function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').oncli
   if($('#game-prev'))$('#game-prev').onclick=()=>setReviewStep(gameStep-1);
   if($('#game-next'))$('#game-next').onclick=()=>setReviewStep(gameStep+1);
   if($('#game-jump'))$('#game-jump').onchange=e=>setReviewStep(Number(e.target.value));
+  if($('#claim-rapid-win'))$('#claim-rapid-win').onclick=()=>{
+    const game=(state.games||[])[reviewGameIndex];
+    if(!canClaimSavedRapidWin(game))return render();
+    completeDailyGoal('rapid');
+    render();
+  };
   if($('#complete-review'))$('#complete-review').onclick=()=>completeGameReview({ finish: true });
   if($('#analyze-move'))$('#analyze-move').onclick=()=>{if(analysisBusy)return;startReviewAnalysis(reviewGameIndex,gameStep,false)};
   if(view==='games'&&reviewGameIndex!=null)queueReviewAnalysis(reviewGameIndex,reviewAnalyzeAll);
