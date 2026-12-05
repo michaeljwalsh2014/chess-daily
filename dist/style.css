@@ -655,21 +655,16 @@ body.layout-ipad.focus-training .focus-challenge > span {
 .streak-entries { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); list-style: none; padding: 0; margin: 0; }
 .streak-entries li { display: grid; place-content: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; font-size: .86rem; }
 .streak-entries .practiced { background: var(--sage); color: var(--ink); font-weight: 700; }
-.streak-calendar li.streak-milestone {
-  background: #ffc83d;
-  border-color: #ad7200;
-  color: #392300;
-  box-shadow: inset 0 0 0 1px #ffe28a;
-  font-weight: 800;
-}
 .streak-entries .future { opacity: .55; }
-.streak-calendar li.streak-target {
-  background: #ffe28a;
-  border: 1px dashed #ad7200;
-  color: #392300;
+.streak-calendar li:is(.streak-milestone, .streak-target) {
+  background: linear-gradient(165deg, #e9bd66 0%, #d6a441 33%, #bf8628 63%, #d6a03c 100%);
+  border: 1px solid #94611b;
+  color: #2e1b07;
+  box-shadow: inset 0 1px 0 #f5d28c, inset 0 -1px 0 #a87326;
   font-weight: 800;
   opacity: 1;
 }
+.streak-calendar li.streak-target { border-style: dashed; }
 .streak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .daily-goal-label { display: inline-flex; align-items: center; gap: .5rem; }
