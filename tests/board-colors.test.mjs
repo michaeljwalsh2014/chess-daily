@@ -71,7 +71,7 @@ test('every light and dark appearance gives light squares the brighter palette c
 test('the three themed bots have complete custom piece sets for both sides', async () => {
   const { LEVELS } = await import('../dist/game-core.js');
   const { pieceURL } = await import('../dist/piece-assets.js');
-  const matchPieces = vm.createContext({ LEVELS, pieceURL, effectivePieceTheme: () => 'classic' });
+  const matchPieces = vm.createContext({ LEVELS, pieceURL, botBoardsEnabled: true, effectivePieceTheme: () => 'classic' });
   const lookup = source.slice(source.indexOf('function matchPieceImage('), source.indexOf('function materialHTML('));
   const image = vm.runInContext(lookup + '\nmatchPieceImage', matchPieces);
   for (const [level, theme] of [[20, 'ghost-reef'], [21, 'ink-cloud'], [22, 'storm-tide']]) {
@@ -91,7 +91,7 @@ test('the Play preview switches opponent themes and restores the default board a
   const { pieceURL } = await import('../dist/piece-assets.js');
   const preview = { dataset: {}, innerHTML: '' };
   const scope = vm.createContext({
-    LEVELS, pieceURL, Chess, effectivePieceTheme: () => 'wood', $: () => preview,
+    LEVELS, pieceURL, Chess, botBoardsEnabled: true, effectivePieceTheme: () => 'wood', $: () => preview,
     boardHTML: (_, options) => options.pieceImage('w', 'r'),
   });
   const helpers = [
@@ -104,4 +104,12 @@ test('the Play preview switches opponent themes and restores the default board a
     assert.equal(preview.dataset.botBoard, theme);
     assert.equal(preview.innerHTML, pieceURL(pieces, 'w', 'r'));
   }
+  scope.botBoardsEnabled = false;
+  vm.runInContext('updateGameSetupPreview(20)', scope);
+  assert.equal(preview.dataset.botBoard, undefined);
+  assert.equal(preview.innerHTML, pieceURL('wood', 'w', 'r'));
+  scope.botBoardsEnabled = true;
+  vm.runInContext('updateGameSetupPreview(20)', scope);
+  assert.equal(preview.dataset.botBoard, 'ghost-reef');
+  assert.equal(preview.innerHTML, pieceURL('ghost-reef', 'w', 'r'));
 });
