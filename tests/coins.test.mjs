@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { awardChallenge, assignedChallengeBot, awardReview, awardStreak, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 const launch = '2026-12-04';
 
@@ -160,4 +160,17 @@ test('expired Store offers cannot be purchased and previously bought bots stay o
   for (const level of [17, 20, 21, 22]) assert.equal(buyBot(wallet, { level, date: '2026-12-07' }), true);
   assert.deepEqual(wallet.owned, [19, 17, 20, 21, 22]);
   assert.equal(balance(wallet), 35);
+});
+
+test('Pro Extras cost coins once and require membership', () => {
+  const wallet = newWallet();
+  wallet.entries.push({ kind: 'streak', coins: 15 });
+  assert.equal(buyUnlock(wallet, { id: 'haunted_reef', date: launch }), false);
+  assert.equal(buyUnlock(wallet, { id: 'victory_effects', date: launch }), false);
+  assert.equal(buyUnlock(wallet, { id: 'haunted_reef', date: launch, membership: true }), true);
+  assert.equal(balance(wallet), 3);
+  assert.equal(buyUnlock(wallet, { id: 'victory_effects', date: launch, membership: true }), true);
+  assert.equal(buyUnlock(wallet, { id: 'victory_effects', date: launch, membership: true }), false);
+  assert.ok(ownsUnlock(wallet, 'haunted_reef') && ownsUnlock(wallet, 'victory_effects'));
+  assert.equal(balance(wallet), 0);
 });

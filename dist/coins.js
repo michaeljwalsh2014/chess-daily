@@ -151,6 +151,18 @@ export function buyBot(wallet, { level, date }) {
 }
 
 export const STORE_UNLOCKS = {
+  haunted_reef: {
+    name: 'Haunted Reef',
+    description: 'Equip Ghostfin’s foggy board and haunted pieces in Settings.',
+    proOnly: true,
+    price: 12,
+  },
+  victory_effects: {
+    name: 'Victory Effects',
+    description: 'Pick a celebration for your wins in Settings.',
+    proOnly: true,
+    price: 3,
+  },
   megalodon_clocks: {
     name: 'Megalodon on all clocks',
     description: 'Play Megalodon with any available clock, including untimed.',
@@ -169,9 +181,9 @@ export function ownsUnlock(wallet, id) {
   return wallet.entries.some(entry => entry.kind === 'unlock' && entry.id === id);
 }
 
-export function buyUnlock(wallet, { id, date }) {
+export function buyUnlock(wallet, { id, date, membership = false }) {
   const offer = Object.hasOwn(STORE_UNLOCKS, id) ? STORE_UNLOCKS[id] : null;
-  if (!offer || ownsUnlock(wallet, id) || balance(wallet) < offer.price) return false;
+  if (!offer || (offer.proOnly && !membership) || ownsUnlock(wallet, id) || balance(wallet) < offer.price) return false;
   wallet.entries.push({ kind: 'unlock', id, date, coins: -offer.price });
   return true;
 }

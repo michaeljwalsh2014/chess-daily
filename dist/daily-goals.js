@@ -84,7 +84,12 @@ export function celebrateGoal(count, streak) {
   }, 2900);
 }
 
-export function animateCelebration(canvas, confetti) {
+const victoryColors = {
+  gold: ['#fff0a2', '#ffd342', '#ff9d38', '#fff6d5'],
+  ocean: ['#b5faff', '#4dd6ec', '#3fa1f4', '#e1ffeb'],
+};
+
+export function animateCelebration(canvas, confetti, effect) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const bounds = canvas.getBoundingClientRect();
@@ -94,7 +99,7 @@ export function animateCelebration(canvas, confetti) {
   canvas.height = height * scale;
   context.scale(scale, scale);
 
-  const colors = ['#dce99e', '#789c4c', '#ffd778', '#f38664', '#fff2d3', '#7cc9aa'];
+  const colors = victoryColors[effect] ?? ['#dce99e', '#789c4c', '#ffd778', '#f38664', '#fff2d3', '#7cc9aa'];
   const pieces = Array.from({length: confetti ? Math.min(155, Math.ceil(width / 5)) : 44}, (_, index) => ({
     x: Math.random(), y: Math.random(), phase: Math.random() * Math.PI * 2,
     speed: .55 + Math.random(), size: 3 + Math.random() * 7, color: colors[index % colors.length]
@@ -157,4 +162,16 @@ export function animateCelebration(canvas, confetti) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+}
+
+export function celebrateVictory(effect) {
+  if (!effect || effect === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'daily-celebration daily-celebration-full';
+  overlay.setAttribute('aria-hidden', 'true');
+  const canvas = document.createElement('canvas');
+  overlay.append(canvas);
+  document.body.append(overlay);
+  animateCelebration(canvas, true, effect);
+  setTimeout(() => overlay.remove(), 2900);
 }

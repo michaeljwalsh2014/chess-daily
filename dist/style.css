@@ -836,3 +836,14 @@ body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board] .squ
   background:radial-gradient(ellipse 77% 12% at 13% 39%,#d9faf732,transparent),
     radial-gradient(ellipse 75% 9% at 80% 74%,#cef7e827,transparent);
 }
+
+body[data-board-theme=ghost-reef] .square{background:#46515d}
+body[data-board-theme=ghost-reef] .square.dark{background:#171d26}
+body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board){position:relative;isolation:isolate}
+body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board)::after{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse 68% 11% at 14% 28%,#d6f3ff30,transparent),
+    radial-gradient(ellipse 78% 15% at 84% 61%,#a9d9f22d,transparent);
+}
+body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board) .coord{color:#d3e4ee}
+body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board) .piece-img{filter:drop-shadow(0 0 2px #d1ebffb0)}

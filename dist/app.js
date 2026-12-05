@@ -1,9 +1,9 @@
 import {loadMembershipInvite} from './membership-invite.js?v=20261204-pro-welcome';
 import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261205-store-bots';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261205-pro-extras';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261205-store-bots';
-import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal} from './daily-goals.js?v=20261204-rapid-win';
+import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-pro-extras';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -31,14 +31,14 @@ let puzzleAdvanceTimer=null,puzzleAdvanceCount=3;
 const boardThemes={classic:'Classic',green:'Green',blue:'Ocean Blue',slate:'Slate',walnut:'Walnut',sandstone:'Sandstone',forest:'Forest'};
 let appearanceMode='system';try{const saved=localStorage.getItem('chess-appearance');if(['system','light','dark'].includes(saved))appearanceMode=saved}catch{}
 const pieceThemes={classic:'Classic',wood:'Wood',tournament:'Tournament',glass:'Glass',marble:'Marble',castle:'Castle Guard'};
-let pieceTheme='classic';try{const saved=localStorage.getItem('chess-piece-theme');if(pieceThemes[saved])pieceTheme=saved}catch{}
+let pieceTheme='classic';try{const saved=localStorage.getItem('chess-piece-theme');if(pieceThemes[saved]||saved==='ghost-reef')pieceTheme=saved}catch{}
 let botListMode='recommended';try{botListMode=['recommended','easy','advanced','master','all'].includes(localStorage.getItem('chess-list-mode'))?localStorage.getItem('chess-list-mode'):'recommended'}catch{}
 preloadPieces(pieceTheme).catch(()=>{});
 let pieceThemeRequest=0;
 async function selectPieceTheme(theme){if(!allowedThemes(pieceThemes,FREE_PIECES)[theme])return;const request=++pieceThemeRequest;try{await preloadPieces(theme);if(request!==pieceThemeRequest)return;pieceTheme=theme;try{localStorage.setItem('chess-piece-theme',theme)}catch{}updateSettingsPreview();render()}catch{if(request!==pieceThemeRequest)return;const picker=$('#settings-pieces')||$('#piece-theme');if(picker){picker.value=pieceTheme;updateBotPicker(picker)}toast('The piece set could not finish loading. Please try again.')}}
 let puzzleDelaySeconds=3;try{const saved=localStorage.getItem('chess-puzzle-delay-seconds');if(saved!==null&&/^[0-5]$/.test(saved))puzzleDelaySeconds=Number(saved);else if(saved===null&&localStorage.getItem('chess-skip-puzzle-delay')==='on')puzzleDelaySeconds=0}catch{}
 let premovesEnabled=true;try{premovesEnabled=localStorage.getItem('chess-premoves')!=='off'}catch{}
-let boardTheme='green';try{const saved=localStorage.getItem('chess-board-theme');if(boardThemes[saved])boardTheme=saved}catch{}
+let boardTheme='green';try{const saved=localStorage.getItem('chess-board-theme');if(boardThemes[saved]||saved==='ghost-reef')boardTheme=saved}catch{}
 let lessonState=null,lessonTimer=null;
 const GUIDED_LESSONS=[{id:'rook-box',title:'Checkmate with a rook',intro:'Use your rook and king together to trap the king at the edge.'},{id:'queen-box',title:'Checkmate with a queen',intro:'Use the queen to limit escape squares, with help from your king.'},{id:'two-bishops',title:'Checkmate with two bishops',intro:'Coordinate both bishops with your king to cover the escape squares.'},{id:'pawn-race',title:'Promote a pawn',intro:'Guide a pawn to the last rank and turn it into a queen.'},{"id": "two-rooks", "title": "Checkmate with two rooks", "intro": "Use your rooks like a ladder: cut off escape squares and finish along the edge."},{"id": "connected-pawns", "title": "Advance connected passed pawns", "intro": "Support two neighboring pawns with your king and help them promote together."},{"id": "queen-vs-pawn", "title": "Stop a pawn with your queen", "intro": "Use checks and your king to stop a dangerous pawn, then finish with checkmate."},{"id": "rook-and-pawn", "title": "Support a passed pawn with a rook", "intro": "Cut off the enemy king with your rook while your pawn advances safely."},{"id": "outside-passer", "title": "Win with an outside passed pawn", "intro": "Use a pawn far from the enemy king to win the promotion race."},{"id": "back-rank-mate", "title": "Spot a back-rank checkmate", "intro": "Look for a king trapped behind its own pawns, then bring your rook to the back rank."}];
 GUIDED_LESSONS.push(...EXTRA_SKILLS.sort((a,b)=>a.rating-b.rating));
@@ -52,10 +52,16 @@ let pendingSave = null;
 let audioContext=null;
 let soundEffectsEnabled=true;try{soundEffectsEnabled=localStorage.getItem('chess-sound-effects')!=='off'}catch{}
 const heardGames=new WeakMap();
+const victoryEffects = { off: 'Off', confetti: 'Confetti', gold: 'Gold sparks', ocean: 'Ocean spray' };
+let victoryEffect = 'off';
+try {
+  const storedEffect = localStorage.getItem('chess-victory-effect');
+  if (Object.hasOwn(victoryEffects, storedEffect)) victoryEffect = storedEffect;
+} catch {}
 function unlockSound(){if(!soundEffectsEnabled)return;try{audioContext||=new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch{}}
 document.addEventListener('pointerdown',unlockSound,{passive:true});document.addEventListener('keydown',unlockSound);
 function sound(kind='move',delay=0){if(!soundEffectsEnabled||!audioContext||audioContext.state!=='running')return;try{const t=audioContext.currentTime+delay;const note=(hz,start,length,volume,type='sine')=>{const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type=type;oscillator.frequency.setValueAtTime(hz,start);gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+length);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(start);oscillator.stop(start+length)};if(kind==='low-time'){note(880,t,.12,.1,'triangle');note(660,t+.16,.18,.1,'triangle')}else if(kind==='invalid'){note(160,t,.16,.08,'sawtooth')}else if(kind==='win'){note(100,t,.25,.22);[523,659,784,1047].forEach((hz,i)=>note(hz,t+.08+i*.10,.3,.10,'triangle'))}else if(kind==='end'){note(440,t,.18,.08);note(330,t+.12,.25,.08)}else{note(650,t,.035,.10,'triangle');note(180,t,.06,.16)}}catch{}}
-function gameSounds(record,arena=false){if(!record)return;const previous=heardGames.get(record),count=record.moves.length;heardGames.set(record,{count,result:record.result});if(!previous)return;for(let i=0;i<Math.min(2,Math.max(0,count-previous.count));i++)sound('move',i*.07);if(record.result&&!previous.result)sound(record.result==='win'||arena&&record.winner?'win':'end',.12)}
+function gameSounds(record,arena=false){if(!record)return;const previous=heardGames.get(record),count=record.moves.length;heardGames.set(record,{count,result:record.result});if(!previous)return;for(let i=0;i<Math.min(2,Math.max(0,count-previous.count));i++)sound('move',i*.07);if(record.result&&!previous.result){sound(record.result==='win'||arena&&record.winner?'win':'end',.12);if(!arena&&record.result==='win'&&view==='game'&&victoryEffect!=='off'&&hasProExtra('victory_effects'))celebrateVictory(victoryEffect)}}
 function applyAppearance(){const dark=appearanceMode==='dark'||(appearanceMode==='system'&&!!window.matchMedia?.('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark-mode',dark);document.documentElement.style.colorScheme=dark?'dark':'light';document.querySelectorAll('meta[name="theme-color"]').forEach(meta=>{meta.media='all';meta.content=dark?'#111a15':'#254d3b'})}
 const appearanceMedia=typeof window==='undefined'?null:window.matchMedia?.('(prefers-color-scheme: dark)');appearanceMedia?.addEventListener('change',()=>{if(appearanceMode==='system')applyAppearance()});
 function applyLayoutMode(){applyAppearance();const width=document.documentElement.clientWidth||window.innerWidth;const device=globalThis.navigator;const ipadReview=view==='games'&&reviewGameIndex!=null&&(/iPad/i.test(device?.userAgent||'')||(device?.platform==='MacIntel'&&device.maxTouchPoints>1));const effectiveLayout=layoutMode==='auto'?(ipadReview?'ipad':width<=760?'iphone':width<=1150?'ipad':'computer'):layoutMode;document.body.dataset.boardTheme=effectiveBoardTheme();document.body.dataset.pieceTheme=effectivePieceTheme();document.body.classList.toggle('ipad-game',effectiveLayout==='ipad'&&view==='game'&&!!state.match);for(const mode of ['iphone','ipad','computer'])document.body.classList.toggle('layout-'+mode,mode===effectiveLayout);document.body.classList.toggle('computer-playing',(view==='game'&&!!state.match)||view==='arena-live');$$('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===layoutMode)))}
@@ -366,8 +372,13 @@ function updateWallet(change) {
   return navigator.locks ? navigator.locks.request(walletStorageKey, update) : Promise.resolve().then(update);
 }
 
+function hasProExtra(id) {
+  return hasPlan() && ownsUnlock(readWallet(), id);
+}
+
 function allowedThemes(themes, free) {
-  return hasPlan('premium_bots') ? themes : Object.fromEntries(free.map(key => [key, themes[key]]));
+  if (!hasPlan('premium_bots')) return Object.fromEntries(free.map(key => [key, themes[key]]));
+  return hasProExtra('haunted_reef') ? { ...themes, 'ghost-reef': 'Haunted Reef' } : themes;
 }
 
 function selectBoardTheme(theme) {
@@ -425,21 +436,26 @@ function rematchOfferHTML(wallet, date) {
     </section>`;
 }
 
+function storeUnlockHTML(id, offer, wallet, coins) {
+  const owned = ownsUnlock(wallet, id);
+  return `<section class="panel section-space row wrap"><div><h2>${offer.name}</h2><p>${offer.description}</p><p>${offer.price} coins · One-time unlock</p></div>
+    <button class="button primary" data-buy-unlock="${id}" ${owned || coins < offer.price ? 'disabled' : ''}>${owned ? 'Owned' : coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button></section>`;
+}
+
 function storePage() {
   const wallet = readWallet();
   const coins = balance(wallet);
   const date = rewardDate();
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     ${rematchOfferHTML(wallet, date)}
-    ${Object.entries(STORE_UNLOCKS).map(([id, offer]) => {
-      const owned = ownsUnlock(wallet, id);
-      const included = hasPlan(offer.entitlement);
-      return `<section class="panel section-space row wrap"><div><h2>${offer.name}</h2><p>${offer.description}</p><p>${offer.price} coins · One-time unlock</p></div>
-        <button class="button primary" data-buy-unlock="${id}" ${owned || included || coins < offer.price ? 'disabled' : ''}>${owned ? 'Owned' : included ? 'Included in your plan' : coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button></section>`;
-    }).join('')}
-    ${lineup(date).offers.map(([level, price]) => {
+    ${hasPlan() ? `<h2 class="section-space">Pro Extras</h2>${Object.entries(STORE_UNLOCKS)
+      .filter(([, offer]) => offer.proOnly)
+      .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}` : Object.entries(STORE_UNLOCKS)
+      .filter(([, offer]) => !offer.proOnly)
+      .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}
+    ${hasPlan() ? '' : lineup(date).offers.map(([level, price]) => {
       const owned = wallet.owned.includes(level);
-      const included = hasPlan('premium_bots') || FREE_BOTS.includes(level);
+      const included = FREE_BOTS.includes(level);
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
       return `<section class="panel section-space row wrap"><div><h2>${LEVELS[level].name}</h2><p>${price} coins${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
@@ -447,7 +463,7 @@ function storePage() {
         ${daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
         <button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${owned || included || coins < price ? 'disabled' : ''}>${owned ? 'Owned' : included ? 'Included in your plan' : coins < price ? 'Not enough coins' : 'Unlock bot'}</button></section>`;
     }).join('')}
-    ${wallet.owned.length ? `<section class="panel section-space"><h2>Your unlocked bots</h2><p>${wallet.owned.map(level => LEVELS[level]?.name).filter(Boolean).join(', ')}</p><button class="button secondary" data-goto="game">Play</button></section>` : ''}</div>`;
+    ${!hasPlan() && wallet.owned.length ? `<section class="panel section-space"><h2>Your unlocked bots</h2><p>${wallet.owned.map(level => LEVELS[level]?.name).filter(Boolean).join(', ')}</p><button class="button secondary" data-goto="game">Play</button></section>` : ''}</div>`;
 }
 
 let challengeDifficulty = 'normal';
@@ -566,8 +582,8 @@ $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
   const id = button.dataset.buyUnlock, offer = STORE_UNLOCKS[id];
   button.disabled = true;
   try {
-    const bought = await updateWallet(wallet => !hasPlan(offer.entitlement) &&
-      buyUnlock(wallet, { id, date: rewardDate() }));
+    const bought = await updateWallet(wallet => (offer.proOnly || !hasPlan(offer.entitlement)) &&
+      buyUnlock(wallet, { id, date: rewardDate(), membership: hasPlan() }));
     toast(bought ? offer.name + ' unlocked!' : 'This unlock could not be purchased.');
   } catch { toast('Your browser could not save the purchase.'); }
   if (view === 'store') render();
@@ -1558,18 +1574,29 @@ function animateBoardSlide(board,move){
 }
 
 function settingsPicker(id,label,choices,current){return `<div class="settings-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v}</option>`).join('')}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
-function effectivePieceTheme() { return allowedThemes(pieceThemes, FREE_PIECES)[pieceTheme] ? pieceTheme : 'classic'; }
-function effectiveBoardTheme() { return allowedThemes(boardThemes, FREE_BOARDS)[boardTheme] ? boardTheme : 'green'; }
+function effectivePieceTheme() {
+  if (pieceTheme === 'ghost-reef') return hasProExtra('haunted_reef') ? pieceTheme : 'classic';
+  return hasPlan() || FREE_PIECES.includes(pieceTheme) ? pieceTheme : 'classic';
+}
+function effectiveBoardTheme() {
+  if (boardTheme === 'ghost-reef') return hasProExtra('haunted_reef') ? boardTheme : 'green';
+  return hasPlan() || FREE_BOARDS.includes(boardTheme) ? boardTheme : 'green';
+}
 function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('')}
 function openGameSettings(){
  const dialog=$('#game-settings-dialog');
  if (dialog.open) return;
  pauseRatingAnalysis();
- dialog.innerHTML=`<form method="dialog"><div class="settings-heading"><h2>Game settings</h2><button class="button secondary" value="close" aria-label="Close settings">✕</button></div>${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}${settingsPicker('settings-bot-list','Bots shown',{recommended:'Recommended',easy:'Easy',advanced:'Advanced',master:'Master',all:'All bots'},botListMode)}<div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}<label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label><label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label><fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p><button class="button primary" value="close">Done</button></form>`;
+ dialog.innerHTML=`<form method="dialog"><div class="settings-heading"><h2>Game settings</h2><button class="button secondary" value="close" aria-label="Close settings">✕</button></div>${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}${settingsPicker('settings-bot-list','Bots shown',{recommended:'Recommended',easy:'Easy',advanced:'Advanced',master:'Master',all:'All bots'},botListMode)}<div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}${hasProExtra('victory_effects') ? settingsPicker('settings-victory-effect','Victory effect',victoryEffects,victoryEffect) : ''}${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}<label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label><label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label><fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p><button class="button primary" value="close">Done</button></form>`;
  $('#settings-appearance').onchange=e=>{appearanceMode=['system','light','dark'].includes(e.target.value)?e.target.value:'system';try{localStorage.setItem('chess-appearance',appearanceMode)}catch{}applyAppearance()};
  $('#settings-bot-list').onchange=e=>{botListMode=['recommended','easy','advanced','master','all'].includes(e.target.value)?e.target.value:'recommended';try{localStorage.setItem('chess-list-mode',botListMode)}catch{};if($('#game-level')&&$('#time-control'))refreshBotSelect($('#game-level'),setupControl('time-control','game'));if($('#arena-white')&&$('#arena-control'))refreshArenaBotChoices(setupControl('arena-control','arena'));toast('Bot list updated.')};
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
+ const effect = $('#settings-victory-effect');
+ if (effect) effect.onchange = () => {
+   victoryEffect = effect.value;
+   try { localStorage.setItem('chess-victory-effect', victoryEffect); } catch {}
+ };
  $('#settings-lesson-start').onchange=e=>{lessonStartMode=e.target.value==='practice'?'practice':'watch';try{localStorage.setItem('chess-lesson-start',lessonStartMode)}catch{}};
  $('#settings-demonstration-speed').onchange=e=>setDemonstrationSpeed(e.target.value);
  $('#settings-save-rating').onclick=()=>{const goalInput=$('#settings-rating-goal');if(!goalInput.reportValidity())return;const goal=Number(goalInput.value);if(goal<100||goal>3500){goalInput.focus();$('#settings-rating-status').textContent='Choose a goal between 100 and 3,500.';return}state.profile||={currentRating:null,startRating:null,platform:''};state.profile.goal=goal;save();render();$('#settings-rating-status').textContent='Goal saved.'};
