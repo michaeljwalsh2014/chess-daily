@@ -1,11 +1,13 @@
 {
   "date": "2026-12-05",
-  "revision": 1,
+  "revision": 2,
   "items": [
     "Bot of the Month: Pro members can play Santa Claus (800 Elo) on a Christmas board, with themed pieces and a cookie celebration. Bot Arena is now part of Pro.",
     "Quick Play: Move a white piece on the Home board to start a 10-minute game against a bot picked using your rating and recent results.",
     "Review: Try moves directly on both the Puzzle Review and Game Review boards. The review layouts fit phones and iPads better.",
-    "Bots: Little Fish is now free. Ghostfin, Inkstrike, and Tidebreaker are in the Store with their own board and pieces.",
-    "Rewards: Earn 5 coins for all five daily goals. The checklist does a better job recovering earned puzzle and rapid-win credit, and streak milestones earn rewards."
+    "Bots and pieces: Little Fish is now free. Ghostfin, Inkstrike, and Tidebreaker have themed boards and pieces, and Megalodon has a shark-themed piece set.",
+    "Rewards: Earn 5 coins for all five daily goals. The checklist does a better job recovering earned puzzle and rapid-win credit, and streak milestones earn rewards.",
+    "Premoves: See your queued moves on the board and choose a promotion piece in advance.",
+    "Settings and Store: Settings now has tabs, Pro Extras has its own Store section, and Dynamite is available as an optional item."
   ]
 }
