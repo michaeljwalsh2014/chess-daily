@@ -19,7 +19,7 @@ test('failed sets can be retried rather than keeping a failed cache entry',async
 });
 test('all piece asset URLs exist, including promotion pieces',async()=>{
  const {access}=await import('node:fs/promises');
- for(const theme of ['classic','wood','tournament','glass','marble','castle'])for(const color of ['w','b'])for(const type of 'pnbrqk'){
+ for(const theme of ['classic','wood','tournament','glass','marble','castle','megalodon'])for(const color of ['w','b'])for(const type of 'pnbrqk'){
   const url=pieceURL(theme,color,type);await access(new URL('../dist/'+url.split('?')[0],import.meta.url));
  }
 });

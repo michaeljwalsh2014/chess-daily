@@ -20,7 +20,7 @@ let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demo
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight} from './review-core.js?v=20261205-streak-milestones';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
-import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261205-streak-milestones';
+import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261205-megalodon-pieces';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261205-streak-target';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1059,7 +1059,8 @@ function clockHTML(m){return `<div class="game-clocks"><div class="game-clock ${
 function liveHistoryControls(m){const step=liveHistoryStep??m.moves.length;return `<div class="row wrap" role="group" aria-label="Browse game moves"><button class="button secondary small" id="live-history-back" aria-label="Previous move" ${step===0?'disabled':''}>← Back</button><button class="button secondary small" id="live-history-next" aria-label="Next move" ${liveHistoryStep==null?'disabled':''}>Next →</button><button class="button secondary small" id="live-history-latest" ${liveHistoryStep==null?'disabled':''}>Return to latest</button></div><p class="fine" role="status">${liveHistoryStep==null?'Latest position':step===0?'Starting position':'After '+Math.ceil(step/2)+'. '+(step%2?'White':'Black')+' played '+esc(m.moves[step-1])}${liveHistoryStep!=null&&!m.paused&&!m.result&&m.clock?' · Clocks are still running.':''}</p>`}
 function browseLiveHistory(delta){const m=state.match;if(!m||view!=='game')return;if(dragGesture)clearDrag();const step=clamp((liveHistoryStep??m.moves.length)+delta,0,m.moves.length);liveHistoryStep=step===m.moves.length?null:step;gameSelection=null;render()}
 function matchPieceImage(level, color, type) {
-  return pieceURL(botBoardTheme(level) ?? effectivePieceTheme(), color, type);
+  const theme = botBoardsEnabled ? LEVELS[level]?.pieceTheme ?? botBoardTheme(level) : undefined;
+  return pieceURL(theme ?? effectivePieceTheme(), color, type);
 }
 
 function botBoardTheme(level) {
@@ -2247,7 +2248,7 @@ function openGameSettings(section){
    `],
    ['gameplay', 'Gameplay', `
      <label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label>
-     <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s special board and pieces in the preview and match.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s themed board or pieces in the preview and match.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">When Home is set to Board, your first legal move starts a 10-minute game against a bot near your level.</small></span></label>
