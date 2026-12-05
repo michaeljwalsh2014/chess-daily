@@ -10,7 +10,11 @@ test('the shared daily lineup resets at Central midnight', () => {
   assert.equal(rewardDate(new Date('2026-12-04T06:00:00Z')), launch);
   assert.deepEqual(lineup(launch), { challenge: 10, offers: [[19, 12], [16, 15], [17, 15]] });
   assert.notDeepEqual(lineup('2026-12-05'), lineup(launch));
-  assert.notDeepEqual(lineup('2026-12-06').offers, lineup('2026-12-05').offers);
+  const newAndExisting = [[19, 12], [16, 15], [17, 15], [20, 10], [21, 13], [22, 15]];
+  assert.deepEqual(lineup('2026-12-05').offers, newAndExisting);
+  assert.deepEqual(lineup('2026-12-06').offers, newAndExisting);
+  assert.deepEqual(lineup('2026-12-07').offers, newAndExisting.slice(2));
+  assert.deepEqual(lineup('2026-12-08').offers, newAndExisting.slice(2));
 });
 
 test('a loss allows another attempt but the first win pays only once per date', () => {
@@ -146,4 +150,14 @@ test('a saved Harder opponent can be repaired without invalidating the older att
   assert.equal(startChallenge(wallet, launch, 3, 'daily', 12, 'harder', 10), true);
   assert.equal(assignedChallengeBot(wallet, launch, 'harder'), 12);
   assert.equal(awardChallenge(wallet, { id: 1, date: launch, level: 10, result: 'win' }), 8);
+});
+
+test('expired Store offers cannot be purchased and previously bought bots stay owned', () => {
+  const wallet = newWallet();
+  wallet.entries.push({ kind: 'streak', coins: 100 });
+  assert.equal(buyBot(wallet, { level: 19, date: '2026-12-06' }), true);
+  assert.equal(buyBot(wallet, { level: 16, date: '2026-12-07' }), false);
+  for (const level of [17, 20, 21, 22]) assert.equal(buyBot(wallet, { level, date: '2026-12-07' }), true);
+  assert.deepEqual(wallet.owned, [19, 17, 20, 21, 22]);
+  assert.equal(balance(wallet), 35);
 });

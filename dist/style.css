@@ -801,3 +801,9 @@ body.layout-iphone.reviewing-game .review-arrow-tools {
   body.layout-ipad.reviewing-game .review-layout.simple-review > div > .review-move-panel { grid-row: 3; }
   body.layout-ipad.reviewing-game .review-layout.simple-review > div > .review-arrow-tools { grid-row: 4; }
 }
+
+.game-board[data-bot-board=ghost-reef]{--bot-light:#e2f2eb;--bot-dark:#638597}
+.game-board[data-bot-board=ink-cloud]{--bot-light:#eee4f8;--bot-dark:#765698}
+.game-board[data-bot-board=storm-tide]{--bot-light:#f4ebd6;--bot-dark:#397579}
+body[data-board-theme] .game-board[data-bot-board] .square{background:var(--bot-light)}
+body[data-board-theme] .game-board[data-bot-board] .square.dark{background:var(--bot-dark)}

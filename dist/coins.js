@@ -1,5 +1,5 @@
-import { lineup } from './daily-lineup.js';
-import { recommendationRatings } from './bot-recommendations.js';
+import { lineup } from './daily-lineup.js?v=20261205-store-bots';
+import { recommendationRatings } from './bot-recommendations.js?v=20261205-store-bots';
 
 export const FREE_REVIEW_LIMIT = 2;
 export const CHALLENGE_REWARDS = { easier: 3, normal: 5, harder: 8 };
