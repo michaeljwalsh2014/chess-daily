@@ -1143,8 +1143,10 @@ function challengeRewardHTML(game) {
 }
 
 function gameSetupPreviewBoard(level) {
+  const interactive = state.homeQuickPlay !== false && !state.match;
   return boardHTML(new Chess(), {
-    staticBoard: true,
+    interactive,
+    staticBoard: !interactive,
     pieceImage: (color, type) => matchPieceImage(level, color, type),
   });
 }
@@ -1155,7 +1157,15 @@ function updateGameSetupPreview(level) {
   const theme = botBoardTheme(level);
   if (theme) preview.dataset.botBoard = theme;
   else delete preview.dataset.botBoard;
-  preview.innerHTML = gameSetupPreviewBoard(level);
+  const html = gameSetupPreviewBoard(level);
+  const board = preview.querySelector('.board');
+  if (!board) {
+    preview.innerHTML = html;
+    return;
+  }
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  syncBoard(board, template.content.firstElementChild);
 }
 
 function dynamiteButton(game) {
@@ -1302,7 +1312,26 @@ function beginMatch(game) {
   go('game');
 }
 
-function startMatch(exercise=null){dynamiteArmed=false;liveHistoryStep=null;stopEngine();const control=exercise?'0':selectedControl('time-control','game');if(!control)return;const t=controlInfo(control);const chosen=exercise?(ENDGAMES.findIndex(e=>e.id===exercise.id)>=14?4:ENDGAMES.findIndex(e=>e.id===exercise.id)>=10?3:2):Number($('#game-level').value),level=chosen;if(!exercise&&!playableBot(level))return upgradeNudge();if(!megalodonClockAllowed(level,control))return toast('Megalodon is available for 10-minute games.');if([6,7].includes(level)&&!hyperAllowed(control))return toast('Hyper Bullet bots are available for games of one minute or less.');state.match={id:Date.now(),moves:[],level,control,increment:t.increment,clock:t.seconds?{w:t.seconds,b:t.seconds}:null,turn:'w',runningSince:Date.now(),paused:false,kind:exercise?'endgame':'game',seed:Math.floor(Math.random()*0x100000000),...(exercise?{fen:exercise.fen,exercise:exercise.id}:{})};if(!exercise){state.lastGameSetup={level,control};if(botListMode==='recommended'&&level!==8)state.match.recommendedPlay=true}if(level===8)state.match.autoState=autoStartingState(currentRating(),state.games||[]);if(exercise){state.endgamesPracticed||=[];if(!state.endgamesPracticed.includes(exercise.id))state.endgamesPracticed.push(exercise.id)}gameSelection=null;save();go('game')}
+function startMatch(exercise = null, openingMove = null) {
+  const control = exercise ? '0' : selectedControl('time-control', 'game');
+  if (!control) return;
+  const exerciseIndex = exercise ? ENDGAMES.findIndex(item => item.id === exercise.id) : -1;
+  const level = exercise ? exerciseIndex >= 14 ? 4 : exerciseIndex >= 10 ? 3 : 2 : Number($('#game-level').value);
+  if (!exercise && !playableBot(level)) return upgradeNudge();
+  if (!megalodonClockAllowed(level, control)) return toast('Megalodon is available for 10-minute games.');
+  if ([6, 7].includes(level) && !hyperAllowed(control)) return toast('Hyper Bullet bots are available for games of one minute or less.');
+
+  const game = makeMatch(level, control, exercise ? { kind: 'endgame', fen: exercise.fen, exercise: exercise.id } : {});
+  if (openingMove) commitMove(game, openingMove, game.runningSince);
+  if (exercise) {
+    state.endgamesPracticed ||= [];
+    if (!state.endgamesPracticed.includes(exercise.id)) state.endgamesPracticed.push(exercise.id);
+  } else {
+    state.lastGameSetup = { level, control };
+    if (botListMode === 'recommended' && level !== 8) game.recommendedPlay = true;
+  }
+  beginMatch(game);
+}
 function requestReply(){const m=state.match;if(thinking||!m||m.paused||m.result||m.error)return;const c=match();if(c.turn()!=='b'||c.isGameOver())return;thinking=true;const id=++job,start=Date.now(),timing=botTiming(m.level,m.clock,m.increment,!m.fen||m.fen===DEFAULT_POSITION?m.moves.length:undefined);engine=new Worker('opponent.js?v=20261205-store-bots',{type:'module'});engine.onmessage=({data})=>{if(data.id!==job||state.match!==m)return;engine?.terminate();engine=null;if(data.error||!data.move){thinking=false;m.error=true;save();if(view==='game')render();return}const remaining=m.clock?Math.max(0,m.clock.b*1000-(Date.now()-m.runningSince)-150):Infinity;const wait=Math.min(Math.max(0,timing.delay-(Date.now()-start)),remaining);const applyReply=()=>{if(id!==job||state.match!==m||m.paused)return;thinking=false;if(settleMatch())return render();try{commitMove(m,data.move);if(data.autoState)m.autoState=data.autoState;if(m.premove&&!premovesEnabled)clearPremoves(m);if(m.premove&&!m.result){const queued=m.premove;if(executePremove(m)){followPlayedPremove(queued,m.moves.at(-1))}else toast('Premove queue canceled: the next move became illegal. Check for a capture, check, or blocked path.')}if(m.result)recordGame();save()}catch{m.error=true;save()}if(view==='game'){if(dragGesture?.board?.isConnected&&!m.result&&!m.error)renderGameDuringDrag();else{if(dragGesture)clearDrag();render()}}};replyTimer=setTimeout(applyReply,wait)};engine.onerror=(e)=>{thinking=false;m.error=true;toast(e.message||'Computer could not load. Please retry.');engine?.terminate();engine=null;save();if(view==='game')render()};engine.postMessage({id,fen:c.fen(),level:m.level,autoState:m.autoState,initialFen:m.fen,history:c.history({verbose:true}).map(x=>x.san),learning:[12,13,14].includes(Number(m.level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null,variety:m.kind==='game',seed:m.seed,thinkMs:timing.budget,budget:timing.budget})}
 function toggleGamePause(){if(!state.match||settleMatch()||state.match.result)return render();clearPremoves(state.match);state.match.paused=!state.match.paused;state.match.runningSince=Date.now();stopEngine();gameSelection=null;save();render()}
 function playGameMove(move){if(liveHistoryStep!=null)return;const m=state.match;if(!m||m.result||m.paused||thinking||settleMatch())return render();try{commitMove(m,move);gameSelection=null;if(m.result)recordGame();save();requestReply();render()}catch{toast('That move is not legal. Keep your king safe.')}}
@@ -1993,7 +2022,7 @@ document.addEventListener('pointerdown',e=>{
  if(!image)return;
  const puzzleReview=view==='review'&&review;
  const reviewGame=view==='games'&&!reviewDrawMode?state.games?.[reviewGameIndex]:null;
- const game=view==='dashboard'?new Chess():puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'&&state.match?match():view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
+ const game=view==='dashboard'?new Chess():puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'?(state.match?match():new Chess()):view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
  if(!game)return;
  const color=puzzleReview||reviewGame?game.turn():view==='dashboard'||view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(state.active.puzzle.id).fen).turn();
  const from=square.dataset.square, held=game.get(from);
@@ -2025,7 +2054,7 @@ document.addEventListener('pointermove',e=>{
  }
  e.preventDefault();
 },{passive:false});
-function cancelPieceDrag(){touchPress=null;clearDrag();gameSelection=null;selectedSquare=null;suppressBoardClick=true;setTimeout(()=>suppressBoardClick=false,0);if(view==='game'&&state.match){clearPremoves(state.match);save()}render()}
+function cancelPieceDrag(){touchPress=null;clearDrag();gameSelection=null;selectedSquare=null;suppressBoardClick=true;setTimeout(()=>suppressBoardClick=false,0);if(view==='game'&&state.match){clearPremoves(state.match);save()}if(view==='game'&&!state.match&&$('#game-level'))updateGameSetupPreview($('#game-level').value);else render()}
 document.addEventListener('contextmenu',event=>{if(event.target.closest?.('.review-arrow-board')){event.preventDefault();return}if(dragGesture||event.target.closest?.('.board')){event.preventDefault();cancelPieceDrag()}},true);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dragGesture){event.preventDefault();cancelPieceDrag()}});
 function hideDragSource(d){
@@ -2047,23 +2076,27 @@ function clearDrag(){
  }
  return d;
 }
-function handleHomeSquare(square) {
- if (!canQuickPlayFromHome()) return;
+function handleOpeningSquare(square) {
+ const setup = view === 'game';
+ if (setup ? state.homeQuickPlay === false || state.match : !canQuickPlayFromHome()) return;
  const board = new Chess();
- if (board.get(square)?.color === 'w') {
+ if (!(dragDropInProgress && selectedSquare) && board.get(square)?.color === 'w') {
   selectedSquare = selectedSquare === square ? null : square;
-  render();
+  if (setup) updateGameSetupPreview($('#game-level').value);
+  else render();
   return;
  }
  if (!selectedSquare) return;
  const move = board.moves({ square: selectedSquare, verbose: true }).find(move => move.to === square);
  if (!move) return toast('Choose a highlighted square.');
+ const openingMove = { from: move.from, to: move.to };
+ if (setup) return startMatch(null, openingMove);
  const game = makeMatch(homeBotLevel(), '10');
- commitMove(game, { from: move.from, to: move.to }, game.runningSince);
+ commitMove(game, openingMove, game.runningSince);
  beginMatch(game);
 }
 function handleBoardSquare(square){
- if(view==='dashboard')handleHomeSquare(square);
+ if(view==='dashboard'||(view==='game'&&!state.match))handleOpeningSquare(square);
  else if(view==='game') {
   if (dynamiteArmed) useDynamite(square);
   else handleGameSquare(square);
@@ -2108,7 +2141,7 @@ document.addEventListener('pointerup',e=>{
  if(!destination||destination.dataset.square===d.from)return;
  dragDropInProgress=true;
  try{
-  if(view==='game')gameSelection=d.from;
+  if(view==='game'&&state.match)gameSelection=d.from;
   else selectedSquare=d.from;
   handleBoardSquare(destination.dataset.square);
  }finally{dragDropInProgress=false}
@@ -2251,7 +2284,7 @@ function openGameSettings(section){
      <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s themed board or pieces in the preview and match.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label>
-     <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">When Home is set to Board, your first legal move starts a 10-minute game against a bot near your level.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">On Play Computer, your first legal move starts a game with the selected bot and time control. On the Board home layout, it starts a 10-minute game against a bot near your level.</small></span></label>
      ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
      ${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}
    `],
@@ -2300,9 +2333,11 @@ function openGameSettings(section){
  $('#settings-home-style').onchange=e=>{state.homeStyle=e.target.value;state.homeStyleChosen=true;save();render()};
  $('#settings-quick-play').onchange = event => {
   state.homeQuickPlay = event.target.checked;
-  if (view === 'dashboard') selectedSquare = null;
+  const setup = view === 'game' && !state.match;
+  if (view === 'dashboard' || setup) selectedSquare = null;
   save();
   if (view === 'dashboard') render();
+  if (setup) updateGameSetupPreview($('#game-level').value);
  };
  $('#settings-layout').onchange=e=>{const value=e.target.value;if(!['auto','iphone','ipad','computer'].includes(value))return;layoutMode=value;try{localStorage.setItem('chess-layout',value)}catch{}applyLayoutMode()};
  $('#settings-puzzle-delay').oninput=e=>{$('#settings-puzzle-delay-value').textContent=e.target.value+' seconds'};

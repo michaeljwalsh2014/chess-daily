@@ -18,6 +18,36 @@ export function resignationFlow(){state=normalize(null);state.match={moves:['e4'
   }
   return {demo:endgameDemo,board:endgamePracticeBoard(),completed:state.endgamesDone};
 }
+${src.slice(src.indexOf('function handleOpeningSquare('),src.indexOf('function handleBoardSquare('))}
+function effectivePieceTheme(){return 'classic'}
+export function setupQuickPlayFlow({ enabled, from = 'e2', to = 'e4', drag = false, manual = false }) {
+  state=normalize(null);
+  state.homeQuickPlay=enabled;
+  state.match=null;
+  readWallet=()=>newWallet();
+  toast=()=>{};
+  view='game';
+  selectedSquare=null;
+  const select = document.querySelector;
+  document.querySelector = selector => ({
+    '#game-level': { value: '3' },
+    '#time-control': { value: '5' },
+  })[selector] ?? null;
+  try {
+    const board = gameSetupPreviewBoard(3);
+    if (drag) {
+      selectedSquare=from;
+      dragDropInProgress=true;
+    } else handleOpeningSquare(from);
+    const beforeMove = state.match;
+    handleOpeningSquare(to);
+    if (manual) startMatch();
+    return { board, beforeMove, match: state.match, lastSetup: state.lastGameSetup };
+  } finally {
+    document.querySelector=select;
+    dragDropInProgress=false;
+  }
+}
 export async function streakRewardFlow() {
   state = normalize(null);
   const now = new Date();
@@ -41,7 +71,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,streakRewardFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,streakRewardFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -103,4 +133,28 @@ test('the Streak page marks both reward dates and the Store offers a funded rede
     .map(match => match[1]), ['10', '17']);
   assert.equal((page.match(/earned 15 streak coins/g) || []).length, 2);
   assert.match(store, /data-buy-streak-redeem\s*>Buy for 7 coins/);
+});
+
+test('Play Computer Quick Play uses the selected bot and clock for a legal opening move', t => {
+  const previousWindow = globalThis.window;
+  globalThis.window = { scrollTo() {} };
+  t.after(() => { globalThis.window = previousWindow; });
+
+  for (const drag of [false, true]) {
+    const { board, beforeMove, match, lastSetup } = setupQuickPlayFlow({ enabled: true, drag });
+    assert.match(board, /data-square="e2"/);
+    assert.equal(beforeMove, null);
+    assert.deepEqual(lastSetup, { level: 3, control: '5' });
+    assert.deepEqual(match.moves, ['e4']);
+    assert.deepEqual(match.clock, { w: 300, b: 300 });
+    assert.equal(match.turn, 'b');
+  }
+  assert.equal(setupQuickPlayFlow({ enabled: true, to: 'e5' }).match, null);
+  const disabled = setupQuickPlayFlow({ enabled: false });
+  assert.doesNotMatch(disabled.board, /data-square=/);
+  assert.equal(disabled.match, null);
+  const manual = setupQuickPlayFlow({ enabled: false, manual: true }).match;
+  assert.deepEqual(manual.moves, []);
+  assert.equal(manual.control, '5');
+  assert.equal(manual.level, 3);
 });

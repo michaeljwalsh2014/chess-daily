@@ -89,9 +89,9 @@ test('the three themed bots have complete custom piece sets for both sides', asy
 test('the Play preview switches opponent themes and restores the default board and pieces', async () => {
   const { LEVELS } = await import('../dist/game-core.js');
   const { pieceURL } = await import('../dist/piece-assets.js');
-  const preview = { dataset: {}, innerHTML: '' };
+  const preview = { dataset: {}, innerHTML: '', querySelector: () => null };
   const scope = vm.createContext({
-    LEVELS, pieceURL, Chess, botBoardsEnabled: true, effectivePieceTheme: () => 'wood', $: () => preview,
+    LEVELS, pieceURL, Chess, state: {}, botBoardsEnabled: true, effectivePieceTheme: () => 'wood', $: () => preview,
     boardHTML: (_, options) => options.pieceImage('w', 'r'),
   });
   const helpers = [

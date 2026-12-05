@@ -43,12 +43,19 @@ test('a quick drop uses the release square even without a pointermove',()=>{
   const ctx=vm.createContext({
     document:{addEventListener(_,handler){onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
     dragGesture,clearDrag:()=>dragGesture,view:'game',suppressBoardClick:false,dragDropInProgress:false,
-    gameSelection:null,dynamiteArmed:false,setTimeout(){},handleGameSquare(to){move={from:ctx.gameSelection,to}},
+    state:{match:{}},gameSelection:null,selectedSquare:null,dynamiteArmed:false,setTimeout(){},
+    handleGameSquare(to){move={from:ctx.gameSelection,to}},
+    handleOpeningSquare(to){move={from:ctx.selectedSquare,to}},
   });
   vm.runInContext(source.slice(start,end),ctx);
   onRelease({pointerId:1,clientX:10,clientY:12});
   assert.deepEqual(move,{from:'g1',to:'f3'});
   assert.equal(ctx.suppressBoardClick,true);
+
+  ctx.state.match=null;
+  move=null;
+  onRelease({pointerId:1,clientX:10,clientY:12});
+  assert.deepEqual(move,{from:'g1',to:'f3'});
 });
 
 test('the held piece follows its played premove while capture stays on the original square',()=>{
