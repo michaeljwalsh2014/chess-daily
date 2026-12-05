@@ -76,8 +76,8 @@ function winningChallenge(wallet, date) {
   return wallet.entries.find(entry => entry.kind === 'challenge' && entry.date === date);
 }
 
-export function rematchOpponent(wallet, date) {
-  return winningChallenge(wallet, date)?.level ?? assignedChallengeBot(wallet, date);
+export function rematchOpponent(wallet, date, suggestedNormal) {
+  return assignedChallengeBot(wallet, date) ?? suggestedNormal ?? winningChallenge(wallet, date)?.level;
 }
 
 export function challengeBotFits(level, normal, difficulty) {
@@ -95,10 +95,12 @@ export function challengeNormalBot(wallet, date, suggestedNormal) {
 export function startChallenge(wallet, date, id, round = 'daily', level = lineup(date).challenge, difficulty = 'normal', suggestedNormal) {
   if (availableChallengeRound(wallet, date) !== round || !Object.hasOwn(CHALLENGE_REWARDS, difficulty)) return false;
   const attempts = challengeAttempts(wallet, date, round);
-  const assigned = round === 'rematch' ? rematchOpponent(wallet, date) : assignedChallengeBot(wallet, date, difficulty);
+  const assigned = round === 'rematch' ? rematchOpponent(wallet, date, suggestedNormal) : assignedChallengeBot(wallet, date, difficulty);
   if (attempts.includes(id)) return false;
   if (round === 'rematch') {
     if (level !== assigned) return false;
+    (wallet.challengeBots ||= {})[date] = level;
+    (wallet.rematchAttemptLevels ||= {})[id] = level;
   } else {
     const normal = challengeNormalBot(wallet, date, suggestedNormal ?? (difficulty === 'normal' ? level : null));
     if (normal != null && !challengeBotFits(level, normal, difficulty)) return false;
@@ -123,7 +125,9 @@ export function startChallenge(wallet, date, id, round = 'daily', level = lineup
 export function awardChallenge(wallet, { date, id, level, result, ended, challengeRound = 'daily', finishedDate }) {
   const rematch = challengeRound === 'rematch';
   const difficulty = wallet.challengeAttemptDifficulties?.[id] ?? 'normal';
-  const assigned = rematch ? rematchOpponent(wallet, date) :
+  const assigned = rematch
+    ? wallet.rematchAttemptLevels?.[id] ?? winningChallenge(wallet, date)?.level ?? rematchOpponent(wallet, date)
+    :
     wallet.challengeAttemptLevels?.[id] ?? assignedChallengeBot(wallet, date, difficulty);
   if (ended || result !== 'win' || level !== assigned ||
       (rematch && date !== finishedDate) ||

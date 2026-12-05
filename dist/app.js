@@ -1,7 +1,7 @@
 import {loadMembershipInvite} from './membership-invite.js?v=20261204-pro-welcome';
 import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
-import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-dynamite';
+import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-normal-rematch';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261205-store-bots';
 import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-pro-extras';
 import {forcedMateLine} from './puzzle-mate.js';
@@ -434,7 +434,7 @@ function rematchOfferHTML(wallet, date) {
   const eligible = wonChallenge(wallet, date);
   const affordable = balance(wallet) >= REMATCH_COST;
   return `<section class="panel section-space row wrap"><div><h2>Beat the Bot rematch</h2>
-    <p>After your daily win, spend ${REMATCH_COST} coins to face today’s bot again. A rematch win earns ${REMATCH_REWARD} coins.</p>
+    <p>After your daily win, spend ${REMATCH_COST} coins to face today’s Normal opponent. A rematch win earns ${REMATCH_REWARD} coins.</p>
     <p class="fine">Good only today, until midnight Central time. Retry free after a loss.</p></div>
     <button class="button primary" data-buy-rematch="${date}" ${eligible && affordable ? '' : 'disabled'}>${!eligible ? 'Win today’s challenge first' : !affordable ? 'Not enough coins' : `Buy rematch for ${REMATCH_COST} coins`}</button>
     </section>`;
@@ -503,7 +503,7 @@ function challengePage() {
         : ''}
       <h2 id="challenge-opponent">${LEVELS[level].name}</h2>
       <p class="fine">${active ? 'Finish or save this game before changing difficulty.' :
-        rematch ? 'Face the same opponent you beat today.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
+        rematch ? 'Rematches use today’s Normal opponent.' : 'The opponent is matched to your playing level and chosen difficulty.'}</p>
       <p class="challenge-reward" id="challenge-reward" role="status">${message}</p>
       <p>${round ? 'Retry after a loss. The first win earns the reward.' :
         rematchCoins ? 'You’ve won both challenges today.' : `A rematch costs ${REMATCH_COST} coins in the Store.`}</p>
@@ -935,8 +935,8 @@ function makeMatch(level, control, extra = {}) {
 }
 
 function challengeOpponent(wallet, date, round, difficulty) {
-  if (round !== 'daily') return rematchOpponent(wallet, date);
   const rating = currentRating() ?? ratingStartingPoint();
+  if (round !== 'daily') return rematchOpponent(wallet, date, challengeBotForRating(rating));
   const normal = challengeNormalBot(wallet, date, challengeBotForRating(rating));
   const assigned = assignedChallengeBot(wallet, date, difficulty);
   return challengeBotFits(assigned, normal, difficulty)
@@ -962,7 +962,7 @@ async function startDailyChallenge() {
       const level = shownOpponent ?? challengeOpponent(wallet, date, round, difficulty);
       const normal = shownNormal ?? challengeOpponent(wallet, date, 'daily', 'normal');
       const game = makeMatch(level, '10', {
-        kind: 'daily-challenge', challengeDate: date, challengeRound: round, challengeDifficulty: difficulty,
+        kind: 'daily-challenge', challengeDate: date, challengeRound: round, challengeDifficulty: round === 'rematch' ? 'normal' : difficulty,
       });
       return startChallenge(wallet, date, game.id, round, level, difficulty, normal) ? game : null;
     });
