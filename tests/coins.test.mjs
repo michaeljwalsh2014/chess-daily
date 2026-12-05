@@ -164,7 +164,7 @@ test('expired Store offers cannot be purchased and previously bought bots stay o
 
 test('Pro Extras cost coins once and require membership', () => {
   const wallet = newWallet();
-  wallet.entries.push({ kind: 'streak', coins: 15 });
+  wallet.entries.push({ kind: 'streak', coins: 8 });
   assert.equal(buyUnlock(wallet, { id: 'haunted_reef', date: launch }), false);
   assert.equal(buyUnlock(wallet, { id: 'victory_effects', date: launch }), false);
   assert.equal(buyUnlock(wallet, { id: 'haunted_reef', date: launch, membership: true }), true);

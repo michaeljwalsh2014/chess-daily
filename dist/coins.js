@@ -155,7 +155,7 @@ export const STORE_UNLOCKS = {
     name: 'Haunted Reef',
     description: 'Equip Ghostfin’s foggy board and haunted pieces in Settings.',
     proOnly: true,
-    price: 12,
+    price: 5,
   },
   victory_effects: {
     name: 'Victory Effects',
