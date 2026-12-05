@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rapidGameWon } from '../dist/daily-goals.js';
+import { rapidGameWon, todayGoals, countPuzzle, recoverDailyGoals, awardGoal, undoGoal } from '../dist/daily-goals.js';
 import { CONTROLS } from '../dist/game-core.js';
 
 test('the rapid checklist goal requires a win in a qualifying game', () => {
@@ -14,4 +14,24 @@ test('the rapid checklist goal requires a win in a qualifying game', () => {
   assert.equal(rapidGameWon({ ...win, kind: 'daily-challenge' }, CONTROLS['10']), false);
   assert.equal(rapidGameWon({ ...win, reason: 'Time expired', moves: ['e4'] }, CONTROLS['10']), false);
   assert.equal(rapidGameWon({ ...win, reason: 'Time expired' }, CONTROLS['10']), true);
+});
+
+test('reload and new activity retain saved checkmarks when activity metadata is missing', () => {
+  const day = 'daily:2026-12-05';
+  const state = { checks: { [day]: { rapid: true, lesson: true } } };
+  assert.deepEqual(todayGoals(state, day), { rapid: true, lesson: true });
+  countPuzzle(state, day, 'first');
+  assert.deepEqual(todayGoals(state, day), { rapid: true, lesson: true });
+  assert.deepEqual(todayGoals(state, 'daily:2026-12-06'), {});
+});
+
+test('verified activity restores missing goals but honors an explicit undo', () => {
+  const day = 'daily:2026-12-05';
+  const state = { checks: {} };
+  awardGoal(state, day, 'rapid', 100);
+  assert.equal(undoGoal(state, day, day, 'rapid', 120), true);
+  state.dailyActivity.earned.lesson = 123;
+  assert.equal(recoverDailyGoals(state, day, { rapid: true, puzzles: true }), true);
+  assert.deepEqual(todayGoals(state, day), { rapid: false, puzzles: true, lesson: true });
+  assert.equal(recoverDailyGoals(state, day, { rapid: true, puzzles: true }), false);
 });

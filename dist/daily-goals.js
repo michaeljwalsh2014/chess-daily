@@ -2,20 +2,23 @@ const UNDO_WINDOW = 30_000;
 
 function activityFor(state, day) {
   if (state.dailyActivity?.day !== day) {
-    // Older versions allowed manual checkmarks. Start today's goals with tracked activity.
-    retireManualGoals(state, day);
     state.dailyActivity = {day, earned: {}, solved: [], announced: {}};
   }
   return state.dailyActivity;
 }
 
-function retireManualGoals(state, day) {
-  if (state.dailyActivity?.day !== day) delete state.checks[day];
+export function todayGoals(state, day) {
+  return state.checks[day] ?? {};
 }
 
-export function todayGoals(state, day) {
-  retireManualGoals(state, day);
-  return state.checks[day] ?? {};
+export function recoverDailyGoals(state, day, verified = {}) {
+  const earned = state.dailyActivity?.day === day ? state.dailyActivity.earned : null;
+  const checks = todayGoals(state, day);
+  const missing = ['puzzles', 'rapid', 'review', 'lesson', 'endgame'].filter(goal =>
+    !Object.hasOwn(checks, goal) && (Number.isFinite(earned?.[goal]) || verified[goal] === true));
+  if (!missing.length) return false;
+  state.checks[day] = { ...checks, ...Object.fromEntries(missing.map(goal => [goal, true])) };
+  return true;
 }
 
 export function countPuzzle(state, day, id) {
@@ -50,7 +53,7 @@ export function undoGoal(state, day, currentDay, goal, now = Date.now()) {
   const elapsed = now - earned[goal];
   if (!(elapsed >= 0 && elapsed < UNDO_WINDOW)) return false;
   delete earned[goal];
-  delete state.checks[day][goal];
+  state.checks[day][goal] = false;
   return true;
 }
 

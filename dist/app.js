@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
 import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-normal-rematch';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261205-store-bots';
-import {todayGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-pro-extras';
+import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-checklist-recovery';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -98,7 +98,24 @@ function setupPage(first){const p=state.profile||{},known=p.currentRating!=null|
 function homeStylePage(){return `<div class="simple-home home-style-choice"><div class="eyebrow">ONE LAST CHOICE</div><h1>Choose your home page.</h1><p>Pick the view you want to see when you open Chess, daily. You can change it any time in Settings.</p><div class="home-style-options"><button class="panel home-style-option" data-home-style="checklist"><div class="eyebrow">CHECKLIST</div><h2>Your daily practice</h2><p>See your daily goals and pick what to work on next.</p><span class="button primary">Use checklist</span></button><button class="panel home-style-option" data-home-style="board"><div class="eyebrow">BOARD</div><h2>Start with a game</h2><p>Open to a chessboard with a quick way to start playing.</p><div class="style-board-preview">${boardHTML(new Chess(),{staticBoard:true})}</div><span class="button primary">Use board</span></button></div></div>`}
 function dailyChecklistKey(){return 'daily:'+localDate()}
 let displayedChecklistDay=dailyChecklistKey();
-todayGoals(state, displayedChecklistDay);
+function restoreChecklist() {
+  const date = localDate();
+  const day = dailyChecklistKey();
+  const playedToday = (state.games || []).filter(game => game.date === date);
+  const sessionsToday = [...state.sessions, state.active].filter(session => session?.date === date);
+  const solved = new Set(sessionsToday.flatMap(session => (session.results || [])
+    .filter(result => !result.revealed).map(result => result.id)));
+  for (const id of state.dailyActivity?.day === day ? state.dailyActivity.solved || [] : []) solved.add(id);
+
+  if (recoverDailyGoals(state, day, {
+    puzzles: solved.size >= 3,
+    rapid: playedToday.some(game => rapidGameWon(game, controlInfo(game.control))),
+    review: (state.games || []).some(game => game.reviewedOn === date),
+    lesson: Object.values(state.skillLessonReviews || {}).some(lesson =>
+      lesson.solved === true && localDate(new Date(lesson.lastPracticedAt)) === date),
+    endgame: playedToday.some(game => game.kind === 'endgame' && game.result === 'win'),
+  })) save();
+}
 function completeDailyGoal(goal) {
   const day = dailyChecklistKey();
   const milestone = awardGoal(state, day, goal);
@@ -1025,7 +1042,7 @@ const lessonReviewIntervals=[2,4,7,14,30],lessonDayMs=86400000;
 function lessonReviewFor(id){return state.skillLessonReviews?.[id]||null}
 function dueLessonIndex(){const now=Date.now(),ready=GUIDED_LESSONS.map((lesson,index)=>({index,review:lessonReviewFor(lesson.id)})).filter(item=>!item.review||Number(item.review.dueAt)<=now);ready.sort((a,b)=>{if(!a.review&&!b.review)return a.index-b.index;if(!a.review)return -1;if(!b.review)return 1;return Number(a.review.dueAt)-Number(b.review.dueAt)});return ready[0]?.index??null}
 function upcomingLessonReview(){return GUIDED_LESSONS.map((lesson,index)=>({lesson,index,review:lessonReviewFor(lesson.id)})).filter(item=>item.review).sort((a,b)=>Number(a.review.dueAt)-Number(b.review.dueAt))[0]||null}
-function recordLessonReview(id,solved){state.skillLessonReviews||={};const previous=lessonReviewFor(id),priorIndex=Math.max(0,lessonReviewIntervals.indexOf(Number(previous?.intervalDays))),intervalDays=solved?lessonReviewIntervals[previous?Math.min(lessonReviewIntervals.length-1,priorIndex+1):0]:previous?.intervalDays||2,now=Date.now();state.skillLessonReviews[id]={lastPracticedAt:now,dueAt:now+intervalDays*lessonDayMs,intervalDays,streak:solved?(Number(previous?.streak)||0)+1:0};save()}
+function recordLessonReview(id,solved){state.skillLessonReviews||={};const previous=lessonReviewFor(id),priorIndex=Math.max(0,lessonReviewIntervals.indexOf(Number(previous?.intervalDays))),intervalDays=solved?lessonReviewIntervals[previous?Math.min(lessonReviewIntervals.length-1,priorIndex+1):0]:previous?.intervalDays||2,now=Date.now();state.skillLessonReviews[id]={solved,lastPracticedAt:now,dueAt:now+intervalDays*lessonDayMs,intervalDays,streak:solved?(Number(previous?.streak)||0)+1:0};save()}
 function lessonStart(index=null,forceWatch=false){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);const selected=Number.isInteger(index)?(index+GUIDED_LESSONS.length)%GUIDED_LESSONS.length:dueLessonIndex(),practice=selected!=null&&lessonStartMode==='practice'&&!forceWatch;lessonState={index:selected??0,phase:selected==null?'rest':practice?'try':'watch',step:0,playing:selected!=null&&!practice,hint:false,message:'',...(practice?{attempt:[],premove:null,waiting:false}:{})};selectedSquare=null;render();lessonSchedule()}
 function lessonCurrent(){const lesson=GUIDED_LESSONS[lessonState.index];return {lesson,exercise:lesson.fen?lesson:ENDGAMES.find(e=>e.id===lesson.id),moves:lesson.moves||ENDGAME_DEMOS[lesson.id].moves}}
 function lessonBoard(){const {exercise,moves}=lessonCurrent(),c=new Chess(exercise.fen);for(const code of (lessonState.attempt||moves.slice(0,lessonState.step)))c.move({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]||'q'});return c}
@@ -1318,6 +1335,7 @@ async function completeGameReview({ finish = false } = {}) {
     const coins = qualified ? await updateWallet(wallet => awardReview(wallet, details)) : 0;
     if (coins || finish) {
       game.reviewed = true;
+      game.reviewedOn = localDate();
       completeDailyGoal('review');
       save();
       checkStreakReward();
@@ -1523,6 +1541,7 @@ if(state.match){
   state.match=null;
  }
 }
+restoreChecklist();
 render();
 if(puzzles.status==='rejected')toast('Puzzles could not load. You can still play a bot. Reload to retry puzzles.');
 
