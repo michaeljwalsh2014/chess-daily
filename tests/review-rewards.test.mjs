@@ -14,7 +14,7 @@ for (const finish of [true, false]) {
     let navigated = false;
     const context = vm.createContext({
       reviewActivity: { game, elapsed: 30000, positions: new Set([1, 2]), annotated: false },
-      $: () => null, reviewId: () => '7', rewardDate: () => '2026-12-04', hasPlan: () => false,
+      $: () => null, reviewId: () => '7', rewardDate: () => '2026-12-04', localDate: () => '2026-12-04', hasPlan: () => false,
       reviewGoalReady: () => false, reviewQualifies, tickReviewActivity() {},
       updateWallet: async action => action(wallet), awardReview,
       completeDailyGoal() {}, save() {}, checkStreakReward() {}, toast() {},
