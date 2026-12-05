@@ -78,7 +78,7 @@ let santaVoice=null, santaCelebration=null;
 
 function loadSantaVoice(context) {
   if (!santaVoice) {
-    santaVoice = fetch(new URL('./audio/santa-ho-ho-ho.wav', import.meta.url))
+    santaVoice = fetch(new URL('./audio/santa-ho-ho-ho.wav?v=20261205-recorded-laugh', import.meta.url))
       .then(response => {
         if (!response.ok) throw new Error('Santa voice unavailable');
         return response.arrayBuffer();
