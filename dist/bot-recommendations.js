@@ -57,3 +57,28 @@ export function recommendedBotKeys(available, currentRating, lastGame) {
   const named = [...new Set([...(step ? [step] : []), ...rematch, ...nearby])].slice(0, 2);
   return step ? [...named, ...auto] : [...auto, ...named];
 }
+
+
+export function quickPlayBotLevel(available, rating, recentGames = []) {
+  if (!Number.isFinite(rating) || rating <= 0) return 8;
+
+  // Favor recent results and weigh them against the strength of each opponent.
+  const outcomes = {win: 1, draw: 0.5, loss: 0};
+  const results = recentGames.filter(game =>
+    Object.hasOwn(outcomes, game.result) &&
+    recommendationRatings[game.level] &&
+    game.moves?.length >= 10
+  ).slice(-5).reverse();
+  let adjustment = 0;
+  for (const [index, game] of results.entries()) {
+    const expected = 1 / (1 + 10 ** ((recommendationRatings[game.level] - rating) / 400));
+    adjustment += (outcomes[game.result] - expected) * 130 * 0.7 ** index;
+  }
+  const estimate = rating + Math.max(-175, Math.min(175, adjustment));
+  const target = estimate + 100;
+  const candidates = available.filter(level =>
+    recommendationRatings[level] >= estimate - 180 &&
+    recommendationRatings[level] <= estimate + 260
+  );
+  return closestChallengeBot(candidates, target, 8);
+}

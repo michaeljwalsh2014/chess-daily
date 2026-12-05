@@ -2,7 +2,7 @@ import {loadMembershipInvite} from './membership-invite.js?v=20261204-pro-welcom
 import {openProWelcome} from './pro-welcome.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261205-store-bots';
 import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261205-little-fish-free';
-import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261205-adaptive-play';
+import {recommendedBotKeys, recommendationRatings, challengeBotForRating, quickPlayBotLevel} from './bot-recommendations.js?v=20261205-quick-play-matchmaking';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-victory-particle-size';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -1002,14 +1002,12 @@ function availableBotKeys(control, arena = false) {
   return recommendedBotKeys(keys, currentRating() ?? ratingStartingPoint(), lastGame);
 }
 function homeBotLevel() {
-  const rating = currentRating() ?? ratingStartingPoint();
-  if (!Number.isFinite(rating)) return 8;
-  const { owned } = readWallet();
-  const nearby = Object.keys(recommendationRatings).map(Number).filter(level => playableBot(level, owned))
-    .map(level => ({ level, distance: Math.abs(recommendationRatings[level] - rating) }))
-    .filter(bot => bot.distance <= 200)
-    .sort((a, b) => a.distance - b.distance);
-  return nearby[0]?.level ?? 8;
+  const wallet = readWallet();
+  const available = allBotKeys.map(Number).filter(level =>
+    playableBot(level, wallet.owned) && megalodonClockAllowed(level, '10', wallet)
+  );
+  const recent = ratedGames().filter(game => game.kind === 'game');
+  return quickPlayBotLevel(available, currentRating() ?? ratingStartingPoint(), recent);
 }
 function playableBot(level, owned=readWallet().owned) {
  return hasPlan() || FREE_BOTS.includes(level) || owned.includes(level);

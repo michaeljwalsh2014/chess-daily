@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {recommendedBotKeys, challengeBotForRating} from '../dist/bot-recommendations.js';
+import {recommendedBotKeys, challengeBotForRating, quickPlayBotLevel} from '../dist/bot-recommendations.js';
 
 test('an 850-rated player gets Big Fish and up to one nearby stretch bot', () => {
   assert.deepEqual(recommendedBotKeys(['9','1','2','3','4','12','8'], 850), ['3','8']);
@@ -46,4 +46,20 @@ test('the difficulty choices change the opponent for a 600-rated player', () => 
 test('Harder uses a stronger bot than the assigned Normal opponent after rating changes', () => {
   assert.equal(challengeBotForRating(850, 'harder'), 10);
   assert.equal(challengeBotForRating(850, 'harder', 10), 12);
+});
+
+test('Quick Play picks a manageable challenge based on rating and access', () => {
+  assert.equal(quickPlayBotLevel([1, 2, 3, 12], 838), 3);
+  assert.equal(quickPlayBotLevel([1, 2, 3, 12], 600), 2);
+  assert.equal(quickPlayBotLevel([1, 2, 3, 12], 1600), 12);
+  assert.equal(quickPlayBotLevel([1, 2, 3], 1600), 8);
+  assert.equal(quickPlayBotLevel([1, 2, 3], null), 8);
+});
+
+test('Quick Play adapts to recent results against known opponents', () => {
+  const game = (level, result, length = 16) => ({level, result, moves: Array(length).fill('move')});
+  const available = [1, 2, 3, 20];
+  assert.equal(quickPlayBotLevel(available, 838, [game(3, 'win'), game(3, 'win')]), 20);
+  assert.equal(quickPlayBotLevel(available, 750, [game(2, 'loss'), game(2, 'loss')]), 2);
+  assert.equal(quickPlayBotLevel(available, 838, [game(3, 'ended'), game(3, 'win', 2)]), 3);
 });
