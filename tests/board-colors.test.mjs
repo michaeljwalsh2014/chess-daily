@@ -83,3 +83,23 @@ test('Ghostfin uses all six haunted pieces for both sides only on its match boar
     }
   }
 });
+
+test('the Play preview switches opponent themes and restores the default board and pieces', async () => {
+  const { LEVELS } = await import('../dist/game-core.js');
+  const { pieceURL } = await import('../dist/piece-assets.js');
+  const preview = { dataset: {}, innerHTML: '' };
+  const scope = vm.createContext({
+    LEVELS, pieceURL, Chess, effectivePieceTheme: () => 'wood', $: () => preview,
+    boardHTML: (_, options) => options.pieceImage('w', 'r'),
+  });
+  const helpers = [
+    source.slice(source.indexOf('function matchPieceImage('), source.indexOf('function materialHTML(')),
+    source.slice(source.indexOf('function gameSetupPreviewBoard('), source.indexOf('function gamePage()')),
+  ];
+  vm.runInContext(helpers.join('\n'), scope);
+  for (const [level, theme, pieces] of [[20, 'ghost-reef', 'ghost-reef'], [21, 'ink-cloud', 'wood'], [22, 'storm-tide', 'wood'], [3, undefined, 'wood']]) {
+    vm.runInContext(`updateGameSetupPreview(${level})`, scope);
+    assert.equal(preview.dataset.botBoard, theme);
+    assert.equal(preview.innerHTML, pieceURL(pieces, 'w', 'r'));
+  }
+});
