@@ -76,7 +76,7 @@ export function celebrateGoal(count, streak) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     (count === 5 ? overlay : card).prepend(canvas);
-    animate(canvas, count === 5);
+    animateCelebration(canvas, count === 5);
   }
   setTimeout(() => {
     overlay.remove();
@@ -84,7 +84,7 @@ export function celebrateGoal(count, streak) {
   }, 2900);
 }
 
-function animate(canvas, confetti) {
+export function animateCelebration(canvas, confetti) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const bounds = canvas.getBoundingClientRect();

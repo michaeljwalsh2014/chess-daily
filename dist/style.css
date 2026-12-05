@@ -695,3 +695,14 @@ body[data-board-theme=classic] .square.dark{background:#b58863}
 .coin-earning-row h3{margin:0 0 6px}
 .coin-earning-row p{margin:0}
 .challenge-reward{font-weight:750}
+
+#pro-welcome{margin:auto;width:min(92vw,29rem);max-width:none;padding:0;border:0;background:transparent;color:var(--ink);overflow:visible}
+#pro-welcome::backdrop{background:#142b3180}
+#pro-welcome canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.pro-welcome-card{position:relative;padding:clamp(1.5rem,6vw,2.25rem);border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 20px 60px #142b3150;text-align:center}
+.pro-welcome-card h2{margin:0;font-size:clamp(1.45rem,4.5vw,2rem);line-height:1.2}
+.pro-welcome-card h2:focus{outline:none}
+.pro-welcome-card p{margin:1rem 0 0}
+.pro-welcome-card p:empty{display:none}
+.pro-welcome-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;margin-top:1.25rem}
+.pro-welcome-actions[hidden]{display:none}

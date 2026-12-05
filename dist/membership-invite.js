@@ -14,10 +14,10 @@ export async function loadMembershipInvite() {
   try {
     if (await validInvite(provided)) {
       try { localStorage.setItem(storageKey, provided); } catch {}
-      return true;
+      return { active: true, openedInvite: true };
     }
-    return await validInvite(localStorage.getItem(storageKey));
+    return { active: await validInvite(localStorage.getItem(storageKey)), openedInvite: false };
   } catch {
-    return false;
+    return { active: false, openedInvite: false };
   }
 }

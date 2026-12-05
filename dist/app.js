@@ -1,4 +1,5 @@
-import {loadMembershipInvite} from './membership-invite.js';
+import {loadMembershipInvite} from './membership-invite.js?v=20261204-pro-welcome';
+import {openProWelcome} from './pro-welcome.js';
 import {lineup,rewardDate} from './daily-lineup.js';
 import {FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,awardStreak,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock} from './coins.js?v=20261204-distinct-bots';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating} from './bot-recommendations.js?v=20261204-distinct-bots';
@@ -619,7 +620,7 @@ function updateRatingAnalysisStatus(){
 
 function nextRatingAnalysisJob(){for(const g of ratedGames())for(let step=0;step<g.moves.length;step+=2)if(gameAnalysisAt(g,step)?.reviewVersion!==3)return {g,step};return null}
 function ratingAnalysisPaused() {
-  return document.hidden || $('#game-settings-dialog')?.open ||
+  return document.hidden || $('#game-settings-dialog')?.open || $('#pro-welcome')?.open ||
     ['game','learn','training','games','arena','arena-live','endgame-demo'].includes(view);
 }
 function pauseRatingAnalysis() {
@@ -1296,13 +1297,25 @@ window.addEventListener('storage', event => {
   if (['challenge', 'coins', 'store'].includes(view)) render();
   if (view === 'game' && !state.match) render();
 });
-inviteMembership = await loadMembershipInvite();
+function welcomePro() {
+  pauseRatingAnalysis();
+  openProWelcome(queueRatingAnalysis);
+}
+
+const initialInvite = await loadMembershipInvite();
+inviteMembership = initialInvite.active;
+if (initialInvite.openedInvite) welcomePro();
+
 window.addEventListener('hashchange', async () => {
   if (!new URLSearchParams(location.hash.slice(1)).has('membership-invite')) return;
-  if (await loadMembershipInvite()) {
+  const invite = await loadMembershipInvite();
+  if (invite.openedInvite) {
     inviteMembership = true;
-    go('membership');
-  } else if (!inviteMembership) toast('This membership invite is invalid.');
+    render();
+    welcomePro();
+  } else {
+    toast('This membership invite is invalid.');
+  }
 });
 
 async function loadTrainingData(path){
