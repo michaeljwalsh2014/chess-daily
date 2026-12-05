@@ -906,7 +906,7 @@ $$('[data-buy-bot]').forEach(button => button.onclick = async () => {
   if (view === 'store') render();
 });
 if(view==='streak')bindStreak();if($('#retry-puzzles'))$('#retry-puzzles').onclick=()=>location.reload();if(view==='learn'){bindLesson();if(!lessonState.playing&&lessonState.phase==='watch'&&lessonState.step===0&&!lessonState.initialized){lessonState.initialized=true;lessonState.playing=true;render();lessonSchedule();return}}if($('#review-current-puzzle'))$('#review-current-puzzle').onclick=()=>openCurrentPuzzleReview();
-if($('#puzzle-live'))$('#puzzle-live').onclick=()=>{replayStep=null;render()};if($('#puzzle-settings'))$('#puzzle-settings').onclick=openGameSettings;$$('[data-layout]').forEach(b=>b.onclick=()=>{layoutMode=b.dataset.layout;try{localStorage.setItem('chess-layout',layoutMode)}catch{}applyLayoutMode()});$$('[data-adjust]').forEach(b=>b.onclick=()=>adjustChallenge(Number(b.dataset.adjust)));if($('#quick-puzzles'))$('#quick-puzzles').onclick=()=>{if(state.active)go('training');else{selectedSkill=recommendSkill(state);view='training';beginSession();window.scrollTo(0,0)}}; $$('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));$$('[data-skill]').forEach(b=>b.onclick=()=>{selectedSkill=b.dataset.skill;render()});if($('#begin-session'))$('#begin-session').onclick=beginSession;
+if($('#puzzle-live'))$('#puzzle-live').onclick=()=>{replayStep=null;render()};if($('#puzzle-settings'))$('#puzzle-settings').onclick=()=>openGameSettings('puzzles');$$('[data-layout]').forEach(b=>b.onclick=()=>{layoutMode=b.dataset.layout;try{localStorage.setItem('chess-layout',layoutMode)}catch{}applyLayoutMode()});$$('[data-adjust]').forEach(b=>b.onclick=()=>adjustChallenge(Number(b.dataset.adjust)));if($('#quick-puzzles'))$('#quick-puzzles').onclick=()=>{if(state.active)go('training');else{selectedSkill=recommendSkill(state);view='training';beginSession();window.scrollTo(0,0)}}; $$('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));$$('[data-skill]').forEach(b=>b.onclick=()=>{selectedSkill=b.dataset.skill;render()});if($('#begin-session'))$('#begin-session').onclick=beginSession;
 $$('[data-home-style]').forEach(b=>b.onclick=()=>{state.homeStyle=b.dataset.homeStyle;state.homeStyleChosen=true;save();go('dashboard')});if($('#profile-form')){const form=$('#profile-form');$$('input[name="known"]').forEach(r=>r.onchange=()=>{const known=form.elements.known.value==='yes';$('#current-rating').disabled=!known;$('#current-rating').required=known;});form.onsubmit=e=>{e.preventDefault();const f=new FormData(form),rating=f.get('known')==='yes'?Number(f.get('current')):null,goal=Number(f.get('goal'));if(rating!=null&&(rating<100||rating>3500)||goal<100||goal>3500)return;let first=!state.profile,old=state.profile,previousRating=currentRating();state.profile={currentRating:rating,goal,platform:String(f.get('platform')||''),startRating:old?.startRating??rating};if(!state.autoRating&&rating!=null)state.autoRating={start:rating,current:rating,history:[{date:'Starting point',value:rating}]};if(rating!=null&&rating!==previousRating)state.ratings.push({date:localDate(),value:rating,source:state.profile.platform||'Starting rating'});if(first)state.homeStyleChosen=false;if(first||f.get('recalibrate')){state.coach=newCoach(rating);state.trainingCoach=null;state.trainingBaseline=null;state.challengeDirection=null;state.challengeUplift=true;state.extraChallenge=true;}save();if(first){view='home-style';render();toast('Your training plan is ready.')}else{go('dashboard');toast('Training plan saved.')}}}
 if($('#flip-board'))$('#flip-board').onclick=()=>{flipped=!flipped;render()};if($('#pause'))$('#pause').onclick=()=>{flushTime();paused=!paused;lastTick=Date.now();render()};if($('#resume-board'))$('#resume-board').onclick=()=>{paused=false;lastTick=Date.now();render()};if($('#explain-reply'))$('#explain-reply').onclick=openReplyExplanation;if($('#hint'))$('#hint').onclick=()=>{flushTime();const a=state.active.puzzle;delete a.preview;a.hints=Math.min(2,a.hints+1);feedback=null;selectedSquare=null;save();render()};if($('#try-again'))$('#try-again').onclick=()=>{delete state.active.puzzle.preview;feedback=null;selectedSquare=null;save();render()};if($('#reveal'))$('#reveal').onclick=()=>{flushTime();delete state.active.puzzle.preview;finishPuzzle(true)};if($('#replay-back'))$('#replay-back').onclick=()=>{const a=state.active.puzzle,length=(a.solution||puzzleMap.get(a.id).moves).length;replayStep=Math.max(0,(replayStep??length)-1);render()};if($('#replay-next'))$('#replay-next').onclick=()=>{const a=state.active.puzzle,length=(a.solution||puzzleMap.get(a.id).moves).length;replayStep=Math.min(length,(replayStep??length)+1);render()};$$('[data-note]').forEach(i=>i.oninput=()=>{state.active[i.dataset.note]=i.value;save()});if($('#save-session'))$('#save-session').onsubmit=e=>{e.preventDefault();saveSession()};$$('[data-filter]').forEach(b=>b.onclick=()=>{journalFilter=b.dataset.filter;render()});$$('[data-review]').forEach(b=>b.onclick=()=>{let [id,index]=b.dataset.review.split(':'),s=state.sessions.find(s=>String(s.id)===id);review={id:s.results[Number(index)].id,alternative:s.results[Number(index)].alternative,solution:s.results[Number(index)].solution,step:0};go('review')});if($('#review-back'))$('#review-back').onclick=()=>changePuzzleReviewStep(-1);
 if($('#review-next'))$('#review-next').onclick=()=>changePuzzleReviewStep(1);
@@ -2196,11 +2196,87 @@ function bindVictorySettings(panel) {
   };
 }
 
+function bindSettingsTabs(dialog, initialSection) {
+ const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+ const panels = [...dialog.querySelectorAll('[role="tabpanel"]')];
+ function select(tab) {
+   tabs.forEach(button => {
+     const selected = button === tab;
+     button.setAttribute('aria-selected', String(selected));
+     button.tabIndex = selected ? 0 : -1;
+   });
+   panels.forEach(panel => {
+     panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+     if (panel.hidden) panel.querySelectorAll('details[open]').forEach(picker => { picker.open = false; });
+   });
+ }
+ tabs.forEach((tab, index) => {
+   tab.onclick = () => select(tab);
+   tab.onkeydown = event => {
+     const next = {
+       ArrowLeft: (index + tabs.length - 1) % tabs.length,
+       ArrowRight: (index + 1) % tabs.length,
+       Home: 0,
+       End: tabs.length - 1,
+     }[event.key];
+     if (next === undefined) return;
+     event.preventDefault();
+     select(tabs[next]);
+     tabs[next].focus();
+   };
+ });
+ const initialTab = tabs.find(tab => tab.id === 'settings-tab-' + initialSection) || tabs[0];
+ select(initialTab);
+ return initialTab;
+}
+
 function openGameSettings(section){
  const dialog=$('#game-settings-dialog');
  if (dialog.open) return;
  pauseRatingAnalysis();
- dialog.innerHTML=`<form method="dialog"><div class="settings-heading"><h2>Game settings</h2><button class="button secondary" value="close" aria-label="Close settings">✕</button></div><div class="settings-field release-notes-settings"><label class="settings-toggle"><input type="checkbox" id="settings-release-notes" ${state.showReleaseNotes!==false?'checked':''}> <span>Show new feature announcements<small>Show a message when Chess Daily has new features.</small></span></label><button class="button secondary small" type="button" id="settings-open-release-notes">See what’s new</button></div>${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}<div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}${hasProExtra('victory_effects') ? victorySettingsHTML() : ''}${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}<label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s special board and pieces in the preview and match.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label><label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">When Home is set to Board, your first legal move starts a 10-minute game against a bot near your level.</small></span></label><label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label><fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p><button class="button primary" value="close">Done</button></form>`;
+ const sections = [
+   ['pieces', 'Pieces &amp; Board', `
+     ${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}
+     ${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}
+     <div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>
+   `],
+   ['victory', 'Winning Effects', `
+     ${hasProExtra('victory_effects') ? victorySettingsHTML() : '<p>Unlock Victory FX in the Store to choose a winning effect.</p>'}
+   `],
+   ['gameplay', 'Gameplay', `
+     <label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s special board and pieces in the preview and match.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">When Home is set to Board, your first legal move starts a 10-minute game against a bot near your level.</small></span></label>
+     ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
+     ${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}
+   `],
+   ['ranking', 'Ranking', `
+     <fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>
+   `],
+   ['puzzles', 'Puzzles', `
+     <label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label>
+   `],
+   ['layout', 'Layout', `
+     ${settingsPicker('settings-layout','Your layout',{auto:'Auto (recommended)',iphone:'iPhone',ipad:'iPad',computer:'Computer'},layoutMode)}<p class="fine muted">Auto fits the layout to your screen. Choose a device to use that layout instead.</p>
+     ${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},state.homeStyle||'checklist')}
+     ${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}
+     <div class="settings-field release-notes-settings"><label class="settings-toggle"><input type="checkbox" id="settings-release-notes" ${state.showReleaseNotes!==false?'checked':''}> <span>Show new feature announcements<small>Show a message when Chess Daily has new features.</small></span></label><button class="button secondary small" type="button" id="settings-open-release-notes">See what’s new</button></div>
+   `]
+ ];
+ dialog.innerHTML = `<form method="dialog">
+   <div class="settings-heading">
+     <h2>Game settings</h2>
+     <button class="button secondary" value="close" formnovalidate aria-label="Close settings">✕</button>
+   </div>
+   <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+     ${sections.map(([id, label]) => `<button type="button" role="tab" id="settings-tab-${id}" aria-controls="settings-panel-${id}">${label}</button>`).join('')}
+   </div>
+   ${sections.map(([id, , content]) => `<div class="settings-panel" role="tabpanel" id="settings-panel-${id}" aria-labelledby="settings-tab-${id}" tabindex="0" hidden>${content}</div>`).join('')}
+   <button class="button primary" value="close" formnovalidate>Done</button>
+ </form>`;
+ const initialTab = bindSettingsTabs(dialog, typeof section === 'string' ? section : 'pieces');
  $('#settings-release-notes').onchange = event => {
    state.showReleaseNotes = event.target.checked;
    save();
@@ -2214,10 +2290,7 @@ function openGameSettings(section){
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
  const victoryPanel = $('#settings-victory-effects');
- if (victoryPanel) {
-   bindVictorySettings(victoryPanel);
-   if (section === 'victory') dialog.querySelector('.settings-heading').after(victoryPanel);
- }
+ if (victoryPanel) bindVictorySettings(victoryPanel);
  $('#settings-lesson-start').onchange=e=>{lessonStartMode=e.target.value==='practice'?'practice':'watch';try{localStorage.setItem('chess-lesson-start',lessonStartMode)}catch{}};
  $('#settings-demonstration-speed').onchange=e=>setDemonstrationSpeed(e.target.value);
  $('#settings-save-rating').onclick=()=>{const goalInput=$('#settings-rating-goal');if(!goalInput.reportValidity())return;const goal=Number(goalInput.value);if(goal<100||goal>3500){goalInput.focus();$('#settings-rating-status').textContent='Choose a goal between 100 and 3,500.';return}state.profile||={currentRating:null,startRating:null,platform:''};state.profile.goal=goal;save();render();$('#settings-rating-status').textContent='Goal saved.'};
@@ -2246,7 +2319,8 @@ function openGameSettings(section){
  $('#settings-premoves').onchange=e=>{premovesEnabled=e.target.checked;try{localStorage.setItem('chess-premoves',premovesEnabled?'on':'off')}catch{};if(!premovesEnabled&&state.match){clearPremoves(state.match);gameSelection=null;save();render()}};
  bindBotPickers(dialog);
  dialog.showModal();
- if (section === 'victory' && victoryPanel) victoryPanel.querySelector('#toggle-victory-effects').focus();
+ dialog.scrollTop = 0;
+ initialTab.focus();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(dialog.open)updateSettingsPreview()}));
 }
 
