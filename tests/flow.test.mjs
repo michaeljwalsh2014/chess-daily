@@ -8,6 +8,26 @@ const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+
   recalculateAutoRating();
   return state.autoRating;
 }
+export async function monthlyBotFlow() {
+  state=normalize(null);
+  view=MONTHLY_GAME;
+  const page=monthlyBotPage();
+  globalThis.window = {scrollTo:()=>{}};
+  startMonthlyBot();
+  const firstGame=state.match;
+  commitMove(firstGame, 'e4');
+  startMonthlyBot(true);
+  const restarted=state.match;
+  for(const move of ['e4','f6','d4','g5','Qh5#']) commitMove(restarted,move);
+  recordGame();
+  const celebration = gamePage();
+  await new Promise(resolve => setTimeout(resolve, SANTA_CELEBRATION_MS));
+  const resultScreen = gamePage();
+  return {
+    celebration, resultScreen, page, firstGame, restarted, games:state.games, checks:state.checks,
+    rated:ratedGames(), backupValid:validBackup(state,new Set()),
+  };
+}
 export function resignationFlow(){state=normalize(null);state.match={moves:['e4'],level:2,paused:true,clock:{w:600,b:600},turn:'b'};resignGame();resignGame();return state;}export function challengeFlow(puzzles){state=normalize(null);state.coach=newCoach(800);state.profile={goal:1500};bank=puzzles;puzzleMap=new Map(bank.map(p=>[p.id,p]));toast=()=>{};adjustChallenge(100);const target=trainingCoach().target;const choices=Object.keys(SKILLS).map(k=>chooseTrainingPuzzle(k));selectedSkill='checkmates';beginSession();let p=puzzleMap.get(state.active.puzzle.id);for(let i=0;i<p.moves.length;i+=2){submitMove(uci(p.moves[i]));if(state.active.puzzle.done)break;}return {target,choices,next:trainingCoach().target};}export function run(p,moves=p.moves){replayStep=null;state=normalize(null);state.coach=newCoach(800);puzzleMap=new Map([[p.id,p]]);state.active={skill:p.skill,results:[],puzzle:{id:p.id,cursor:0,seconds:10,mistakes:[],hints:0,done:false,moves:[],targetBefore:950}};for(let i=0;i<moves.length;i+=2){submitMove(uci(moves[i]));if(state.active.puzzle.done)break;}return state.active;}export function practiceEndgame(id,moves,replies,attempt=[]){
   state=normalize(null);
   endgameDemo={id,phase:'try',attempt:[...attempt]};
@@ -71,7 +91,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,streakRewardFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,streakRewardFlow,monthlyBotFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -157,4 +177,39 @@ test('Play Computer Quick Play uses the selected bot and clock for a legal openi
   assert.deepEqual(manual.moves, []);
   assert.equal(manual.control, '5');
   assert.equal(manual.level, 3);
+});
+
+test('Bot of the Month resets the board and saves a win without progress rewards', async () => {
+  const { monthlyBot } = await import('../dist/monthly-bot.js');
+  const { LEVELS } = await import('../dist/game-core.js');
+  const realDate = globalThis.Date;
+  globalThis.Date = class extends realDate {
+    constructor(...args) {
+      super(...(args.length ? args : ['2026-12-05T18:00:00Z']));
+    }
+  };
+  try {
+    const result = await monthlyBotFlow();
+    assert.match(result.celebration, /Ho ho ho!/);
+    assert.match(result.celebration, /santa-cookie-bitten/);
+    assert.doesNotMatch(result.celebration, /Review game/);
+    assert.match(result.resultScreen, /Review game/);
+    assert.doesNotMatch(result.resultScreen, /santa-celebration/);
+    assert.match(result.page, /Santa Claus/);
+    assert.match(result.page, /800 Elo/);
+    assert.match(result.page, /pieces\/christmas\/wK.svg/);
+    assert.notEqual(result.firstGame, result.restarted);
+    assert.deepEqual(result.firstGame.moves, ['e4']);
+    assert.equal(result.restarted.clock, null);
+    assert.equal(result.restarted.result, 'win');
+    assert.deepEqual(result.checks, {});
+    assert.deepEqual(result.rated, []);
+    assert.equal(result.games.length, 1);
+    assert.equal(result.backupValid, true);
+    assert.equal(LEVELS[monthlyBot('2026-12-31').level].name, 'Santa Claus');
+    assert.notEqual(monthlyBot('2027-01-01').level, monthlyBot('2026-12-31').level);
+  } finally {
+    globalThis.Date = realDate;
+    delete globalThis.window;
+  }
 });

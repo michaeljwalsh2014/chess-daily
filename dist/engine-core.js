@@ -1,5 +1,6 @@
 import { Chess } from './vendor/chess.js';
-import { LEVELS } from './game-core.js?v=20261205-store-bots';
+import { SANTA_LEVEL } from './monthly-bot.js';
+import { LEVELS } from './game-core.js?v=20261205-santa';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -284,7 +285,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = candidateRoots[index];
     }
   }
-  if (level === 2) {
+  if (level === 2 || level === SANTA_LEVEL) {
     const nearBest = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 35).slice(0, 2);
     if (nearBest.length > 1) selected = nearBest[Math.floor(seededFraction(seed, fen) * nearBest.length)];
   }

@@ -1,3 +1,4 @@
+import { MONTHLY_GAME } from '../dist/monthly-bot.js';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -13,6 +14,7 @@ for (const finish of [true, false]) {
     const wallet = newWallet();
     let navigated = false;
     const context = vm.createContext({
+      MONTHLY_GAME,
       reviewActivity: { game, elapsed: 30000, positions: new Set([1, 2]), annotated: false },
       $: () => null, reviewId: () => '7', rewardDate: () => '2026-12-04', localDate: () => '2026-12-04', hasPlan: () => false,
       reviewGoalReady: () => false, reviewQualifies, tickReviewActivity() {},

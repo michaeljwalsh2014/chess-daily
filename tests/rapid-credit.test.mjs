@@ -1,3 +1,4 @@
+import { MONTHLY_GAME } from '../dist/monthly-bot.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -18,7 +19,8 @@ function fixture({result,control='10',kind='game',learnFailure=false}={}) {
   for(const move of moves)board.move(move);
   const state={checks:{},dailyActivity:{day:key},match:{moves,control,level:8,kind,result}};
   const order=[];
-  const context=vm.createContext({state,rapidGameWon,todayGoals,gameSummary,board,game:null,
+  const context=vm.createContext({
+      MONTHLY_GAME,state,rapidGameWon,todayGoals,gameSummary,board,game:null,
     localDate:()=>date,controlInfo:key=>CONTROLS[key],
     completeDailyGoal:goal=>{order.push(goal);(state.checks[key]??={})[goal]=true;},
     save:()=>order.push('save'),payChallenge:()=>order.push('challenge'),

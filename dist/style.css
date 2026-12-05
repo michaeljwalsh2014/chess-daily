@@ -1114,3 +1114,60 @@ body.layout-iphone .settings-tabs [role="tab"] {
   white-space: normal;
   padding: 5px 4px;
 }
+
+.monthly-bot-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(16px, 4vw, 36px);
+  align-items: start;
+}
+.monthly-bot-preview { width: 100%; max-width: 520px; }
+.monthly-bot-panel h1 { margin-top: .4em; }
+[data-bot-board=christmas] .board {
+  background: #164637;
+  border-color: #b08b42;
+}
+[data-bot-board=christmas] .board .square { background: #faebcf; }
+[data-bot-board=christmas] .board .square.dark { background: #2d6750; }
+[data-bot-board=christmas] .board .dark .coord { color: #fff4db; }
+@media (max-width: 760px) {
+  .monthly-bot-page { grid-template-columns: minmax(0, 1fr); }
+  .monthly-bot-panel { grid-row: 1; }
+}
+[data-bot-board=christmas] .board .square.last { background: #bd9856; }
+[data-bot-board=christmas] .board .square.selected { background: #e2bd67; }
+
+.santa-celebration {
+  align-content: center;
+  background: #103a30ed;
+  color: #fff6df;
+  gap: 0;
+  text-align: center;
+}
+.santa-celebration svg { display: block; width: min(72vw, 280px); max-width: 100%; }
+.santa-celebration p { margin: 0; color: inherit; font-size: clamp(16px, 4vw, 24px); font-weight: 700; }
+.santa-cookie { animation: santa-cookie-lift 3200ms ease-in-out both; }
+.santa-cookie-whole { animation: santa-cookie-bite 3200ms step-end both; }
+.santa-cookie-bitten { animation: santa-eaten-cookie 3200ms step-end both; visibility: hidden; }
+.santa-mouth { transform-box: fill-box; transform-origin: center; animation: santa-mouth 3200ms ease-in-out both; }
+@keyframes santa-cookie-lift {
+  0%, 57%, 89%, 100% { transform: translate(0, 0); }
+  68%, 74% { transform: translate(45px, -12px); }
+}
+@keyframes santa-cookie-bite {
+  0%, 71% { visibility: visible; }
+  72%, 100% { visibility: hidden; }
+}
+@keyframes santa-eaten-cookie {
+  0%, 71% { visibility: hidden; }
+  72%, 100% { visibility: visible; }
+}
+@keyframes santa-mouth {
+  0%, 15%, 32%, 49%, 76%, 85%, 100% { transform: scaleY(.55); }
+  8%, 24%, 41%, 69%, 80% { transform: scaleY(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-celebration svg * { animation: none; }
+  .santa-cookie-whole { visibility: hidden; }
+  .santa-cookie-bitten { visibility: visible; }
+}
