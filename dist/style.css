@@ -663,6 +663,13 @@ body.layout-ipad.focus-training .focus-challenge > span {
   font-weight: 800;
 }
 .streak-entries .future { opacity: .55; }
+.streak-calendar li.streak-target {
+  background: #ffe28a;
+  border: 1px dashed #ad7200;
+  color: #392300;
+  font-weight: 800;
+  opacity: 1;
+}
 .streak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .daily-goal-label { display: inline-flex; align-items: center; gap: .5rem; }

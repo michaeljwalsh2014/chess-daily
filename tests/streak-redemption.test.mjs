@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   applyStreakRedeems, awardStreakMilestones, balance, buyStreakRedeem, newWallet, redeemedStreakDays, streakRedeemCount
 } from '../dist/coins.js';
-import { dailyStreak, practiceDates, streakHistory } from '../dist/core.js';
+import { dailyStreak, localDate, nextStreakRewardDate, practiceDates, streakHistory } from '../dist/core.js';
 
 const date = day => new Date(2026, 11, day, 12);
 const key = day => '2026-12-' + String(day).padStart(2, '0');
@@ -84,4 +84,15 @@ test('a redeemed day can complete the seventh day of a streak', () => {
   const { milestones } = streakHistory(checks, date(11), redeemedStreakDays(wallet));
   assert.deepEqual(milestones, [key(10)]);
   assert.equal(awardStreakMilestones(wallet, milestones), 15);
+});
+
+test('the next gold date follows the current streak across missed days and month boundaries', () => {
+  const target = (checks, day, covers) => localDate(nextStreakRewardDate(checks, date(day), covers));
+  assert.equal(target(dates(4, 5), 5), key(10));
+  assert.equal(target(dates(4, 5), 6), key(10));
+  assert.equal(target(dates(4, 5), 7), key(13));
+  assert.equal(target(dates(4, 5), 7, [key(6)]), key(10));
+  assert.equal(target(dates(4, 5, 6, 7, 8, 9), 10), key(10));
+  assert.equal(target(dates(4, 5, 6, 7, 8, 9, 10), 10), key(17));
+  assert.equal(target(dates(29, 30), 30), '2027-01-04');
 });

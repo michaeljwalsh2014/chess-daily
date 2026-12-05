@@ -21,7 +21,7 @@ import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight} from './review-core.js?v=20261205-streak-milestones';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261205-streak-milestones';
-import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,normalize,validBackup} from './core.js?v=20261205-streak-milestones';
+import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261205-streak-target';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US'), duration=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),clockDisplay=n=>n<10?'0:'+String(Math.floor(Math.max(0,n))).padStart(2,'0')+'.'+String(Math.floor(Math.max(0,n)%1*1000)).padStart(3,'0'):duration(Math.floor(n));
@@ -191,7 +191,11 @@ function streakPeriod() {
   const wallet = readWallet();
   const covered = new Set(redeemedStreakDays(wallet, state.streakRedemptions));
   const format = (date, options) => date.toLocaleDateString('en-US', options);
+  const target = nextStreakRewardDate(state.checks, today, [...covered]);
+  const nextReward = format(target, { month: 'long', day: 'numeric' });
   if (streakScale === 'Days') {
+    const latestOffset = (target.getFullYear() - year) * 12 + target.getMonth() - month;
+    streakOffset = Math.min(streakOffset, latestOffset);
     const start = new Date(year, month + streakOffset, 1);
     const length = new Date(year, month + streakOffset + 1, 0).getDate();
     const practiced = new Set(dates);
@@ -202,9 +206,9 @@ function streakPeriod() {
       const date = new Date(year, month + streakOffset, index + 1);
       const key = localDate(date);
       return { label: index + 1, description: format(date, { month: 'long', day: 'numeric' }),
-        count: Number(practiced.has(key)), milestone: milestones.has(key), redeemed: !practiced.has(key) && covered.has(key) && key < localDate(today), future: key > localDate(today) };
+        count: Number(practiced.has(key)), milestone: milestones.has(key), upcomingReward: !milestones.has(key) && key === localDate(target), redeemed: !practiced.has(key) && covered.has(key) && key < localDate(today), future: key > localDate(today) };
     });
-    return { title: format(start, { month: 'long', year: 'numeric' }), entries, leading: start.getDay() };
+    return { title: format(start, { month: 'long', year: 'numeric' }), entries, leading: start.getDay(), latestOffset, nextReward };
   }
 
   const counts = new Map();
@@ -220,22 +224,22 @@ function streakPeriod() {
       return { label: format(date, { month: 'short' }), count: counts.get(localDate(date).slice(0, 7)) || 0,
         future: selectedYear === year && index > month };
     });
-    return { title: selectedYear, entries };
+    return { title: selectedYear, entries, latestOffset: 0, nextReward };
   }
   counts.set(String(year), counts.get(String(year)) || 0);
   const entries = Array.from(counts, ([label, count]) => ({ label, count }));
-  return { title: 'All years', entries };
+  return { title: 'All years', entries, nextReward };
 }
 
 function streakPage() {
-  const { title, entries, leading } = streakPeriod();
+  const { title, entries, leading, latestOffset, nextReward } = streakPeriod();
   const daily = streakScale === 'Days';
   const redeems = streakRedeemCount(readWallet());
   const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   return `<div class="simple-home streak-page">
     <h1>Your streak</h1>
     ${streakHTML()}
-    <p class="fine">Gold dates mark the days you earned a ${STREAK_REWARD}-coin streak reward.</p>
+    <p class="fine">Keep your streak going to earn ${STREAK_REWARD} coins on ${nextReward}. Gold tiles mark streak rewards.</p>
     <section class="panel section-space row wrap">
       <div><h2>Streak redeems</h2><p>${redeems} of ${STREAK_REDEEM_LIMIT} available. One is used automatically for each missed day while your streak is active.</p></div>
       <button type="button" class="button secondary" data-goto="store">Visit store</button>
@@ -247,12 +251,12 @@ function streakPage() {
       <div class="streak-period">
         ${streakScale !== 'Years' ? '<button class="button secondary" data-streak-step="-1" aria-label="Previous period">←</button>' : ''}
         <h2>${title}</h2>
-        ${streakScale !== 'Years' ? `<button class="button secondary" data-streak-step="1" aria-label="Next period" ${streakOffset === 0 ? 'disabled' : ''}>→</button>` : ''}
+        ${streakScale !== 'Years' ? `<button class="button secondary" data-streak-step="1" aria-label="Next period" ${streakOffset >= latestOffset ? 'disabled' : ''}>→</button>` : ''}
       </div>
       ${daily ? `<div class="streak-weekdays" aria-hidden="true">${weekdays.map(day => `<span>${day}</span>`).join('')}</div>` : ''}
       <ul class="streak-entries ${daily ? 'streak-calendar' : ''}">
-        ${entries.map(({ label, description, count, milestone, redeemed, future }, index) => `<li class="${(count || redeemed) ? 'practiced' : ''} ${future ? 'future' : ''} ${milestone ? 'streak-milestone' : ''}" ${daily && index === 0 ? `style="grid-column-start:${leading + 1}"` : ''}>
-          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'covered by a streak redeem' : future ? 'upcoming' : 'no practice'}${milestone ? `, earned ${STREAK_REWARD} streak coins` : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
+        ${entries.map(({ label, description, count, milestone, upcomingReward, redeemed, future }, index) => `<li class="${(count || redeemed) ? 'practiced' : ''} ${future ? 'future' : ''} ${milestone ? 'streak-milestone' : upcomingReward ? 'streak-target' : ''}" ${daily && index === 0 ? `style="grid-column-start:${leading + 1}"` : ''}>
+          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : upcomingReward ? ' ☆' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'covered by a streak redeem' : future ? 'upcoming' : 'no practice'}${milestone ? `, earned ${STREAK_REWARD} streak coins` : upcomingReward ? `, next ${STREAK_REWARD}-coin streak reward if you keep your streak` : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
         </li>`).join('')}
       </ul>
     </section>

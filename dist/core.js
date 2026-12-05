@@ -64,6 +64,13 @@ export function streakHistory(checks, now = new Date(), redemptions = []) {
   return { current, best, completedToday, milestones };
 }
 
+export function nextStreakRewardDate(checks, now = new Date(), redemptions = []) {
+  const { current, completedToday } = streakHistory(checks, now, redemptions);
+  const remaining = STREAK_REWARD_INTERVAL - current % STREAK_REWARD_INTERVAL;
+  const daysAhead = remaining - (completedToday ? 0 : 1);
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead);
+}
+
 export function dailyStreak(checks, now = new Date(), redemptions = []) {
   const { current, best, completedToday } = streakHistory(checks, now, redemptions);
   return { current, best, completedToday };
