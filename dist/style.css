@@ -452,8 +452,8 @@ body.layout-ipad.reviewing-game .review-room {
 body.layout-ipad.reviewing-game .review-room > .row:first-child {
   margin: 0;
 }
-body.layout-ipad.reviewing-game .review-performance {
-  order: 1;
+body:is(.layout-ipad, .layout-iphone).reviewing-game :is(.review-performance, .review-arrow-help) {
+  display: none;
 }
 body.layout-ipad.reviewing-game .review-layout.simple-review {
   max-width: none;
@@ -474,7 +474,8 @@ body.layout-ipad.reviewing-game .review-layout.simple-review > div > * {
 }
 body.layout-ipad.reviewing-game .review-layout.simple-review .review-board-with-eval {
   grid-row: 1;
-  width: min(100%, 660px, max(260px, calc(100dvh - 200px)));
+  width: min(100%, 800px);
+  container-type: normal;
   height: auto;
   margin: 0 auto;
 }
@@ -483,6 +484,10 @@ body.layout-ipad.reviewing-game .review-board-with-eval .game-board {
   width: auto;
   height: auto;
   min-width: 0;
+}
+body.layout-ipad.reviewing-game .review-board-with-eval .eval-column {
+  height: auto;
+  align-self: stretch;
 }
 body.layout-ipad.reviewing-game .review-board-with-eval .board {
   width: 100%;
@@ -499,16 +504,18 @@ body.layout-ipad.reviewing-game .review-layout.simple-review .section-space .but
 }
 @media (orientation: landscape) and (min-width: 760px) {
   body.layout-ipad.reviewing-game .review-layout.simple-review > div {
-    grid-template-columns: minmax(0, 1fr) minmax(270px, .72fr);
-    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(235px, .48fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: clamp(16px, 3vw, 36px);
   }
   body.layout-ipad.reviewing-game .review-layout.simple-review .review-board-with-eval {
     grid-row: 1 / 5;
+    width: min(100%, 800px, max(290px, calc(100dvh - 135px)));
     align-self: start;
   }
   body.layout-ipad.reviewing-game .review-layout.simple-review > div > .row.section-space {
-    grid-row: 5;
+    grid-row: 2;
+    grid-column: 2;
   }
   body.layout-ipad.reviewing-game .review-layout.simple-review > div > .fine,
   body.layout-ipad.reviewing-game .review-layout.simple-review > div > .row:not(.section-space),
@@ -706,3 +713,91 @@ body[data-board-theme=classic] .square.dark{background:#b58863}
 .pro-welcome-card p:empty{display:none}
 .pro-welcome-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;margin-top:1.25rem}
 .pro-welcome-actions[hidden]{display:none}
+
+/* Game review: keep the board and stepping controls ahead of the optional tools on touch layouts. */
+body:is(.layout-ipad, .layout-iphone).reviewing-game,
+body:is(.layout-ipad, .layout-iphone).reviewing-game :is(.app-shell, main) {
+  height: auto;
+  overflow: visible;
+}
+body:is(.layout-ipad, .layout-iphone).reviewing-game .review-room {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+body:is(.layout-ipad, .layout-iphone).reviewing-game .review-layout.simple-review {
+  margin: 0;
+}
+body:is(.layout-ipad, .layout-iphone).reviewing-game :is(.review-reward-row, .review-finish-hint) {
+  order: 1;
+  margin: 0;
+}
+body:is(.layout-ipad, .layout-iphone).reviewing-game .primary-nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+body:is(.layout-ipad, .layout-iphone).reviewing-game .review-arrow-tools {
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+body:is(.layout-ipad, .layout-iphone).reviewing-game .review-arrow-tools .button {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+body.layout-iphone.reviewing-game #content {
+  overflow: visible;
+}
+body.layout-iphone.reviewing-game .review-room {
+  height: auto;
+}
+body.layout-iphone.reviewing-game .review-layout.simple-review > div {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  gap: 8px;
+}
+body.layout-iphone.reviewing-game .review-layout.simple-review > div > * {
+  margin: 0;
+}
+body.layout-iphone.reviewing-game .review-board-with-eval {
+  container-type: normal;
+  height: auto;
+  align-items: stretch;
+  gap: 6px;
+}
+body.layout-iphone.reviewing-game .review-board-with-eval .eval-column {
+  width: 28px;
+  flex: 0 0 28px;
+  height: auto;
+}
+body.layout-iphone.reviewing-game .review-board-with-eval .eval-track {
+  width: 12px;
+}
+body.layout-iphone.reviewing-game .review-board-with-eval .game-board {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+}
+body.layout-iphone.reviewing-game .review-board-with-eval .game-board > .board {
+  height: auto;
+  aspect-ratio: 1;
+}
+body.layout-iphone.reviewing-game .review-layout.simple-review > div > .row.section-space {
+  order: -1;
+}
+body.layout-iphone.reviewing-game .review-layout.simple-review .review-board-with-eval {
+  order: -2;
+}
+body.layout-iphone.reviewing-game .review-arrow-tools {
+  order: 1;
+}
+
+@media (orientation: landscape) and (min-width: 760px) {
+  body.layout-ipad.reviewing-game .review-layout.simple-review > div > .fine[role="status"] { grid-row: 1; }
+  body.layout-ipad.reviewing-game .review-layout.simple-review > div > .review-move-panel { grid-row: 3; }
+  body.layout-ipad.reviewing-game .review-layout.simple-review > div > .review-arrow-tools { grid-row: 4; }
+}
