@@ -23,7 +23,7 @@ import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight} from './review-core.js?v=20261205-streak-milestones';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261205-santa';
-import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261205-santa';
+import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261205-monthly-pro';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US'), duration=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'),clockDisplay=n=>n<10?'0:'+String(Math.floor(Math.max(0,n))).padStart(2,'0')+'.'+String(Math.floor(Math.max(0,n)%1*1000)).padStart(3,'0'):duration(Math.floor(n));
@@ -655,6 +655,7 @@ function membershipPage() {
   return `<div class="simple-home"><h1>Your Plan</h1><p>Current plan <strong>${member ? 'Pro' : 'Standard'}</strong></p>
     <section class="panel section-space"><h2>${member ? 'What’s included with Pro' : 'Why upgrade to Pro?'}</h2>
       <ul>
+        <li><strong>Bot of the Month.</strong> Play a different featured opponent each month.</li>
         <li><strong>Bot Arena.</strong> Pick two bots, set the clock, and watch them play.</li>
         <li><strong>More ways to play.</strong> Use every bot, every board, the Glass, Marble, and Castle Guard piece sets, and custom clocks.</li>
         <li><strong>More coins from game review.</strong> Earn 2 coins per qualifying review, with no daily cap.</li>
@@ -676,7 +677,7 @@ function coinsPage() {
   const member = hasPlan('unlimited_reviews');
   const reviewsToday = reviewCount(wallet, date);
   const reviewAvailable = member || (reviewsToday < FREE_REVIEW_LIMIT && (state.games || []).some(game =>
-    game.kind !== 'power-up' && game.moves?.length > 20 && !reviewedForCoins(wallet, reviewId(game))));
+    game.kind !== MONTHLY_GAME && game.kind !== 'power-up' && game.moves?.length > 20 && !reviewedForCoins(wallet, reviewId(game))));
   const checklistAvailable = !checklistRewardEarned(wallet, checklistDate);
   const streakAvailable = !wallet.entries.some(entry => entry.kind === 'streak' && entry.date === checklistDate);
   const rematch = round === 'rematch';
@@ -764,7 +765,22 @@ function storePage() {
 
 let challengeDifficulty = 'normal';
 const challengeDifficultyLabels = { easier: 'Easier', normal: 'Normal', harder: 'Harder' };
+function parkLockedMonthlyGame(data) {
+  const game = data.match;
+  if (hasPlan() || game?.kind !== MONTHLY_GAME) return false;
+  if (!game.result) data.savedMonthlyMatch = game;
+  data.match = null;
+  return true;
+}
+
 function monthlyBotPage() {
+  if (!hasPlan()) return `<section class="simple-home">
+    <h1>Bot of the Month</h1>
+    <div class="panel section-space">
+      <p>Play a different bot each month with Pro.</p>
+      <button class="button primary" data-goto="membership">See Your Plan</button>
+    </div>
+  </section>`;
   const bot = monthlyBot();
   const active = state.match && !state.match.result;
   const current = active && state.match.kind === MONTHLY_GAME && state.match.monthlyDate === bot.month;
@@ -776,13 +792,21 @@ function monthlyBotPage() {
       <p><strong>${bot.rating} Elo</strong> · Untimed · No rewards</p>
       ${current ? '<button class="button primary" data-goto="game">Continue game</button>'
         : active ? '<p role="status">Finish or save your current game to play this month’s bot.</p><button class="button secondary" data-goto="game">Continue current game</button>'
+        : state.savedMonthlyMatch ? '<button class="button primary" id="start-monthly-bot">Resume saved monthly game</button>'
         : `<button class="button primary" id="start-monthly-bot">Play ${LEVELS[bot.level].name}</button>`}
     </div>
   </section>`;
 }
 
 function startMonthlyBot(restart = false) {
+  if (!hasPlan()) return go('membership');
   if (state.match && !state.match.result && !(restart && state.match.kind === MONTHLY_GAME)) return;
+  const saved = state.savedMonthlyMatch;
+  if (saved && !restart) {
+    delete state.savedMonthlyMatch;
+    beginMatch(saved);
+    return;
+  }
   const bot = monthlyBot();
   if (bot.theme) preloadPieces(bot.theme).catch(()=>{});
   beginMatch(makeMatch(bot.level, '0', {kind: MONTHLY_GAME, monthlyDate: bot.month}));
@@ -912,7 +936,7 @@ function progressPage(){
  </div>`;
 }
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chess-daily-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exported. Keep it somewhere safe.')}
-async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
+async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);parkLockedMonthlyGame(restored);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){
 if($('#start-monthly-bot'))$('#start-monthly-bot').onclick=()=>startMonthlyBot();
 const redeemButton = $('[data-buy-streak-redeem]');
@@ -2053,6 +2077,7 @@ function welcomePro() {
 
 const initialInvite = await loadMembershipInvite();
 inviteMembership = initialInvite.active;
+if (parkLockedMonthlyGame(state)) save();
 if (initialInvite.openedInvite) welcomePro();
 
 window.addEventListener('hashchange', async () => {

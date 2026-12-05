@@ -1,3 +1,4 @@
+import { MONTHLY_GAME } from '../dist/monthly-bot.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -12,6 +13,7 @@ const game = id => ({id, moves: Array(22).fill('e4')});
 
 function render({entries = [], games = [], member = false} = {}) {
   const context = vm.createContext({
+    MONTHLY_GAME,
     ...coins, state: {games}, readWallet: () => ({entries}),
     localDate: () => date, rewardDate: () => date, hasPlan: () => member,
     reviewId: game => game.id, esc: String, fmt: String,

@@ -10,12 +10,26 @@ const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+
 }
 export async function monthlyBotFlow() {
   state=normalize(null);
+  globalThis.window = {scrollTo:()=>{}};
+  inviteMembership=false;
+  view=MONTHLY_GAME;
+  const lockedPage=monthlyBotPage();
+  startMonthlyBot();
+  const freeGame=state.match;
+  inviteMembership=true;
   view=MONTHLY_GAME;
   const page=monthlyBotPage();
-  globalThis.window = {scrollTo:()=>{}};
   startMonthlyBot();
   const firstGame=state.match;
   commitMove(firstGame, 'e4');
+  inviteMembership=false;
+  parkLockedMonthlyGame(state);
+  const parkedGame=state.savedMonthlyMatch;
+  const activeWhileLocked=state.match;
+  const parkedBackupValid=validBackup(state,new Set());
+  inviteMembership=true;
+  startMonthlyBot();
+  const resumedGame=state.match;
   startMonthlyBot(true);
   const restarted=state.match;
   for(const move of ['e4','f6','d4','g5','Qh5#']) commitMove(restarted,move);
@@ -23,7 +37,9 @@ export async function monthlyBotFlow() {
   const celebration = gamePage();
   await new Promise(resolve => setTimeout(resolve, SANTA_CELEBRATION_MS));
   const resultScreen = gamePage();
+  inviteMembership=false;
   return {
+    lockedPage, freeGame, parkedGame, activeWhileLocked, parkedBackupValid, resumedGame,
     celebration, resultScreen, page, firstGame, restarted, games:state.games, checks:state.checks,
     rated:ratedGames(), backupValid:validBackup(state,new Set()),
   };
@@ -190,6 +206,13 @@ test('Bot of the Month resets the board and saves a win without progress rewards
   };
   try {
     const result = await monthlyBotFlow();
+    assert.match(result.lockedPage, /Play a different bot each month with Pro/);
+    assert.doesNotMatch(result.lockedPage, /start-monthly-bot/);
+    assert.equal(result.freeGame, undefined);
+    assert.equal(result.parkedGame, result.firstGame);
+    assert.equal(result.activeWhileLocked, null);
+    assert.equal(result.parkedBackupValid, true);
+    assert.equal(result.resumedGame, result.firstGame);
     assert.match(result.celebration, /Ho ho ho!/);
     assert.match(result.celebration, /santa-cookie-bitten/);
     assert.doesNotMatch(result.celebration, /Review game/);
