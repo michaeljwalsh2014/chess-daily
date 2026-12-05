@@ -915,6 +915,8 @@ body[data-board-theme=ghost-reef] .board:not([data-bot-board] .board) .piece-img
 }
 #release-notes-dialog::backdrop{background:#142b3170}
 #release-notes-dialog h2{margin:0}
+#release-notes-title:focus{outline:none}
+#release-notes-dialog button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 #release-notes-dialog ul{padding-inline-start:1.3em;line-height:1.5}
 #release-notes-dialog li+li{margin-top:10px}
 .release-notes-settings .settings-toggle{margin:0 0 10px}
