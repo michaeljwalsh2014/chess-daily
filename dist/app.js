@@ -8,7 +8,7 @@ import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
 import {patchGameView,syncBoard} from './game-view.js?v=20261122-piece-drag';
-import {pieceURL,preloadPieces} from './piece-assets.js?v=20261205-ghost-contrast';
+import {pieceURL,preloadPieces} from './piece-assets.js?v=20261205-pearl-bishop';
 import {EXTRA_SKILLS} from './skill-lessons.js?v=100';
 let reviewDrawMode=false,reviewArrowGesture=null;const reviewDrawings=new Map();
 let liveHistoryStep=null;
