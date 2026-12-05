@@ -513,7 +513,7 @@ function reviewPage() {
   const step = review.branch ? review.branchStep : review.step;
   const length = review.branch ? review.branch.length : p.moves.length;
   const black = new Chess(p.fen).turn() === 'b';
-  return `<div class="intro row"><div><h1>Puzzle Review</h1><p>Puzzle ${p.id} · rated ${p.rating}</p></div>
+  return `<div class="intro row puzzle-review-header"><div><h1>Puzzle Review</h1><p>Puzzle ${p.id} · rated ${p.rating}</p></div>
     <button class="button secondary" data-goto="${review.fromPuzzle?'training':'journal'}">${review.fromPuzzle?'Return to puzzle':'Return to journal'}</button></div>
     <div class="training-layout puzzle-review-layout"><div class="board-panel"><div class="puzzle-review-board">${boardHTML(board,{black,last,interactive:!board.isGameOver()})}<svg id="puzzle-review-arrow" class="review-arrows" viewBox="0 0 800 800" data-black="${black}" aria-hidden="true"></svg></div>
       <div class="replay-controls"><button class="button secondary" id="review-back" ${step===0?'disabled':''}>Previous move</button>
@@ -521,9 +521,10 @@ function reviewPage() {
       <p class="fine">Move ${step} of ${length} · ${board.turn()==='w'?'White':'Black'} to move</p></div>
       <div class="panel"><h2>${review.branch?'Your variation':'Puzzle line'}</h2>
         <p id="puzzle-review-engine" role="status"></p>
-        <button class="button secondary small" id="puzzle-review-best" style="display:none">Play engine move</button>
+        <div class="puzzle-review-actions"><button class="button secondary small" id="puzzle-review-best" style="display:none">Play engine move</button>
+        ${review.branch ? '<button class="button secondary small" id="puzzle-review-main">Return to puzzle line</button>' : ''}</div>
         ${review.branch && step ? `<p>${esc(review.branch.slice(0, step).join(' · '))}</p>` : ''}
-        ${review.branch ? '<button class="button secondary" id="puzzle-review-main">Return to puzzle line</button>' : `<p>${esc(rows[review.step-1]?.text || 'Step through the line or try a different move.')}</p>`}
+        ${!review.branch ? `<p>${esc(rows[review.step-1]?.text || 'Step through the line or try a different move.')}</p>` : ''}
         <p class="fine">Move either side on the board to explore a different line.</p>
         <div class="solution-line">${solutionHTML(p)}</div>
       </div></div>`;
