@@ -68,19 +68,18 @@ test('every light and dark appearance gives light squares the brighter palette c
   }
 });
 
-test('Ghostfin replaces only the rooks and bishops for its match board', async () => {
+test('Ghostfin uses all six haunted pieces for both sides only on its match board', async () => {
   const { LEVELS } = await import('../dist/game-core.js');
   const { pieceURL } = await import('../dist/piece-assets.js');
   const matchPieces = vm.createContext({ LEVELS, pieceURL, effectivePieceTheme: () => 'classic' });
   const lookup = source.slice(source.indexOf('function matchPieceImage('), source.indexOf('function materialHTML('));
   const image = vm.runInContext(lookup + '\nmatchPieceImage', matchPieces);
   for (const color of ['w', 'b']) {
-    for (const piece of ['r', 'b']) {
+    for (const piece of 'pnbrqk') {
       const path = image(20, color, piece).split('?')[0];
       assert.equal(path, `pieces/ghost-reef/${color}${piece.toUpperCase()}.svg`);
       assert.match(readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8'), /^<svg /);
       assert.equal(image(21, color, piece), pieceURL('classic', color, piece));
     }
-    assert.equal(image(20, color, 'k'), pieceURL('classic', color, 'k'));
   }
 });
