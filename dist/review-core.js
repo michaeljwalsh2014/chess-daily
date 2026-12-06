@@ -53,3 +53,29 @@ export function moveInsight(analysis, played, san, previousWhiteScore = null, pl
   }
   return `${choice}${impact ? ` ${impact}` : ''}${swing}`;
 }
+
+export function gamePerformance(samples) {
+  const winChance = score => (1 + Math.tanh(score / 350)) / 2;
+  let totalLoss = 0;
+  let weightSum = 0;
+  let mistakes = 0;
+  let blunders = 0;
+  for (const {before, after, played} of samples) {
+    const start = winChance(before.score);
+    const end = winChance(-after.score);
+    const best = before.move;
+    const bestCode = best ? best.from + best.to + (best.promotion || '') : before.bestCode;
+    const loss = bestCode === played ? 0 : Math.max(0, start - end);
+    const weight = start <= 0.05 || start >= 0.95 ? 0.35 : 1;
+    totalLoss += loss * weight;
+    weightSum += weight;
+    if (loss >= 0.25) blunders++;
+    else if (loss >= 0.1) mistakes++;
+  }
+  if (!weightSum) return null;
+  const mean = totalLoss / weightSum;
+  const elo = Math.max(400, Math.min(2600, Math.round((2600 - 4800 * Math.sqrt(mean)) / 50) * 50));
+  const label = mean <= 0.015 ? 'Very precise' : mean <= 0.05 ? 'Solid game'
+    : mean < 0.10 ? 'Some inaccuracies' : 'Several costly moves';
+  return {elo, label, mistakes, blunders};
+}

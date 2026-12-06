@@ -22,7 +22,7 @@ import {autoStartingState} from './auto-profile.js?v=20261114-1';
 let lessonStartMode='watch';try{lessonStartMode=localStorage.getItem('chess-lesson-start')==='practice'?'practice':'watch'}catch{}
 let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demonstration-speed'));if([.5,1,1.5,2].includes(speed))demonstrationSpeed=speed}catch{}
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
-import {moveGrade,evaluation,whiteScore,moveInsight} from './review-core.js?v=20261205-streak-milestones';
+import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261206-live-review';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261206-store-bots';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261205-monthly-pro';
@@ -152,6 +152,7 @@ function progressPercent(){let r=currentRating(),start=ratingStartingPoint(),goa
 function relativeTime(seconds){return seconds<60?Math.round(seconds)+' sec':(seconds/60).toFixed(1)+' min'}
 function navigation(){const labels={dashboard:'YOUR DAILY WORKSPACE',checklist:'YOUR DAILY WORKSPACE',training:'TEN MINUTES, ONE SKILL',journal:'YOUR LEARNING JOURNAL',progress:'THE LONG GAME',streak:'PRACTICE HISTORY',settings:'A PLAN THAT FITS YOU',review:'LOOK BACK. LEARN SOMETHING.',game:'PLAY AT YOUR PACE',games:'YOUR GAME REVIEW',endgames:'ENDGAME PRACTICE',learn:'LEARN A SKILL','endgame-demo':'ENDGAME DEMONSTRATION',arena:'BOT ARENA', 'arena-live':'BOT ARENA','home-style':'CHOOSE YOUR HOME',membership:'YOUR PLAN',challenge:'BEAT THE BOT',[MONTHLY_GAME]:'BOT OF THE MONTH',coins:'COINS',store:'STORE'};$('#page-label').textContent=labels[view];$('#today').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});$$('nav button').forEach(b=>{const active=b.dataset.view===(view==='game'&&state.match?.kind===MONTHLY_GAME?MONTHLY_GAME:view)||view==='checklist'&&b.dataset.view==='dashboard'||view==='review'&&b.dataset.view==='journal'||view==='arena-live'&&b.dataset.view==='arena';b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const goal=state.profile?.goal||1500;$('#side-goal').innerHTML=`<div class="eyebrow">YOUR LONG-TERM GOAL</div><strong>${fmt(goal)} <small>rating</small></strong><div class="progress-track"><span style="width:${progressPercent()}%"></span></div><small>${currentRating()==null?'Let’s find your starting point.':fmt(currentRating())+' now · one move at a time'}</small>`}
 function go(v){
+  if (v !== 'game' && view === 'game') stopLiveReview();
   if ((v === 'arena' || v === 'arena-live') && !hasPlan('bot_arena')) {
     v = 'membership';
     toast('Bot Arena is included with Pro.');
@@ -1813,20 +1814,27 @@ function reviewMoveList(g,rows){
  let lines='';for(let i=0;i<cells.length;i+=2)lines+=`<div class="review-move-row"><span>${firstNumber+i/2}.</span>${cells[i]}${cells[i+1]||'<span></span>'}</div>`;
  return `<section class="review-move-panel" aria-label="Game moves"><h3>Moves</h3><div class="review-move-list">${lines||'<p class="fine muted">No moves yet.</p>'}</div></section>`;
 }
-function reviewPerformance(g,rows){
- const sides=[['w','You'],['b','Computer']],total=rows.length;
- const analyzedFor=i=>{const before=i===0?g.startingAnalysis:g.analysis?.[i-1],after=g.analysis?.[i];if(before?.reviewVersion!==3||after?.reviewVersion!==3||!Number.isFinite(before.score)||!Number.isFinite(after.score))return null;return {...before,loss:Math.max(0,before.score+after.score)};};
- const cards=sides.map(([color,label])=>{
-  const entries=rows.map((row,index)=>({row,index,analysis:analyzedFor(index)})).filter(item=>item.row.color===color&&item.analysis?.reviewVersion===3);
-  const counts={best:0,good:0,decent:0,mistake:0,blunder:0};let loss=0;
-  entries.forEach(({row,analysis})=>{const grade=moveGrade(analysis,row.from+row.to+(row.promotion||''));counts[grade.kind]=(counts[grade.kind]||0)+1;loss+=Math.max(0,Number(analysis.loss)||0)});
-  const avg=entries.length?loss/entries.length:null;
-  const labelText=avg==null?'Analyzing…':avg<=35?'Very precise':avg<=80?'Solid game':avg<150?'Some inaccuracies':'Several costly moves';
-  const details=avg==null?`${entries.length} of ${rows.filter(r=>r.color===color).length} moves checked`:`${entries.length} moves · ${Math.round(avg)} centipawns average loss · ${counts.blunder} blunders, ${counts.mistake} mistakes`;
-  return `<article class="review-performance-card"><div class="review-performance-heading"><b>${label}</b><span>${color==='w'?'White':'Black'}</span></div><strong>${labelText}</strong><p>${details}</p></article>`;
- }).join('');
- const checked=rows.filter((_,i)=>analyzedFor(i)?.reviewVersion===3).length;
- return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${total} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">Quick computer analysis of each move; this is a game summary, not an official rating.</p></section>`;
+function reviewPerformance(g, rows) {
+  const samples = {w: [], b: []};
+  const sideCounts = {w: 0, b: 0};
+  for (const [index, row] of rows.entries()) {
+    sideCounts[row.color]++;
+    const before = gameAnalysisAt(g, index);
+    const after = gameAnalysisAt(g, index + 1);
+    if (!readyReviewPosition(before) || !readyReviewPosition(after)) continue;
+    samples[row.color].push({before, after, played: row.from + row.to + (row.promotion || '')});
+  }
+  const cards = [['w', 'You'], ['b', 'Computer']].map(([color, name]) => {
+    const checked = samples[color].length;
+    const total = sideCounts[color];
+    const estimate = checked >= 8 && checked >= total * 0.6 ? gamePerformance(samples[color]) : null;
+    const label = estimate?.label ?? (checked === total ? 'Too few moves for an estimate' : 'Analyzing…');
+    const rating = estimate ? `<p><b>Estimated game Elo ${fmt(estimate.elo)}</b>${checked < total ? ' · preliminary' : ''}</p>` : '';
+    const details = estimate ? ` · ${estimate.blunders} blunder${estimate.blunders === 1 ? '' : 's'}, ${estimate.mistakes} mistake${estimate.mistakes === 1 ? '' : 's'}` : '';
+    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p></article>`;
+  }).join('');
+  const checked = samples.w.length + samples.b.length;
+  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">Stockfish estimates performance for this game. Your account rating is separate.</p></section>`;
 }
 let reviewVisitGame;
 const reviewedMoves = new Set();
@@ -2052,6 +2060,82 @@ function cancelReviewAnalysis(keepBackground = false) {
   analysisBusy = false;
 }
 
+function readyReviewPosition(analysis) {
+  return analysis?.reviewVersion === 3 && !analysis.streaming && Number.isFinite(analysis.score);
+}
+
+function saveReviewPosition(game, step, result) {
+  if (step === 0) game.startingAnalysis = result;
+  else (game.analysis ||= [])[step - 1] = result;
+}
+
+let liveReviewWorker = null;
+let liveReviewJob = null;
+let liveReviewRetryAt = 0;
+let liveReviewToken = 0;
+
+function stopLiveReview() {
+  if (liveReviewJob) clearTimeout(liveReviewJob.timeout);
+  liveReviewJob = null;
+  liveReviewWorker?.terminate();
+  liveReviewWorker = null;
+}
+
+function prepareLiveReview() {
+  const game = state.match;
+  if (view !== 'game' || !game || game.paused || document.hidden) {
+    if (liveReviewWorker) stopLiveReview();
+    return;
+  }
+  // Give the opponent search and short clocks priority.
+  if (!game.result && (thinking || (game.clock && Math.min(game.clock.w, game.clock.b) < 20))) {
+    if (liveReviewJob) stopLiveReview();
+    return;
+  }
+  if (liveReviewJob || Date.now() < liveReviewRetryAt) return;
+  let step = 0;
+  while (step <= game.moves.length && readyReviewPosition(gameAnalysisAt(game, step))) step++;
+  if (step > game.moves.length) return;
+  const board = gameFrom(game, step);
+  const accept = result => {
+    if (state.match !== game || view !== 'game') return;
+    saveReviewPosition(game, step, result);
+    const record = game.recorded && state.games?.find(item => item.id === game.id);
+    if (record && !readyReviewPosition(gameAnalysisAt(record, step))) saveReviewPosition(record, step, result);
+    scheduleSave();
+  };
+  if (board.isGameOver()) {
+    accept(terminalReviewPosition(board));
+    return;
+  }
+  const id = ++liveReviewToken;
+  const fail = () => {
+    if (liveReviewJob?.id !== id) return;
+    stopLiveReview();
+    liveReviewRetryAt = Date.now() + 5000;
+  };
+  liveReviewJob = {id, timeout: setTimeout(fail, 9000)};
+  try {
+    liveReviewWorker ||= new Worker('opponent.js?v=20261206-megalodon-center', {type:'module'});
+    liveReviewWorker.onmessage = ({data}) => {
+      if (liveReviewJob?.id !== id || data.id !== id || data.streaming) return;
+      if (!readyReviewPosition(data)) return fail();
+      clearTimeout(liveReviewJob.timeout);
+      liveReviewJob = null;
+      accept({...data, reviewQuality:'quick', analyzedAt:Date.now()});
+    };
+    liveReviewWorker.onerror = fail;
+    liveReviewWorker.postMessage({id, fen:board.fen(), review:true, initialFen:game.fen,
+      history:game.moves.slice(0, step), level:7, budget:180});
+  } catch {
+    fail();
+  }
+}
+
+function terminalReviewPosition(board) {
+  return {engine:'stockfish', reviewVersion:3, score:board.isCheckmate() ? -100000 : 0, move:null};
+}
+
 function reviewAnalysisTarget(game, current, includeNearby) {
   const analyzed = step => gameAnalysisAt(game, step)?.reviewVersion === 3 &&
     !gameAnalysisAt(game, step).streaming;
@@ -2125,7 +2209,7 @@ function queueReviewAnalysis(gameIndex) {
     if (view !== 'games' || reviewGameIndex !== gameIndex || gameStep !== current || analysisBusy) return;
     const board = gameFrom(g, step);
     if (board.isGameOver()) {
-      const result = {engine:'stockfish',reviewVersion:3,score:board.isCheckmate()?-100000:0,move:null};
+      const result = terminalReviewPosition(board);
       if (step === 0) g.startingAnalysis = result;
       else (g.analysis ||= [])[step-1] = result;
       scheduleSave();
@@ -2175,6 +2259,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{settleMatch();flushTime();if(pendingSave!==null)save()});
 $('#game-settings-dialog').addEventListener('close',queueRatingAnalysis);
 setInterval(()=>{if(view==='game'&&state.match?.clock&&!state.match.result&&!state.match.paused){if(settleClock(state.match)){stopEngine();recordGame();save();render()}else{const w=$('#white-clock'),b=$('#black-clock');if(w)w.textContent=clockDisplay(state.match.clock.w);if(b)b.textContent=clockDisplay(state.match.clock.b);updateLowTimeWarning()}}if(view==='arena-live'&&arenaMatch&&!arenaMatch.paused&&!arenaMatch.result){if(tickArena())render();else{const w=$('#arena-white-clock'),b=$('#arena-black-clock');if(w)w.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.w):'Untimed';if(b)b.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.b):'Untimed'}}},50);setInterval(()=>{const day=dailyChecklistKey();todayGoals(state,day);if(day!==displayedChecklistDay){displayedChecklistDay=day;restoreChecklist();if(['dashboard','checklist','streak','coins'].includes(view))render()}if(state.match&&!state.match.result&&!state.match.paused){const ended=settleMatch();if(view==='game'){if(ended)render();else{if($('#white-clock'))$('#white-clock').textContent=state.match.clock?clockDisplay(state.match.clock.w):'Untimed';if($('#black-clock'))$('#black-clock').textContent=state.match.clock?clockDisplay(state.match.clock.b):'Untimed'}}}flushTime();if($('#session-time')&&state.active)$('#session-time').textContent=duration(state.active.seconds);if($('#puzzle-time')&&state.active?.puzzle)$('#puzzle-time').textContent=relativeTime(state.active.puzzle.seconds)},1000);
+setInterval(prepareLiveReview, 400);
 setInterval(() => {
   if (view !== 'games' || !reviewActivity) return;
   tickReviewActivity();

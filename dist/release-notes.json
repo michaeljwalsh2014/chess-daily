@@ -1,10 +1,11 @@
 {
   "date": "2026-12-06",
-  "revision": 9,
+  "revision": 10,
   "items": [
     "Three new Store bots: Glowgill, Snapclaw, and Riptide Ray, each with its own themed board and pieces. NEW badges last two days.",
     "Beat the Bot rotates daily. Bot of the Month now offers a 10-minute option that counts toward your rapid-win goal.",
     "Custom clocks have separate fields for minutes, seconds, and increment. Recommended bots now match your rating and clock, including custom times.",
-    "On Computer layout, right-drag to draw arrows in games and reviews. Live games show more move history."
+    "On Computer layout, right-drag to draw arrows in games and reviews. Live games show more move history.",
+    "Game Review shows estimated game Elo for each side. Stockfish prepares suggestions during play so review can open with more moves analyzed."
   ]
 }
