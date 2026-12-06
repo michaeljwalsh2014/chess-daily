@@ -1,4 +1,4 @@
-import {standardOpening} from './opening-book.js?v=20261205-store-bots';
+import {standardOpening} from './opening-book.js?v=20261206-megalodon-center';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261114-auto-bullet-variety';
 import { LEVELS } from './game-core.js?v=20261206-store-bots';
@@ -7,7 +7,7 @@ import { chooseMove } from './engine-core.js?v=20261206-store-bots';
 
 self.onmessage = ({ data }) => {
   try {
-    const opening=[12,13,14,25,26].includes(Number(data.level))?null:standardOpening(data);if(opening){self.postMessage({id:data.id,...opening});return}
+    const opening=[25,26].includes(Number(data.level))?null:standardOpening(data);if(opening){self.postMessage({id:data.id,...opening});return}
     if (Number(data.level) === 8 && !data.review) {
       autoMove(data).then(result=>self.postMessage({id:data.id,...result})).catch(error=>self.postMessage({id:data.id,error:true,message:error.message}));
       return;

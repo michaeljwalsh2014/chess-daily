@@ -1,4 +1,4 @@
-import {Chess} from './vendor/chess.js';
+import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 // Only exact, replayed standard starting-position histories enter this book.
 export const OPENING_LINES=[
 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7',
@@ -64,20 +64,30 @@ const IRONFIN_LINES=OPENING_LINES.filter(line=>/^(e4 c6|d4 d5 c4 (e6|c6)) /.test
 const GHOSTFIN_LINES=OPENING_LINES.filter(line=>/^(e4 e5|d4 Nf6) /.test(line.join(' ')));
 const INKSTRIKE_LINES=OPENING_LINES.filter(line=>/^(e4 c5|e4 e5 Nf3 Nc6 d4) /.test(line.join(' ')));
 const TIDEBREAKER_LINES=OPENING_LINES.filter(line=>/^(e4 c6|d4 d5|e4 e6) /.test(line.join(' ')));
+// Challenge White's center in the two-knight line, including saved games
+// where Megalodon has already played ...a5.
+const MEGALODON_CENTER_REPLIES = new Map([
+  ['e4 Nc6 Nc3 Nf6 Nf3', 'd5'],
+  ['e4 Nc6 Nc3 Nf6 Nf3 a5 d4', 'd5'],
+]);
+
 export function standardOpening(data){
- if(data.review||data.initialFen||data.chosenSan!=null||data.chosen!=null||data.chosenUci!=null)return null;
- const megalodon=Number(data.level)===12,lines=megalodon?MEGALODON_LINES:OPENING_LINES;
- const history=data.history||[];if(history.length>=(megalodon?18:10))return null;
+ if(data.review||data.chosenSan!=null||data.chosen!=null||data.chosenUci!=null)return null;
+ const level=Number(data.level),megalodon=[12,13,14].includes(level);
+ if(data.initialFen&&(!megalodon||data.initialFen!==DEFAULT_POSITION))return null;
+ const history=data.history||[];if(history.length>=10)return null;
+ const megalodonReply=megalodon?MEGALODON_CENTER_REPLIES.get(history.join(' ')):null;
+ if(megalodon&&!megalodonReply)return null;
  const c=new Chess();try{for(const san of history)c.move(san)}catch{return null}
  if(c.fen()!==data.fen||c.inCheck())return null;
  let hash=Number(data.seed)>>>0;hash=Math.imul(hash^0x9e3779b9,0x45d9f3b)>>>0;hash^=hash>>>16;
- // Give Big Fish, Megalodon, and the top Stockfish opponent sound openings.
+ // Give Big Fish, Megalodon, and the top Stockfish opponent sound book moves.
  // Other bots occasionally leave book to keep their play varied.
- if(![3,11,12].includes(Number(data.level))&&(hash>>>0)%12===0)return null;
+ if(!megalodon&&![3,11].includes(level)&&(hash>>>0)%12===0)return null;
  const continuations=line=>line.length>history.length&&history.every((san,i)=>san===line[i]);
  const repertoire={18:CHROMEJAW_LINES,19:IRONFIN_LINES,20:GHOSTFIN_LINES,21:INKSTRIKE_LINES,22:TIDEBREAKER_LINES}[data.level];
  const preferred=repertoire?.filter(continuations)??[];
- const choices=[...new Set((preferred.length?preferred:lines.filter(continuations)).map(line=>line[history.length]))];
+ const choices=megalodonReply?[megalodonReply]:[...new Set((preferred.length?preferred:OPENING_LINES.filter(continuations)).map(line=>line[history.length]))];
  if(!choices.length)return null;
  const san=choices[(hash>>>0)%choices.length];
  try{const m=c.move(san);return {move:{from:m.from,to:m.to,...(m.promotion?{promotion:m.promotion}:{})},san:m.san,engine:'opening-book',...(data.autoState?{autoState:data.autoState}:{})}}catch{return null}

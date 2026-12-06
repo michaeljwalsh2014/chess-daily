@@ -123,3 +123,19 @@ test('the three new store bots return legal replies', () => {
     assert.ok(board.move(reply.move));
   }
 });
+
+test('Megalodon challenges the center in the two-knight opening', () => {
+  const opening = ['e4', 'Nc6', 'Nc3', 'Nf6', 'Nf3'];
+  for (const history of [opening, [...opening, 'a5', 'd4']]) {
+    const board = new Chess();
+    for (const move of history) board.move(move);
+    for (const level of [12, 13, 14]) {
+      self.onmessage({data:{id:level, fen:board.fen(), level, history, budget:50}});
+      assert.equal(reply.id, level);
+      assert.equal(reply.engine, 'opening-book');
+      assert.equal(reply.san, 'd5');
+      assert.equal(reply.move.from, 'd7');
+      assert.equal(reply.move.to, 'd5');
+    }
+  }
+});
