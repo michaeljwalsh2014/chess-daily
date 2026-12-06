@@ -1,6 +1,7 @@
 import fs from 'node:fs';import {test} from 'node:test';import assert from 'node:assert/strict';
 const src=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
-const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+`\nrender=()=>{};save=()=>true;flushTime=()=>{};export function progressForReviewedWin(level,autoState){
+const annotationMarkup=src.slice(src.indexOf("function reviewDrawingKey("),src.indexOf("function cancelArrowGesture("));
+const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+annotationMarkup+`\nrender=()=>{};save=()=>true;flushTime=()=>{};export function progressForReviewedWin(level,autoState){
   state=normalize(null);state.profile={startRating:1200};
   state.games=[{id:1,level,autoState,result:'win',moves:['e4','e5','Nf3'],
     startingAnalysis:{reviewVersion:3,move:{from:'e2',to:'e4'}},

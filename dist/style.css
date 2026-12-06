@@ -1197,3 +1197,6 @@ body.layout-iphone .settings-tabs [role="tab"] {
 .custom-clock legend { padding: 0; margin-bottom: 6px; }
 .custom-clock-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .custom-clock input { width: 100%; min-width: 0; }
+
+body:not(.layout-computer) .board-user-arrows,
+body:not(.layout-computer) .computer-annotation-only { display: none; }
