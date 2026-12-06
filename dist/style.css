@@ -1190,3 +1190,8 @@ body.layout-iphone .settings-tabs [role="tab"] {
 :is(.game-board,.game-setup-preview)[data-bot-board=crab-reef]{--bot-light:#f6dfb2;--bot-dark:#a35342}
 :is(.game-board,.game-setup-preview)[data-bot-board=riptide]{--bot-light:#c5e5e6;--bot-dark:#446d91}
 :is(.game-board,.game-setup-preview)[data-bot-board=lantern-deep] .piece-img{filter:drop-shadow(0 0 3px #83f9c7a0)}
+
+.custom-clock { min-width: 0; margin: 0; padding: 0; border: 0; gap: 10px; }
+.custom-clock legend { padding: 0; margin-bottom: 6px; }
+.custom-clock-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.custom-clock input { width: 100%; min-width: 0; }
