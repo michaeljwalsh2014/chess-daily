@@ -1,13 +1,11 @@
 {
   "date": "2026-12-06",
-  "revision": 14,
+  "revision": 15,
   "items": [
-    "Three new Store bots: Glowgill, Snapclaw, and Riptide Ray, each with its own themed board and pieces. NEW badges last two days.",
-    "Beat the Bot rotates daily. Bot of the Month now offers a 10-minute option that counts toward your rapid-win goal.",
-    "Custom clocks have separate fields for minutes, seconds, and increment. Recommended bots now match your rating and clock, including custom times.",
-    "On Computer layout, right-drag to draw arrows in games and reviews. Live games show more move history.",
-    "Game Review shows estimated game Elo for each side. Stockfish prepares suggestions during play, and Settings offers Quick, Normal, and Think Hard analysis.",
-    "Home opens to the board by default. After a daily puzzle or skill goal, keep practicing, open the checklist, or play a bot matched to your rating.",
-    "Computer layout gives Learn a Skill and Endgames bigger boards, with instructions and controls alongside."
+    "Home opens to the board by default. Play Computer recommends bots for your rating and clock.",
+    "Three new Store bots: Glowgill, Snapclaw, and Riptide Ray, each with its own board and pieces.",
+    "Beat the Bot rotates daily. Bot of the Month adds 10-minute rapid, and custom clocks now support increments.",
+    "Game Review estimates each side’s game Elo and lets you pick from three analysis speeds.",
+    "On computers, right-drag to draw arrows in games and reviews. Skill and endgame boards are bigger."
   ]
 }
