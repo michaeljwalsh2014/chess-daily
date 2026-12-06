@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { gameFrom } from '../dist/game-core.js';
 
 const app = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+const modes = app.slice(app.indexOf('const reviewModes ='), app.indexOf('let premovesEnabled='));
 const slice = (from, to) => app.slice(app.indexOf('function ' + from), app.indexOf('function ' + to));
 
 test('review jumps prioritize the selected position before filling in nearby analysis', () => {
@@ -12,7 +13,7 @@ test('review jumps prioritize the selected position before filling in nearby ana
   const context = vm.createContext({
     game, gameAnalysisAt: (record, step) => step === 0 ? record.startingAnalysis : record.analysis[step - 1],
   });
-  vm.runInContext(slice('reviewAnalysisTarget', 'startReviewAnalysis'), context);
+  vm.runInContext(slice('meetsReviewQuality', 'startReviewAnalysis'), context);
   const target = () => vm.runInContext('reviewAnalysisTarget(game, 40, true)', context);
   assert.equal(target(), 40);
   game.analysis[39] = { reviewVersion: 3, streaming: true };
@@ -68,7 +69,7 @@ test('the worker receives the variation and keeps its result out of the saved ga
     view: 'games', render() {}, scheduleSave() { assert.fail('variation results are temporary'); },
     Worker: class { constructor() { worker = this; } postMessage(message) { this.message = message; } },
   });
-  vm.runInContext(slice('startReviewAnalysis', 'queueReviewAnalysis'), context);
+  vm.runInContext(modes + slice('startReviewAnalysis', 'queueReviewAnalysis'), context);
   const board = gameFrom({ moves: ['e4','c5'] });
   context.startReviewAnalysis(0, 1, 'quick', board, '0:1:c7c5');
   assert.deepEqual(worker.message.history, ['e4','c7c5']);
@@ -76,4 +77,18 @@ test('the worker receives the variation and keeps its result out of the saved ga
   worker.onmessage({data: {id: worker.message.id, reviewVersion: 3, move: {from: 'g1', to: 'f3'}}});
   assert.equal(context.variationAnalysis.get('0:1:c7c5').move.to, 'f3');
   assert.deepEqual(game.analysis, []);
+});
+
+test('Quick samples long games and Think Hard revisits quickly analyzed positions', () => {
+  const game = {moves:Array(100).fill('move'), startingAnalysis:{reviewVersion:3,reviewQuality:'quick'},
+    analysis:Array.from({length:100}, () => ({reviewVersion:3,reviewQuality:'hard'}))};
+  game.analysis[18] = undefined;
+  const context = vm.createContext({game, gameAnalysisAt:(g, step) => step ? g.analysis[step-1] : g.startingAnalysis});
+  vm.runInContext(slice('meetsReviewQuality', 'startReviewAnalysis'), context);
+  assert.equal(context.reviewAnalysisTarget(game, 0, true, 'quick'), null);
+  assert.equal(context.reviewAnalysisTarget(game, 19, true, 'quick'), 19);
+  assert.equal(context.reviewAnalysisTarget(game, 0, true, 'normal'), 0);
+  assert.equal(context.reviewAnalysisTarget(game, 0, true, 'hard'), 0);
+  game.startingAnalysis.reviewQuality='hard';
+  assert.equal(context.reviewAnalysisTarget(game, 0, true, 'hard'), 19);
 });

@@ -21,7 +21,8 @@ test('live analysis saves each position for review, including an already recorde
       terminate() {}
     },
   });
-  vm.runInContext(slice('gameAnalysisAt', 'puzzleAttempts') + slice('readyReviewPosition', 'reviewAnalysisTarget'), context);
+  const modes = app.slice(app.indexOf('const reviewModes ='), app.indexOf('let premovesEnabled='));
+  vm.runInContext(modes + slice('gameAnalysisAt', 'puzzleAttempts') + slice('readyReviewPosition', 'reviewAnalysisTarget'), context);
   const tick = () => vm.runInContext('prepareLiveReview()', context);
   const reply = score => worker.onmessage({data:{id:requests.at(-1).id, score, reviewVersion:3}});
   tick();

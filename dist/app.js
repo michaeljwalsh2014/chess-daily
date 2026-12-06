@@ -49,6 +49,14 @@ preloadPieces(pieceTheme).catch(()=>{});
 let pieceThemeRequest=0;
 async function selectPieceTheme(theme){if(!allowedThemes(pieceThemes,FREE_PIECES)[theme])return;const request=++pieceThemeRequest;try{await preloadPieces(theme);if(request!==pieceThemeRequest)return;pieceTheme=theme;try{localStorage.setItem('chess-piece-theme',theme)}catch{}updateSettingsPreview();render()}catch{if(request!==pieceThemeRequest)return;const picker=$('#settings-pieces')||$('#piece-theme');if(picker){picker.value=pieceTheme;updateBotPicker(picker)}toast('The piece set could not finish loading. Please try again.')}}
 let puzzleDelaySeconds=3;try{const saved=localStorage.getItem('chess-puzzle-delay-seconds');if(saved!==null&&/^[0-5]$/.test(saved))puzzleDelaySeconds=Number(saved);else if(saved===null&&localStorage.getItem('chess-skip-puzzle-delay')==='on')puzzleDelaySeconds=0}catch{}
+const reviewModes = {
+  quick: {label:'Quick', budget:180, liveBudget:180},
+  normal: {label:'Normal', budget:400, liveBudget:350},
+  hard: {label:'Think Hard', budget:1400, liveBudget:400},
+};
+function reviewMode() {
+  return Object.hasOwn(reviewModes, state.reviewMode) ? state.reviewMode : 'normal';
+}
 let premovesEnabled=true;try{premovesEnabled=localStorage.getItem('chess-premoves')!=='off'}catch{}
 let boardTheme='green';try{const saved=localStorage.getItem('chess-board-theme');if(boardThemes[saved]||saved==='ghost-reef')boardTheme=saved}catch{}
 let lessonState=null,lessonTimer=null;
@@ -1876,14 +1884,14 @@ function reviewPerformance(g, rows) {
   const cards = [['w', 'You'], ['b', 'Computer']].map(([color, name]) => {
     const checked = samples[color].length;
     const total = sideCounts[color];
-    const estimate = checked >= 8 && checked >= total * 0.6 ? gamePerformance(samples[color]) : null;
+    const estimate = checked >= 8 && (reviewMode() === 'quick' || checked >= total * 0.6) ? gamePerformance(samples[color]) : null;
     const label = estimate?.label ?? (checked === total ? 'Too few moves for an estimate' : 'Analyzing…');
     const rating = estimate ? `<p><b>Estimated game Elo ${fmt(estimate.elo)}</b>${checked < total ? ' · preliminary' : ''}</p>` : '';
     const details = estimate ? ` · ${estimate.blunders} blunder${estimate.blunders === 1 ? '' : 's'}, ${estimate.mistakes} mistake${estimate.mistakes === 1 ? '' : 's'}` : '';
     return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p></article>`;
   }).join('');
   const checked = samples.w.length + samples.b.length;
-  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">Stockfish estimates performance for this game. Your account rating is separate.</p></section>`;
+  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">${reviewMode() === 'quick' ? 'Quick samples moves across the game. ' : ''}Stockfish estimates performance for this game. Your account rating is separate.</p></section>`;
 }
 let reviewVisitGame;
 const reviewedMoves = new Set();
@@ -2146,6 +2154,7 @@ function prepareLiveReview() {
   while (step <= game.moves.length && readyReviewPosition(gameAnalysisAt(game, step))) step++;
   if (step > game.moves.length) return;
   const board = gameFrom(game, step);
+  const mode = reviewMode();
   const accept = result => {
     if (state.match !== game || view !== 'game') return;
     saveReviewPosition(game, step, result);
@@ -2171,33 +2180,46 @@ function prepareLiveReview() {
       if (!readyReviewPosition(data)) return fail();
       clearTimeout(liveReviewJob.timeout);
       liveReviewJob = null;
-      accept({...data, reviewQuality:'quick', analyzedAt:Date.now()});
+      accept({...data, reviewQuality:mode === 'quick' ? 'quick' : 'normal', analyzedAt:Date.now()});
     };
     liveReviewWorker.onerror = fail;
     liveReviewWorker.postMessage({id, fen:board.fen(), review:true, initialFen:game.fen,
-      history:game.moves.slice(0, step), level:7, budget:180});
+      history:game.moves.slice(0, step), level:7, budget:reviewModes[mode].liveBudget});
   } catch {
     fail();
   }
 }
 
 function terminalReviewPosition(board) {
-  return {engine:'stockfish', reviewVersion:3, score:board.isCheckmate() ? -100000 : 0, move:null};
+  return {engine:'stockfish', reviewVersion:3, reviewQuality:'hard', score:board.isCheckmate() ? -100000 : 0, move:null};
 }
 
-function reviewAnalysisTarget(game, current, includeNearby) {
-  const analyzed = step => gameAnalysisAt(game, step)?.reviewVersion === 3 &&
-    !gameAnalysisAt(game, step).streaming;
+function meetsReviewQuality(analysis, mode) {
+  if (analysis?.reviewVersion !== 3 || analysis.streaming) return false;
+  return mode === 'quick' || (mode === 'normal' && analysis.reviewQuality === 'normal') ||
+    ['hard', 'deep'].includes(analysis.reviewQuality);
+}
+
+function reviewAnalysisTarget(game, current, includeNearby, mode = 'quick') {
+  const analyzed = step => meetsReviewQuality(gameAnalysisAt(game, step), mode);
   if (!analyzed(current)) return current;
   if (!includeNearby) return null;
-  for (let distance = 1; distance <= game.moves.length; distance++) {
-    if (current + distance <= game.moves.length && !analyzed(current + distance)) return current + distance;
-    if (current - distance >= 0 && !analyzed(current - distance)) return current - distance;
+  const length = game.moves.length;
+  // Quick mode samples short stretches across the game, plus any move the player selects.
+  const sampled = step => {
+    if (mode !== 'quick' || length <= 24) return true;
+    return [0, 1, 2, 3].some(section =>
+      Math.abs(step - Math.round(length * section / 3)) <= (section === 0 || section === 3 ? 6 : 3));
+  };
+  for (let distance = 1; distance <= length; distance++) {
+    const next = current + distance, previous = current - distance;
+    if (next <= length && sampled(next) && !analyzed(next)) return next;
+    if (previous >= 0 && sampled(previous) && !analyzed(previous)) return previous;
   }
   return null;
 }
 
-function startReviewAnalysis(gameIndex, step, mode = 'quick', position, variationKey) {
+function startReviewAnalysis(gameIndex, step, mode = reviewMode(), position, variationKey) {
   const g = state.games?.[gameIndex];
   if (!g || analysisBusy) return;
   const board = position ?? gameFrom(g, step);
@@ -2234,24 +2256,25 @@ function startReviewAnalysis(gameIndex, step, mode = 'quick', position, variatio
     if (view === 'games' && reviewGameIndex === gameIndex) render();
   };
   analysisWorker.onerror = failed;
-  analysisWorker.postMessage({id,fen:board.fen(),review:true,initialFen:g.fen,history,level:7,infinite:mode==='deep',budget:250});
+  analysisWorker.postMessage({id,fen:board.fen(),review:true,initialFen:g.fen,history,level:7,infinite:mode==='deep',budget:reviewModes[mode]?.budget ?? reviewModes.hard.budget});
 }
 
 function queueReviewAnalysis(gameIndex) {
   const g = state.games?.[gameIndex];
   if (!g || analysisBusy || reviewIdleTimer !== null) return;
   const current = gameStep;
+  const mode = reviewMode();
   if (reviewVariation.length) {
     const key = reviewDrawingKey(), board = reviewPosition(g);
-    if (key === reviewIdleKey || variationAnalysis.has(key) || board.isGameOver()) return;
+    if (key === reviewIdleKey || meetsReviewQuality(variationAnalysis.get(key), mode) || board.isGameOver()) return;
     reviewIdleTimer = setTimeout(() => {
       reviewIdleTimer = null;
-      if (view === 'games' && key === reviewDrawingKey()) startReviewAnalysis(gameIndex, current, 'quick', board, key);
+      if (view === 'games' && key === reviewDrawingKey()) startReviewAnalysis(gameIndex, current, mode, board, key);
     }, 120);
     return;
   }
   if (reviewIdleKey === `${gameIndex}:${current}`) return;
-  const step = reviewAnalysisTarget(g, current, reviewAnalyzeAll);
+  const step = reviewAnalysisTarget(g, current, reviewAnalyzeAll, mode);
   if (step == null) return;
   reviewIdleTimer = setTimeout(() => {
     reviewIdleTimer = null;
@@ -2265,8 +2288,8 @@ function queueReviewAnalysis(gameIndex) {
       render();
       return;
     }
-    startReviewAnalysis(gameIndex, step, 'quick', board);
-  }, step === current ? 120 : 650);
+    startReviewAnalysis(gameIndex, step, mode, board);
+  }, step === current ? 120 : 150);
 }
 function bindReview(){if($('#claim-review-coins'))$('#claim-review-coins').onclick=()=>completeGameReview();updateReviewRewardStatus();if($('#review-clear-arrows'))$('#review-clear-arrows').onclick=()=>{reviewDrawings.delete(reviewDrawingKey());render()};if($('#review-alternative'))$('#review-alternative').onclick=()=>setReviewStep(Math.max(0,gameStep-1));
   $$('[data-open-game]').forEach(b=>b.onclick=()=>{cancelReviewAnalysis();resetReviewVariation();reviewActivity=null;reviewGameIndex=Number(b.dataset.openGame);gameStep=0;reviewAnalyzeAll=true;go('games')});
@@ -2738,6 +2761,12 @@ function openGameSettings(section){
    ['ranking', 'Ranking', `
      <fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>
    `],
+   ['review', 'Game Review', `
+     ${settingsPicker('settings-review-mode','Stockfish analysis',Object.fromEntries(Object.entries(reviewModes).map(([key, mode]) => [key, mode.label])),reviewMode())}
+     <p class="fine"><b>Quick</b> checks a sample across the game and any move you select.</p>
+     <p class="fine"><b>Normal</b> checks every move with a moderate search.</p>
+     <p class="fine"><b>Think Hard</b> spends longer on every move for a deeper review.</p>
+   `],
    ['puzzles', 'Puzzles', `
      <label class="settings-field" for="settings-puzzle-delay">Next puzzle delay: <span id="settings-puzzle-delay-value">${puzzleDelaySeconds} seconds</span><input type="range" id="settings-puzzle-delay" min="0" max="5" step="1" value="${puzzleDelaySeconds}"><small>0 seconds moves on immediately. Choose more time to review the puzzle.</small></label>
    `],
@@ -2760,6 +2789,14 @@ function openGameSettings(section){
    <button class="button primary" value="close" formnovalidate>Done</button>
  </form>`;
  const initialTab = bindSettingsTabs(dialog, typeof section === 'string' ? section : 'pieces');
+ $('#settings-review-mode').onchange = event => {
+   if (!Object.hasOwn(reviewModes, event.target.value)) return;
+   state.reviewMode = event.target.value;
+   stopLiveReview();
+   cancelReviewAnalysis(true);
+   save();
+   if (view === 'games' && reviewGameIndex != null) render();
+ };
  $('#settings-release-notes').onchange = event => {
    state.showReleaseNotes = event.target.checked;
    save();
