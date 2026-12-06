@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {recommendedBotKeys, challengeBotForRating, quickPlayBotLevel} from '../dist/bot-recommendations.js';
+import {dailyChallengeLineup, recommendationRatings, recommendedBotKeys, challengeBotForRating, quickPlayBotLevel} from '../dist/bot-recommendations.js';
 
 test('an 850-rated player gets Big Fish and up to one nearby stretch bot', () => {
   assert.deepEqual(recommendedBotKeys(['9','1','2','3','4','12','8'], 850), ['3','8']);
@@ -73,6 +73,29 @@ test('home Quick Play excludes the previous opponent even with a narrow rating r
       assert.ok(available.includes(next));
       assert.notEqual(next, previous);
       previous = next;
+    }
+  }
+});
+
+test('daily challenge rotates all three difficulties on consecutive Central dates', () => {
+  for (const rating of [null, 200, 400, 600, 950, 1200, 1600, 2150, 3200]) {
+    const before = dailyChallengeLineup('2026-12-06', rating);
+    const after = dailyChallengeLineup('2026-12-07', rating);
+    assert.deepEqual(dailyChallengeLineup('2026-12-06', rating), before);
+    for (const lineup of [before, after]) {
+      assert.ok(recommendationRatings[lineup.easier] < recommendationRatings[lineup.normal]);
+      assert.ok(recommendationRatings[lineup.normal] < recommendationRatings[lineup.harder]);
+    }
+    for (const tier of Object.keys(before)) assert.notEqual(before[tier], after[tier]);
+  }
+});
+
+test('a rating update cannot cause a consecutive-day repeat in the same tier', () => {
+  for (let rating = 300; rating <= 3000; rating += 50) {
+    const before = dailyChallengeLineup('2026-12-31', rating);
+    for (const nextRating of [rating - 100, rating + 100]) {
+      const after = dailyChallengeLineup('2027-01-01', nextRating);
+      for (const tier of Object.keys(before)) assert.notEqual(before[tier], after[tier]);
     }
   }
 });

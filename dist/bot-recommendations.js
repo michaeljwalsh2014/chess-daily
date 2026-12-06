@@ -31,6 +31,33 @@ export function challengeBotForRating(rating, difficulty = 'normal', assignedNor
   return normal;
 }
 
+// Index parity alternates by Central calendar day, so a tier can't repeat
+// the next day even if the player's rating moves to a different part of the roster.
+export function dailyChallengeLineup(date, rating) {
+  const day = Math.floor(Date.parse(date) / 86400000);
+  const parity = Number.isFinite(day) ? ((day % 2) + 2) % 2 : 0;
+  const estimate = Number.isFinite(rating) && rating > 0 ? rating : 400;
+  const strength = index => recommendationRatings[challengeBots[index]];
+  const candidates = [];
+  for (let easy = parity; easy + 2 < challengeBots.length; easy += 2) {
+    for (let normal = easy + 1; normal + 1 < challengeBots.length; normal += 2) {
+      for (let hard = normal + 1; hard < challengeBots.length; hard += 2) {
+        const score = Math.abs(strength(normal) - (estimate + 150)) * 2 +
+          Math.abs(strength(easy) - (estimate + 30)) +
+          Math.abs(strength(hard) - (estimate + 400));
+        candidates.push({ easy, normal, hard, score });
+      }
+    }
+  }
+  candidates.sort((a, b) => a.score - b.score);
+  // Rotate among comparably suitable lineups rather than stretching the rating
+  // gap just for variety. Each parity advances every second day.
+  const nearby = candidates.filter(({score}) => score <= candidates[0].score + 200).slice(0, 4);
+  const turn = Number.isFinite(day) ? Math.floor(day / 2) : 0;
+  const {easy, normal, hard} = nearby[((turn % nearby.length) + nearby.length) % nearby.length];
+  return { easier: challengeBots[easy], normal: challengeBots[normal], harder: challengeBots[hard] };
+}
+
 const recommendationRange = 400;
 
 export function recommendedBotKeys(available, currentRating, lastGame) {
