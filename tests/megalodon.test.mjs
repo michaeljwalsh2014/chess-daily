@@ -1,5 +1,6 @@
+import {customClockInfo} from '../dist/custom-clock.js';
 import { FREE_BOTS, ownsUnlock } from '../dist/coins.js';
-import {recommendedBotKeys, recommendationRatings} from '../dist/bot-recommendations.js';
+import {recommendedBotKeys, recommendedBotsForClock, recommendationClockGroup, recommendationRatings} from '../dist/bot-recommendations.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Chess} from '../dist/vendor/chess.js';
@@ -38,25 +39,28 @@ test('Megalodon saves clock time early and allows deeper searches later',()=>{
   }
 });
 
-test('Megalodon clock unlock applies in every bot filter and Bot Arena',()=>{
+test('Megalodon clock access stays available manually while recommendations account for the clock',()=>{
   const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
   const fragment=source.slice(source.indexOf('const eloLabels='),source.indexOf('function refreshBotSelect('));
   const wallet={owned:[10],entries:[]};
   let rating=1600;
   const ctx=vm.createContext({
-    LEVELS,recommendationRatings,recommendedBotKeys,FREE_BOTS,ownsUnlock,
+    LEVELS,CONTROLS,customClockInfo,recommendationRatings,recommendedBotKeys,recommendedBotsForClock,recommendationClockGroup,FREE_BOTS,ownsUnlock,
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
     currentRating:()=>rating,ratedGames:()=>[],
   });
-  vm.runInContext(fragment+';this.available=availableBotKeys;',ctx);
-  const controls=[...Object.keys(CONTROLS),'custom:120'];
+  const clocks = source.slice(source.indexOf('function controlInfo('),source.indexOf('function customTimeHTML('));
+  vm.runInContext(clocks+fragment+';this.available=availableBotKeys;',ctx);
+  const controls=[...Object.keys(CONTROLS),'custom:45','custom:120','custom:720','custom:45:15'];
   for(const unlocked of [false,true]){
     if(unlocked)wallet.entries.push({kind:'unlock',id:'megalodon_clocks'});
     for(const mode of ['easy','advanced','master','recommended','all']){
       ctx.botListMode=mode;
       for(const control of controls){
         const keys=ctx.available(control);
-        assert.equal(keys.includes('12'),unlocked||control==='10',mode+' · '+control);
+        const clock = CONTROLS[control] ?? customClockInfo(control);
+        const shortClock = clock.seconds > 0 && clock.seconds + 40 * clock.increment < 600;
+        assert.equal(keys.includes('12'), (unlocked || control === '10') && !(mode === 'recommended' && shortClock), mode+' · '+control);
         assert.ok(keys.includes('8'),'Auto stays available');
         assert.ok(!keys.includes('11'),'Unowned Leviathan stays locked in Play');
         assert.equal(ctx.available(control,true).includes('12'),unlocked||control==='10');

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {dailyChallengeLineup, recommendationRatings, recommendedBotKeys, challengeBotForRating, quickPlayBotLevel} from '../dist/bot-recommendations.js';
+import {dailyChallengeLineup, recommendationRatings, recommendedBotKeys, recommendedBotsForClock, challengeBotForRating, quickPlayBotLevel} from '../dist/bot-recommendations.js';
 
 test('an 850-rated player gets Big Fish and up to one nearby stretch bot', () => {
   assert.deepEqual(recommendedBotKeys(['9','1','2','3','4','12','8'], 850), ['3','8']);
@@ -98,4 +98,16 @@ test('a rating update cannot cause a consecutive-day repeat in the same tier', (
       for (const tier of Object.keys(before)) assert.notEqual(before[tier], after[tier]);
     }
   }
+
+});
+
+
+test('clock recommendations match bullet specialists to the player and skip Megalodon on short clocks', () => {
+  const keys = ['2', '3', '4', '6', '7', '8', '12'];
+  assert.equal(recommendedBotsForClock(keys, 1650, null, 60)[0], '6');
+  assert.equal(recommendedBotsForClock(keys, 2000, null, 45)[0], '7');
+  assert.equal(recommendedBotsForClock(keys, 850, null, 30)[0], '3');
+  assert.ok(!recommendedBotsForClock(keys, 1600, {level:12,result:'draw'}, 300).includes('12'));
+  assert.equal(recommendedBotsForClock(keys, 1600, null, 600)[0], '12');
+  assert.equal(recommendedBotsForClock(keys.filter(key => key !== '12'), 1600, null, 720)[0], '4');
 });

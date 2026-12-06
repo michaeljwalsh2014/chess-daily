@@ -86,6 +86,27 @@ export function recommendedBotKeys(available, currentRating, lastGame) {
   return step ? [...named, ...auto] : [...auto, ...named];
 }
 
+export function recommendationClockGroup(seconds) {
+  if (seconds >= 10 && seconds <= 60) return 'bullet';
+  if (seconds > 60 && seconds < 600) return 'short';
+  return 'long';
+}
+
+export function recommendedBotsForClock(available, rating, lastGame, seconds) {
+  const group = recommendationClockGroup(seconds);
+  const matching = group === 'long' ? available : available.filter(key => !['12', '13', '14'].includes(key));
+  const eligible = recommendedBotKeys(matching, rating, lastGame);
+  const baseline = Number.isFinite(rating) && rating > 0 ? rating : 700;
+  const specialists = group === 'bullet' ? [['6', 1700], ['7', 2000]]
+    : group === 'long' ? [['12', recommendationRatings[12]]] : [];
+  const preferred = specialists.filter(([key, strength]) =>
+    matching.includes(key) && Math.abs(strength - baseline) <= 250
+  ).sort((a, b) => Math.abs(a[1] - baseline) - Math.abs(b[1] - baseline))[0]?.[0];
+  if (!preferred) return eligible;
+  return [preferred, ...eligible.filter(key => key !== preferred && key !== '8').slice(0, 1),
+    ...eligible.filter(key => key === '8')];
+}
+
 
 export function quickPlayBotLevel(available, rating, recentGames = [], previousLevel = null) {
   const hasRating = Number.isFinite(rating) && rating > 0;
