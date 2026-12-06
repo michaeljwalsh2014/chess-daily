@@ -5,7 +5,8 @@ import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261206-store-bots';
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261206-store-bots';
 import {recommendedBotKeys, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261206-daily-challenge-rotation';
-import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261205-checklist-confetti';
+import {botNewBadgeUntil} from './bot-newness.js?v=20261206';
+import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261206-monthly-rapid';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -795,17 +796,21 @@ function monthlyBotPage() {
       ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
       <h1>${LEVELS[bot.level].name}</h1>
-      <p><strong>${bot.rating} Elo</strong> · Untimed · No rewards</p>
-      ${quickPlay ? '<p class="fine">Move a white piece to start the game.</p>' : ''}
+      <p><strong>${bot.rating} Elo</strong> · Pro</p>
+      <p class="fine">Win a 10-minute game to check off “Win a rapid game.” Untimed wins don’t count toward that goal.</p>
+      ${quickPlay ? '<p class="fine">Move a white piece to start an untimed game.</p>' : ''}
       ${current ? '<button class="button primary" data-goto="game">Continue game</button>'
         : active ? '<p role="status">Finish or save your current game to play this month’s bot.</p><button class="button secondary" data-goto="game">Continue current game</button>'
         : state.savedMonthlyMatch ? '<button class="button primary" id="start-monthly-bot">Resume saved monthly game</button>'
-        : `<button class="button primary" id="start-monthly-bot">Play ${LEVELS[bot.level].name}</button>`}
+        : `<div class="row wrap">
+          <button class="button primary" id="start-monthly-rapid">Play 10-minute rapid</button>
+          <button class="button secondary" id="start-monthly-bot">Play untimed</button>
+        </div>`}
     </div>
   </section>`;
 }
 
-function startMonthlyBot(restart = false, openingMove = null) {
+function startMonthlyBot(restart = false, openingMove = null, control = '0') {
   if (!hasPlan()) return go('membership');
   if (openingMove && !canQuickPlayMonthlyBot()) return;
   if (state.match && !state.match.result && !(restart && state.match.kind === MONTHLY_GAME)) return;
@@ -817,7 +822,8 @@ function startMonthlyBot(restart = false, openingMove = null) {
   }
   const bot = monthlyBot();
   if (bot.theme) preloadPieces(bot.theme).catch(()=>{});
-  const game = makeMatch(bot.level, '0', {kind: MONTHLY_GAME, monthlyDate: bot.month});
+  const gameControl = restart ? state.match?.control : control;
+  const game = makeMatch(bot.level, gameControl === '10' ? '10' : '0', {kind: MONTHLY_GAME, monthlyDate: bot.month});
   if (openingMove) commitMove(game, openingMove, game.runningSince);
   beginMatch(game);
 }
@@ -949,6 +955,7 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);parkLockedMonthlyGame(restored);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){
 if($('#start-monthly-bot'))$('#start-monthly-bot').onclick=()=>startMonthlyBot();
+if($('#start-monthly-rapid'))$('#start-monthly-rapid').onclick=()=>startMonthlyBot(false,null,'10');
 const redeemButton = $('[data-buy-streak-redeem]');
 if (redeemButton) redeemButton.onclick = async () => {
   redeemButton.disabled = true;
@@ -1052,12 +1059,6 @@ function recordGame(c=match(),ended=false){
   state.games||=[];
   state.games.push(record);
   m.recorded=true;
-  if(m.kind===MONTHLY_GAME){
-    save();
-    if(!ended&&result==='win'&&m.level===SANTA_LEVEL&&view==='game')startSantaCelebration(m);
-    return;
-  }
-
   // Award from the same result shown in history, before optional bot learning.
   if(!ended&&record.kind==='endgame'&&result==='win'){
     state.endgamesDone||=[];
@@ -1068,6 +1069,10 @@ function recordGame(c=match(),ended=false){
   }
   save();
 
+  if(m.kind===MONTHLY_GAME){
+    if(!ended&&result==='win'&&m.level===SANTA_LEVEL&&view==='game')startSantaCelebration(m);
+    return;
+  }
   if(!ended&&record.kind==='daily-challenge'&&result==='win')payChallenge(record);
   if(!ended&&record.kind!=='power-up'&&['win','loss','draw'].includes(result)){
     state.megalodonLearning=learnGame(state.megalodonLearning,{moves:record.moves,fen:record.fen,result,side:'both'});
@@ -1248,10 +1253,17 @@ function botOptions(control, selected, arena = false) {
   }).join('');
 }
 function refreshBotSelect(select,control,allBots=false,reset=false){if(!select)return;const wanted=select.value,allowed=availableBotKeys(control,allBots),next=!reset&&allowed.includes(wanted)?wanted:allowed[0];select.innerHTML=botOptions(control,next,allBots);updateBotPicker(select);if(select.id==='game-level'&&wanted!==select.value)updateGameSetupPreview(select.value)}
-const newBotsUntil=Date.parse('2026-11-17T20:05:50Z');function isNewBot(level){const key=String(level);return (newestBotKeys.includes(key)&&rewardDate()<'2026-12-12')||(key==='19'&&Date.now()<Date.parse('2026-12-03T00:00:00-06:00'))||Date.now()<newBotsUntil&&['9','10','11'].includes(key)||Date.now()<Date.parse('2026-11-30T23:59:59-06:00')&&['15','16','17','18'].includes(key)}function newBadge(level){return isNewBot(level)?'<span class="new-badge">NEW</span>':''}function botBadges(level){return (['12','13','14'].includes(String(level))?'<span class="new-badge">EXPERIMENTAL</span>'+(Date.now()<Date.parse('2026-11-17T23:55:32Z')?'<span class="new-badge">NEW</span>':''):newBadge(level))+(isEasyExclusive(level)?'<span class="new-badge">EASY EXCLUSIVE</span>':'')}
+function newBadge(level) {
+  const expires = botNewBadgeUntil(level);
+  return expires == null ? '' : `<span class="new-badge" data-new-badge-until="${expires}">NEW</span>`;
+}
+function botBadges(level) {
+  return (['12','13','14'].includes(String(level)) ? '<span class="new-badge">EXPERIMENTAL</span>' : '') +
+    newBadge(level) + (isEasyExclusive(level) ? '<span class="new-badge">EASY EXCLUSIVE</span>' : '');
+}
 function refreshArenaBotChoices(control){const white=$('#arena-white'),black=$('#arena-black');if(!white||!black)return;refreshBotSelect(white,control,true);refreshBotSelect(black,control,true);if(white.value===black.value){const alternative=[...black.options].find(option=>option.value!==white.value);if(alternative)black.value=alternative.value}updateBotPicker(white);updateBotPicker(black)}
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
-function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):['time-control','arena-control'].includes(select.id)&&['30s','custom'].includes(value)&&Date.now()<Date.parse('2026-11-16T20:15:43Z')?'<span class="new-badge">NEW</span>':''}
+function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):''}
 const pickerSnapshots=new WeakMap();
 function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent||''));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
 const boundBotPickers=new WeakSet();
@@ -2128,7 +2140,15 @@ window.addEventListener('blur', () => {
 });
 
 let displayedRewardDay = rewardDate();
+function clearExpiredNewBadges() {
+  const now = Date.now();
+  for (const badge of $$('[data-new-badge-until]')) {
+    if (now >= Number(badge.dataset.newBadgeUntil)) badge.remove();
+  }
+}
+document.addEventListener('visibilitychange', clearExpiredNewBadges);
 setInterval(() => {
+  clearExpiredNewBadges();
   const date = rewardDate();
   if (date === displayedRewardDay) return;
   const monthChanged = date.slice(0, 7) !== displayedRewardDay.slice(0, 7);

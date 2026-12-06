@@ -6,3 +6,5 @@ For each player-facing release, update `dist/release-notes.json` in the same rel
 - More player-facing changes that same day: update that one day's list, group related changes, and increment the revision so players can see the new information. Keep it short.
 - Days with no player-facing changes: leave the file alone. Tests, docs, and other internal-only changes do not get announcements. Prior notes stay in Git history, not in the popup.
 - Before an approved GitHub Pages release, run `node --test tests/*.test.mjs`. Verify the live note matches the release.
+
+- When featuring a new bot with a blue NEW badge, register its first public release time (UTC) in `dist/bot-newness.js`. The badge expires 48 hours later without changing access, ownership, or Store availability. Never reset that time on unrelated deployments.

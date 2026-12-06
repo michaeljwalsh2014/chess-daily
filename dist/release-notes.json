@@ -1,8 +1,10 @@
 {
   "date": "2026-12-06",
-  "revision": 2,
+  "revision": 3,
   "items": [
     "New Store bots. Glowgill (950 Elo) costs 8 coins, Snapclaw (1,350 Elo) costs 11, and Riptide Ray (1,750 Elo) costs 15. Each has a themed board and piece set.",
-    "Beat the Bot: Easier, Normal, and Harder each get a different opponent at midnight Central. Retrying during the day keeps the same bot."
+    "Beat the Bot: Easier, Normal, and Harder each get a different opponent at midnight Central. Retrying during the day keeps the same bot.",
+    "Bot of the Month: Play untimed or choose 10-minute rapid. A win in the timed mode checks off “Win a rapid game.”",
+    "Blue NEW badges on bots disappear 48 hours after release. The bots stay available as before."
   ]
 }

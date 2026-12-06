@@ -44,6 +44,31 @@ export async function monthlyBotFlow() {
     rated:ratedGames(), backupValid:validBackup(state,new Set()),
   };
 }
+export function monthlyRapidFlow() {
+  state=normalize(null);
+  globalThis.window={scrollTo(){}};
+  inviteMembership=true;
+  view=MONTHLY_GAME;
+  const page=monthlyBotPage();
+  startMonthlyBot(false,null,'10');
+  const first=state.match;
+  const initialClock={...first.clock};
+  commitMove(first,'e4');
+  startMonthlyBot(true);
+  const restarted=state.match;
+  const restartClock={...restarted.clock};
+  for(const move of ['e4','f6','d4','g5','Qh5#']) commitMove(restarted,move);
+  recordGame();
+  recordGame();
+  const checked=todayGoals(state,dailyChecklistKey()).rapid;
+  const day=dailyChecklistKey();
+  delete state.checks[day].rapid;
+  state.dailyActivity=null;
+  restoreChecklist();
+  inviteMembership=false;
+  return {page,first,restarted,initialClock,restartClock,checked,recovered:todayGoals(state,day).rapid,
+    games:state.games,rated:ratedGames()};
+}
 export function resignationFlow(){state=normalize(null);state.match={moves:['e4'],level:2,paused:true,clock:{w:600,b:600},turn:'b'};resignGame();resignGame();return state;}export function challengeFlow(puzzles){state=normalize(null);state.coach=newCoach(800);state.profile={goal:1500};bank=puzzles;puzzleMap=new Map(bank.map(p=>[p.id,p]));toast=()=>{};adjustChallenge(100);const target=trainingCoach().target;const choices=Object.keys(SKILLS).map(k=>chooseTrainingPuzzle(k));selectedSkill='checkmates';beginSession();let p=puzzleMap.get(state.active.puzzle.id);for(let i=0;i<p.moves.length;i+=2){submitMove(uci(p.moves[i]));if(state.active.puzzle.done)break;}return {target,choices,next:trainingCoach().target};}export function run(p,moves=p.moves){replayStep=null;state=normalize(null);state.coach=newCoach(800);puzzleMap=new Map([[p.id,p]]);state.active={skill:p.skill,results:[],puzzle:{id:p.id,cursor:0,seconds:10,mistakes:[],hints:0,done:false,moves:[],targetBefore:950}};for(let i=0;i<moves.length;i+=2){submitMove(uci(moves[i]));if(state.active.puzzle.done)break;}return state.active;}export function practiceEndgame(id,moves,replies,attempt=[]){
   state=normalize(null);
   endgameDemo={id,phase:'try',attempt:[...attempt]};
@@ -130,7 +155,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -279,4 +304,22 @@ test('monthly Quick Play starts the monthly game with the first move and respect
     assert.doesNotMatch(page, /data-square=/);
     assert.equal(match, beforeMove);
   }
+});
+
+test('monthly rapid starts and restarts with two ten-minute clocks and credits a win', t=>{
+  const previousWindow=globalThis.window;
+  t.after(()=>{globalThis.window=previousWindow;});
+  const {page,first,restarted,initialClock,restartClock,checked,recovered,games,rated}=monthlyRapidFlow();
+  assert.match(page,/Play 10-minute rapid/);
+  assert.match(page,/Play untimed/);
+  assert.equal(first.control,'10');
+  assert.equal(restarted.control,'10');
+  assert.deepEqual(initialClock,{w:600,b:600});
+  assert.deepEqual(restartClock,{w:600,b:600});
+  assert.equal(checked,true);
+  assert.equal(recovered,true);
+  assert.equal(games.length,1);
+  assert.equal(games[0].kind,'monthly-bot');
+  assert.equal(games[0].result,'win');
+  assert.deepEqual(rated,[]);
 });
