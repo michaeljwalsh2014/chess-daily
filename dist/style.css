@@ -1200,3 +1200,47 @@ body.layout-iphone .settings-tabs [role="tab"] {
 
 body:not(.layout-computer) .board-user-arrows,
 body:not(.layout-computer) .computer-annotation-only { display: none; }
+
+@media (min-width: 1000px) {
+  body.layout-computer #content:has(> :is(.lesson-room, .endgame-demo-room)) {
+    padding-top: 18px;
+  }
+
+  body.layout-computer :is(.lesson-room, .endgame-demo-room) {
+    display: grid;
+    grid-template-columns: minmax(0, min(clamp(540px, calc(100dvh - 170px), 900px), 68%)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 20px clamp(24px, 3vw, 48px);
+    align-items: start;
+  }
+
+  body.layout-computer :is(.lesson-room, .endgame-demo-room) > .training-layout {
+    display: contents;
+  }
+
+  body.layout-computer :is(.lesson-room, .endgame-demo-room) > .intro {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  body.layout-computer :is(.lesson-room, .endgame-demo-room) .training-layout > .board-panel {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  body.layout-computer :is(.lesson-room, .endgame-demo-room) .board-panel > .board {
+    max-width: none;
+  }
+
+  body.layout-computer :is(.lesson-room, .endgame-demo-room) .training-layout > .panel {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+}
