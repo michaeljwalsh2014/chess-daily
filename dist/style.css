@@ -1185,3 +1185,8 @@ body.layout-iphone .settings-tabs [role="tab"] {
   .santa-cookie-whole { visibility: hidden; }
   .santa-cookie-bitten { visibility: visible; }
 }
+
+:is(.game-board,.game-setup-preview)[data-bot-board=lantern-deep]{--bot-light:#a3cad0;--bot-dark:#234855}
+:is(.game-board,.game-setup-preview)[data-bot-board=crab-reef]{--bot-light:#f6dfb2;--bot-dark:#a35342}
+:is(.game-board,.game-setup-preview)[data-bot-board=riptide]{--bot-light:#c5e5e6;--bot-dark:#446d91}
+:is(.game-board,.game-setup-preview)[data-bot-board=lantern-deep] .piece-img{filter:drop-shadow(0 0 3px #83f9c7a0)}

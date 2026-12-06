@@ -4,6 +4,9 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   20:{name:'Ghostfin',depth:5,budget:1250,delay:280,boardTheme:'ghost-reef',boardName:'Ghost Reef'},
   21:{name:'Inkstrike',depth:8,budget:1900,delay:220,elo:1500,engine:'stockfish',boardTheme:'ink-cloud',boardName:'Ink Cloud'},
   22:{name:'Tidebreaker',depth:12,budget:2700,delay:200,elo:1850,engine:'stockfish',boardTheme:'storm-tide',boardName:'Storm Tide'},
+  24:{name:'Glowgill',depth:4,budget:780,delay:300,elo:950,boardTheme:'lantern-deep',boardName:'Lantern Deep'},
+  25:{name:'Snapclaw',depth:6,budget:1300,delay:300,elo:1350,boardTheme:'crab-reef',boardName:'Crab Reef'},
+  26:{name:'Riptide Ray',depth:9,budget:2100,delay:300,elo:1750,boardTheme:'riptide',boardName:'Riptide'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};

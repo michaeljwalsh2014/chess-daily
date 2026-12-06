@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261205-santa';
+import { LEVELS } from './game-core.js?v=20261206-store-bots';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -295,6 +295,13 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     if (openingChoices.length > 1) {
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
+  }
+  if ([25, 26].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
+    const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
+    const preferred = close.find(root => level === 25
+      ? root.san.includes('x') || /^R[a-h]/.test(root.san)
+      : /^[abgh]/.test(root.move.to));
+    if (preferred) selected = preferred;
   }
   const chosenRoot = chosen == null ? null : completedRoots.find(root => root.san === chosen || root.code === chosen);
   const actualScore = chosenRoot?.score ?? best.score;

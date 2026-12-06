@@ -16,9 +16,16 @@ test('the shared daily lineup resets at Central midnight', () => {
   assert.notDeepEqual(lineup('2026-12-05'), lineup(launch));
   const newAndExisting = [[19, 12], [16, 15], [17, 15], [20, 10], [21, 13], [22, 15]];
   assert.deepEqual(lineup('2026-12-05').offers, newAndExisting);
-  assert.deepEqual(lineup('2026-12-06').offers, newAndExisting);
-  assert.deepEqual(lineup('2026-12-07').offers, newAndExisting.slice(2));
-  assert.deepEqual(lineup('2026-12-08').offers, newAndExisting.slice(2));
+  const newOffers = [[24, 8], [25, 11], [26, 15]];
+  assert.deepEqual(lineup('2026-12-06').offers, [...newAndExisting, ...newOffers]);
+  assert.deepEqual(lineup('2026-12-07').offers, [...newAndExisting.slice(2), ...newOffers]);
+  for (const [level, price] of newOffers) {
+    const wallet = newWallet();
+    wallet.entries.push({kind:'test', coins:price});
+    assert.equal(buyBot(wallet, {level, date:'2026-12-06'}), true);
+    assert.deepEqual(wallet.owned, [level]);
+    assert.equal(balance(wallet), 0);
+  }
 });
 
 test('a loss allows another attempt but the first win pays only once per date', () => {

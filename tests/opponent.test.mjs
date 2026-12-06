@@ -112,3 +112,14 @@ test('Stockfish opponents request their configured engine strengths', async()=>{
     assert.ok(commands.includes('setoption name UCI_Elo value '+elo));
   }
 });
+
+test('the three new store bots return legal replies', () => {
+  for (const level of [24, 25, 26]) {
+    const board = new Chess();
+    board.move('e4');
+    self.onmessage({data:{id:level, fen:board.fen(), level, budget:100}});
+    assert.equal(reply.id, level);
+    assert.equal(reply.error, undefined);
+    assert.ok(board.move(reply.move));
+  }
+});
