@@ -124,6 +124,27 @@ export function practiceGoalFlow(puzzles) {
     return {prompts,pendingTimer,puzzleGoal,puzzlePage,exitView,skillPage,level,match:state.match};
   } finally { delete globalThis.window; }
 }
+export function storeOwnershipFlow(){
+  const wallet=newWallet(),date=rewardDate();
+  wallet.entries.push({kind:'streak',date,coins:100});
+  const read=readWallet,previousPlan=inviteMembership;
+  readWallet=()=>wallet;
+  inviteMembership=false;
+  try {
+    const first=storePage();
+    const offered=lineup(date).offers.filter(([level])=>!FREE_BOTS.includes(level));
+    const level=offered[0][0], other=offered[1][0];
+    const boughtBot=buyBot(wallet,{level,date});
+    const boughtClock=buyUnlock(wallet,{id:'custom_clocks',date});
+    const free=storePage(),botUsable=playableBot(level);
+    inviteMembership=true;
+    const boughtTheme=buyUnlock(wallet,{id:'haunted_reef',date,membership:true});
+    const pro=storePage(),themeUsable=allowedThemes(pieceThemes,FREE_PIECES)['ghost-reef'];
+    return {first,free,pro,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable};
+  } finally {
+    readWallet=read;inviteMembership=previousPlan;
+  }
+}
 export function boardFocusFlow(){
   state=normalize(null);state.profile={startRating:900,goal:1500};
   view='dashboard';boardFocus=false;
@@ -229,7 +250,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -441,4 +462,18 @@ test('full screen follows Home quick play and neither it nor move history can ab
   assert.equal(r.latest,null);
   assert.equal(r.sameGame,true);
   assert.deepEqual(r.moves,['e4']);
+});
+
+test('the Store removes purchased bots, clock unlocks, and themes without removing their access',()=>{
+  const r=storeOwnershipFlow();
+  assert.ok(r.boughtBot&&r.boughtClock&&r.boughtTheme);
+  assert.match(r.first,new RegExp('data-buy-bot="'+r.level+'"'));
+  assert.doesNotMatch(r.free,new RegExp('data-buy-bot="'+r.level+'"'));
+  assert.match(r.free,new RegExp('data-buy-bot="'+r.other+'"'));
+  assert.match(r.first,/data-buy-unlock="custom_clocks"/);
+  assert.doesNotMatch(r.free,/Custom time control|Your unlocked bots/);
+  assert.match(r.free,/data-buy-streak-redeem/);
+  assert.doesNotMatch(r.pro,/Haunted Reef/);
+  assert.match(r.pro,/Puffer Fort/);
+  assert.ok(r.botUsable&&r.themeUsable);
 });

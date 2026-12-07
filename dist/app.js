@@ -796,17 +796,13 @@ function rematchOfferHTML(wallet, date) {
     </section>`;
 }
 
-function storeUnlockHTML(id, offer, wallet, coins) {
-  const owned = ownsUnlock(wallet, id);
+function storeUnlockHTML(id, offer, coins) {
   const preview = offer.theme ? `<div class="store-theme-preview" data-store-theme="${offer.theme}" aria-hidden="true">
     <span><img src="${pieceURL(offer.theme,'b','n')}" alt=""></span>
     <span><img src="${pieceURL(offer.theme,'w','n')}" alt=""></span>
   </div>` : '';
   return `<section class="panel section-space row wrap ${offer.theme?'store-theme-card':''}">${preview}<div><h2>${offer.name}</h2><p>${offer.description ?? 'Matching board and pieces to equip in Settings.'}</p><p>${offer.price} coins · One-time unlock</p></div>
-    ${owned && id === 'victory_effects'
-      ? '<button class="button secondary" id="configure-victory-effects">Set up Victory FX</button>'
-      : owned && offer.theme ? '<button class="button secondary" data-configure-store-theme>Owned · Open Settings</button>'
-      : `<button class="button primary" data-buy-unlock="${id}" ${owned || coins < offer.price ? 'disabled' : ''}>${owned ? 'Owned' : coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button>`}</section>`;
+    <button class="button primary" data-buy-unlock="${id}" ${coins < offer.price ? 'disabled' : ''}>${coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button></section>`;
 }
 
 function dynamiteOfferHTML(wallet) {
@@ -824,6 +820,12 @@ function storePage() {
   const redeems = streakRedeemCount(wallet);
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
+  const pro = hasPlan();
+  const availableUnlocks = Object.entries(STORE_UNLOCKS)
+    .filter(([id, offer]) => !!offer.proOnly === pro && !ownsUnlock(wallet, id))
+    .map(([id, offer]) => storeUnlockHTML(id, offer, coins)).join('');
+  const botOffers = pro ? [] : lineup(date).offers.filter(([level]) =>
+    !wallet.owned.includes(level) && !FREE_BOTS.includes(level));
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     ${rematchOfferHTML(wallet, date)}
     ${dynamiteOfferHTML(wallet)}
@@ -832,22 +834,16 @@ function storePage() {
       <p>${STREAK_REDEEM_PRICE} coins each · ${redeems} of ${STREAK_REDEEM_LIMIT} available</p></div>
       <button type="button" class="button primary" data-buy-streak-redeem ${redeemFull || coins < STREAK_REDEEM_PRICE ? 'disabled' : ''}>${redeemFull ? 'Limit reached' : coins < STREAK_REDEEM_PRICE ? 'Not enough coins' : 'Buy for '+STREAK_REDEEM_PRICE+' coins'}</button>
     </section>
-    ${hasPlan() ? `<h2 class="section-space">Pro Extras</h2><div class="pro-store-grid">${Object.entries(STORE_UNLOCKS)
-      .filter(([, offer]) => offer.proOnly)
-      .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}</div>` : Object.entries(STORE_UNLOCKS)
-      .filter(([, offer]) => !offer.proOnly)
-      .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}
-    ${hasPlan() ? '' : lineup(date).offers.map(([level, price]) => {
-      const owned = wallet.owned.includes(level);
-      const included = FREE_BOTS.includes(level);
+    ${pro && availableUnlocks ? `<h2 class="section-space">Pro Extras</h2><div class="pro-store-grid">${availableUnlocks}</div>` : availableUnlocks}
+    ${botOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
       return `<section class="panel section-space row wrap"><div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${price} coins${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
         ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board appears during matches against this bot.</p>` : ''}
         ${daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
-        <button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${owned || included || coins < price ? 'disabled' : ''}>${owned ? 'Owned' : included ? 'Included in your plan' : coins < price ? 'Not enough coins' : 'Unlock bot'}</button></section>`;
+        <button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button></section>`;
     }).join('')}
-    ${!hasPlan() && wallet.owned.length ? `<section class="panel section-space"><h2>Your unlocked bots</h2><p>${wallet.owned.map(level => LEVELS[level]?.name).filter(Boolean).join(', ')}</p><button class="button secondary" data-goto="game">Play</button></section>` : ''}</div>`;
+    </div>`;
 }
 
 let challengeDifficulty = 'normal';
@@ -1101,8 +1097,6 @@ if (dynamiteOffer) dynamiteOffer.onclick = async () => {
   } catch { toast('Your browser could not save this purchase.'); }
   if (view === 'store') render();
 };
-$$('[data-configure-store-theme]').forEach(button=>button.onclick=()=>openGameSettings('pieces'));
-if ($('#configure-victory-effects')) $('#configure-victory-effects').onclick = () => openGameSettings('victory');
 $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
   const id = button.dataset.buyUnlock, offer = STORE_UNLOCKS[id];
   button.disabled = true;

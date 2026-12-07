@@ -1302,12 +1302,26 @@ body:is([data-board-theme=puffer-fort], [data-board-theme=crab-reef], [data-boar
 .store-theme-preview span + span { background: var(--bot-dark); }
 .store-theme-preview img { width: 82%; height: 82%; object-fit: contain; }
 
-/* Portrait tablets: keep the Home actions beside the board, not below the streak. */
+/* Portrait tablets: give the board more width and use the area below for the streak. */
 @media (orientation: portrait) {
-  body.layout-ipad.board-home-active .board-home-heading { grid-area: 1 / 1 / 2 / -1; }
-  body.layout-ipad.board-home-active .board-home-board { grid-area: 2 / 1 / 4 / 2; }
-  body.layout-ipad.board-home-active .board-home-actions { grid-area: 2 / 2 / 3 / 3; }
-  body.layout-ipad.board-home-active .board-home-layout .daily-streak { grid-area: 3 / 2 / 4 / 3; }
+  body.layout-ipad.board-home-active .board-home-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(224px, 29vw, 320px);
+    gap: 16px 18px;
+  }
+  body.layout-ipad.board-home-active .board-home-heading {
+    grid-area: 1 / 1 / 2 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 18px;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  body.layout-ipad.board-home-active .board-home-heading > div { grid-row: span 2; }
+  body.layout-ipad.board-home-active .board-home-board { grid-area: 2 / 1 / 3 / 2; width: min(100%, 680px); }
+  body.layout-ipad.board-home-active .board-home-actions { grid-area: 2 / 2 / 4 / 3; }
+  body.layout-ipad.board-home-active .board-home-layout .daily-streak { grid-area: 3 / 1 / 4 / 2; }
+  body.layout-ipad.board-home-active .board-home-actions { padding: clamp(12px, 2vw, 18px); }
+  body.layout-ipad.board-home-active .board-home-checklist { grid-template-columns: minmax(0, 1fr); }
 
   /* Stack the live board and controls in portrait; landscape keeps its side panel. */
   body.layout-ipad.ipad-game #content { overflow-y: auto; }
