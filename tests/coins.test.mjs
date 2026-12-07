@@ -18,7 +18,16 @@ test('the shared daily lineup resets at Central midnight', () => {
   assert.deepEqual(lineup('2026-12-05').offers, newAndExisting);
   const newOffers = [[24, 8], [25, 11], [26, 15]];
   assert.deepEqual(lineup('2026-12-06').offers, [...newAndExisting, ...newOffers]);
-  assert.deepEqual(lineup('2026-12-07').offers, [...newAndExisting.slice(2), ...newOffers]);
+  const decemberSeven = [[27, 7], [28, 12], [29, 17]];
+  assert.deepEqual(lineup('2026-12-07').offers, [...newAndExisting.slice(2), ...newOffers, ...decemberSeven]);
+  for (const [level, price] of decemberSeven) {
+    const wallet = newWallet();
+    wallet.entries.push({kind:'test', coins:price});
+    assert.equal(buyBot(wallet, {level, date:'2026-12-06'}), false);
+    assert.equal(buyBot(wallet, {level, date:'2026-12-07'}), true);
+    assert.deepEqual(wallet.owned, [level]);
+    assert.equal(balance(wallet), 0);
+  }
   for (const [level, price] of newOffers) {
     const wallet = newWallet();
     wallet.entries.push({kind:'test', coins:price});

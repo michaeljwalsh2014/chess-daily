@@ -1,6 +1,7 @@
 // Author-picked lineups use the shared America/Chicago date and LEVELS IDs.
 const newBotOffers = [[20, 10], [21, 13], [22, 15]];
 const decemberSixOffers = [[24, 8], [25, 11], [26, 15]];
+const decemberSevenOffers = [[27, 7], [28, 12], [29, 17]];
 const permanentOffers = [[17, 15], ...newBotOffers];
 export const BOT_OFFER_EXPIRATIONS = { 19: '2026-12-07', 16: '2026-12-07' };
 const temporaryOffers = [[19, 12], [16, 15]];
@@ -26,7 +27,8 @@ export function lineup(date = rewardDate()) {
   const available = [...temporaryOffers.filter(([level]) => date < BOT_OFFER_EXPIRATIONS[level]), ...permanentOffers];
   return {
     challenge: challenges[offset % challenges.length],
-    offers: date >= '2026-12-06' ? [...available, ...decemberSixOffers] : available,
+    offers: [...available, ...(date >= '2026-12-06' ? decemberSixOffers : []),
+      ...(date >= '2026-12-07' ? decemberSevenOffers : [])],
     ...DAILY_LINEUPS[date],
   };
 }

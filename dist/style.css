@@ -1259,3 +1259,7 @@ body.layout-computer .puzzle-goal-actions .button{min-height:48px;padding:10px 1
 .streak-redeem-summary{display:flex;align-items:center;gap:clamp(9px,2vw,16px);min-width:0}
 .streak-redeem-summary p{margin-bottom:0}
 .streak-redeem-icon{width:clamp(44px,10vw,58px);height:auto;flex:none}
+
+:is(.game-board,.game-setup-preview)[data-bot-board=puffer-fort]{--bot-light:#e6dcb8;--bot-dark:#477971}
+:is(.game-board,.game-setup-preview)[data-bot-board=kelp-forest]{--bot-light:#b6d5ad;--bot-dark:#2b6253}
+:is(.game-board,.game-setup-preview)[data-bot-board=dark-coral]{--bot-light:#bca1bc;--bot-dark:#462d54}
