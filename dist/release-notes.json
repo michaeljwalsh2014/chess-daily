@@ -1,11 +1,12 @@
 {
   "date": "2026-12-07",
-  "revision": 5,
+  "revision": 6,
   "items": [
     "Beat the Bot wins now count toward your daily rapid-win goal.",
     "After three puzzles, the bot shortcut opens the opponent it shows and is bigger on computers.",
     "Streak history switches between days, months, and years again. Streak redeems have a new potion icon.",
     "New in the Store: Puffguard (800 Elo, 7 coins), Kelpstrike (1,450 Elo, 12 coins), and Shellshock (2,000 Elo, 17 coins). Each has its own board and pieces.",
-    "You can activate Pro in a new browser using a shared invite link."
+    "You can activate Pro in a new browser using a shared invite link.",
+    "The Pro Store has nine new board and piece packs to buy with coins, including North Pole and Dark Coral."
   ]
 }

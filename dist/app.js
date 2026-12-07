@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261207-store-bots';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261207-store-bots';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261207-pro-theme-packs';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261207-store-bots';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil} from './bot-newness.js?v=20261206';
@@ -32,10 +32,12 @@ const fmt=n=>Number(n).toLocaleString('en-US'), duration=n=>Math.floor(n/60)+':'
 const names={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},glyph={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
 const tasks=[['puzzles','Solve three puzzles','10 min'],['rapid','Win a rapid game','15 + 10'],['review','Review one game','10 min'],['lesson','Learn one skill','10 min'],['endgame','Practice an endgame','10 min']];
 let puzzleAdvanceTimer=null,puzzleAdvanceCount=3;
+const storeThemes = Object.entries(STORE_UNLOCKS).filter(([, offer]) => offer.theme);
+const isStoreTheme = key => storeThemes.some(([, offer]) => offer.theme === key);
 const boardThemes={classic:'Classic',green:'Green',blue:'Ocean Blue',slate:'Slate',walnut:'Walnut',sandstone:'Sandstone',forest:'Forest'};
 let appearanceMode='system';try{const saved=localStorage.getItem('chess-appearance');if(['system','light','dark'].includes(saved))appearanceMode=saved}catch{}
 const pieceThemes={classic:'Classic',wood:'Wood',tournament:'Tournament',glass:'Glass',marble:'Marble',castle:'Castle Guard'};
-let pieceTheme='classic';try{const saved=localStorage.getItem('chess-piece-theme');if(pieceThemes[saved]||saved==='ghost-reef')pieceTheme=saved}catch{}
+let pieceTheme='classic';try{const saved=localStorage.getItem('chess-piece-theme');if(pieceThemes[saved]||isStoreTheme(saved))pieceTheme=saved}catch{}
 const botListLabels = {
   recommended: 'Recommended', easy: 'Easy', advanced: 'Advanced',
   master: 'Master', new: 'New bots', all: 'All bots',
@@ -58,7 +60,7 @@ function reviewMode() {
   return Object.hasOwn(reviewModes, state.reviewMode) ? state.reviewMode : 'normal';
 }
 let premovesEnabled=true;try{premovesEnabled=localStorage.getItem('chess-premoves')!=='off'}catch{}
-let boardTheme='green';try{const saved=localStorage.getItem('chess-board-theme');if(boardThemes[saved]||saved==='ghost-reef')boardTheme=saved}catch{}
+let boardTheme='green';try{const saved=localStorage.getItem('chess-board-theme');if(boardThemes[saved]||isStoreTheme(saved))boardTheme=saved}catch{}
 let lessonState=null,lessonTimer=null;
 const GUIDED_LESSONS=[{id:'rook-box',title:'Checkmate with a rook',intro:'Use your rook and king together to trap the king at the edge.'},{id:'queen-box',title:'Checkmate with a queen',intro:'Use the queen to limit escape squares, with help from your king.'},{id:'two-bishops',title:'Checkmate with two bishops',intro:'Coordinate both bishops with your king to cover the escape squares.'},{id:'pawn-race',title:'Promote a pawn',intro:'Guide a pawn to the last rank and turn it into a queen.'},{"id": "two-rooks", "title": "Checkmate with two rooks", "intro": "Use your rooks like a ladder: cut off escape squares and finish along the edge."},{"id": "connected-pawns", "title": "Advance connected passed pawns", "intro": "Support two neighboring pawns with your king and help them promote together."},{"id": "queen-vs-pawn", "title": "Stop a pawn with your queen", "intro": "Use checks and your king to stop a dangerous pawn, then finish with checkmate."},{"id": "rook-and-pawn", "title": "Support a passed pawn with a rook", "intro": "Cut off the enemy king with your rook while your pawn advances safely."},{"id": "outside-passer", "title": "Win with an outside passed pawn", "intro": "Use a pawn far from the enemy king to win the promotion race."},{"id": "back-rank-mate", "title": "Spot a back-rank checkmate", "intro": "Look for a king trapped behind its own pawns, then bring your rook to the back rank."}];
 GUIDED_LESSONS.push(...EXTRA_SKILLS.sort((a,b)=>a.rating-b.rating));
@@ -397,7 +399,7 @@ function advancePuzzle(){stopPuzzleAdvance();puzzleAdvanceCount=3;if(view!=='tra
 function ensurePuzzleAdvance(){const done=view==='training'&&state.active?.stage==='puzzles'&&state.active.puzzle?.done;if(!done||puzzleGoalChoicePending()||puzzleReplayInProgress(state.active.puzzle)){stopPuzzleAdvance();return}if(puzzleAdvanceTimer||paused)return;if(puzzleDelaySeconds===0){puzzleAdvanceTimer=setTimeout(advancePuzzle,0);return}puzzleAdvanceCount=puzzleDelaySeconds;puzzleAdvanceTimer=setInterval(()=>{if(view!=='training'||!state.active?.puzzle?.done){stopPuzzleAdvance();return}if(paused)return;if(puzzleAdvanceCount<=1){advancePuzzle();return}puzzleAdvanceCount--;render()},1000)}
 function activeGame(){const p=state.active?.puzzle;if(!p)return null;const data=puzzleMap.get(p.id),game=new Chess(data.fen);const line=p.solution||(p.alternative?[p.alternative]:data.moves);const limit=replayStep??(p.done?line.length:p.cursor);for(const m of line.slice(0,limit))game.move(uci(m));if(p.preview&&!p.done&&replayStep==null)game.move(p.preview);return game}
 const uci=m=>({from:m.slice(0,2),to:m.slice(2,4),...(m[4]?{promotion:m[4]}:{})});
-function boardHTML(game,{interactive=false,black=false,last=null,hint=null,staticBoard=false,premoves=[],pieceImage=(color,type)=>pieceURL(effectivePieceTheme(),color,type)}={}){let files=black?'hgfedcba':'abcdefgh',ranks=black?'12345678':'87654321',legals=interactive&&selectedSquare?game.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];return `<div class="board" data-fen="${esc(game.fen())}" data-before="${esc(last?.before||'')}" data-from="${esc(last?.from||'')}" data-to="${esc(last?.to||'')}" data-flags="${esc(last?.flags||'')}" role="group" aria-label="Chessboard. ${game.turn()==='w'?'White':'Black'} to move.">${[...ranks].flatMap((r,ri)=>[...files].map((f,fi)=>{let sq=f+r,p=game.get(sq),dark=game.squareColor(sq)==='dark',isLast=last&&(sq===last.from||sq===last.to),isQueuedDestination=premoves.some(move=>move.to===sq),label=`${sq}${p?', '+(p.color==='w'?'White':'Black')+' '+names[p.type]:', empty'}${isQueuedDestination?', premove destination':''}${selectedSquare===sq?', selected':''}`;return `<button class="square ${dark?'dark':''} ${isLast?'last':''} ${premoves.some(move=>[move.from,move.to].includes(sq))?'premove':''} ${isQueuedDestination?'premove-destination':''} ${selectedSquare===sq&&interactive?'selected':''} ${hint&&(hint===sq||hint.slice(0,2)===sq||hint.slice(2,4)===sq)?'hint':''}" ${interactive?`data-square="${sq}"`:''} aria-label="${label}" ${staticBoard?'tabindex="-1"':''}>${p?`<img class="piece-img" src="${pieceImage(p.color,p.type)}" alt="" draggable="false">`:''}${legals.includes(sq)?'<span class="legal-dot" aria-hidden="true"></span>':''}${fi===0||ri===7?`<span class="coord" aria-hidden="true">${fi===0?r:''}${ri===7?f:''}</span>`:''}</button>`})).join('')}</div>`}
+function boardHTML(game,{interactive=false,black=false,last=null,hint=null,staticBoard=false,premoves=[],pieceImage}={}){if(!pieceImage){const theme=effectivePieceTheme();pieceImage=(color,type)=>pieceURL(theme,color,type)}let files=black?'hgfedcba':'abcdefgh',ranks=black?'12345678':'87654321',legals=interactive&&selectedSquare?game.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];return `<div class="board" data-fen="${esc(game.fen())}" data-before="${esc(last?.before||'')}" data-from="${esc(last?.from||'')}" data-to="${esc(last?.to||'')}" data-flags="${esc(last?.flags||'')}" role="group" aria-label="Chessboard. ${game.turn()==='w'?'White':'Black'} to move.">${[...ranks].flatMap((r,ri)=>[...files].map((f,fi)=>{let sq=f+r,p=game.get(sq),dark=game.squareColor(sq)==='dark',isLast=last&&(sq===last.from||sq===last.to),isQueuedDestination=premoves.some(move=>move.to===sq),label=`${sq}${p?', '+(p.color==='w'?'White':'Black')+' '+names[p.type]:', empty'}${isQueuedDestination?', premove destination':''}${selectedSquare===sq?', selected':''}`;return `<button class="square ${dark?'dark':''} ${isLast?'last':''} ${premoves.some(move=>[move.from,move.to].includes(sq))?'premove':''} ${isQueuedDestination?'premove-destination':''} ${selectedSquare===sq&&interactive?'selected':''} ${hint&&(hint===sq||hint.slice(0,2)===sq||hint.slice(2,4)===sq)?'hint':''}" ${interactive?`data-square="${sq}"`:''} aria-label="${label}" ${staticBoard?'tabindex="-1"':''}>${p?`<img class="piece-img" src="${pieceImage(p.color,p.type)}" alt="" draggable="false">`:''}${legals.includes(sq)?'<span class="legal-dot" aria-hidden="true"></span>':''}${fi===0||ri===7?`<span class="coord" aria-hidden="true">${fi===0?r:''}${ri===7?f:''}</span>`:''}</button>`})).join('')}</div>`}
 function sessionHeader(d){return `<div class="row session-top"><div><div class="eyebrow">${SKILLS[d.skill].name.toUpperCase()} · FOCUSED PRACTICE</div><h1>${d.stage==='notes'?'Keep the useful part.':esc(d.lessonTitle)}</h1><div class="session-steps" aria-label="${d.results.length} of 3 puzzles complete">${[0,1,2].map(i=>`<span class="step ${i<d.results.length?'done':i===d.results.length?'current':''}"></span>`).join('')}</div></div><div class="session-clock"><div class="clock"><small>SESSION TIME</small><span id="session-time">${duration(d.seconds)}</span></div>${d.stage==='puzzles'?`<button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button>`:'<span class="badge">Ready to log</span>'}</div></div>`}
 function activePage(){const d=state.active;if(d.stage==='notes')return notesPage(d);const a=d.puzzle,p=puzzleMap.get(a.id),game=activeGame(),browsing=!a.done&&replayStep!=null,canExplain=!a.done&&!a.preview&&a.cursor>0&&a.cursor%2===0,black=(new Chess(p.fen).turn()==='b')!==flipped,turn=new Chess(p.fen).turn()==='w'?'White':'Black',last=game.history({verbose:true}).at(-1),done=a.done,goalComplete=puzzleGoalChoicePending(),moveCount=a.moves.filter((_,i)=>i%2===0).length,total=Math.ceil((a.solution||p.moves).length/2);return `<section class="focus-room"><div class="focus-toolbar"><button class="button secondary small" data-goto="dashboard">Save & exit</button><b>${SKILLS[d.skill].name} · Puzzle ${d.results.length+(done?0:1)}</b><div class="focus-clock"><button class="button secondary small" id="puzzle-settings" aria-label="Puzzle settings">⚙ Settings</button><span id="session-time">${duration(d.seconds)}</span><button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button></div></div><div class="focus-status" role="status" aria-live="polite">${goalComplete?'<div><strong>✓ Goal complete!</strong><span class="auto-next">You solved three puzzles today. Keep playing or try something else?</span></div>':done?`<div><strong>${a.revealed?'Solution reviewed':'✓ Puzzle completed!'}</strong><span class="auto-next">${puzzleReplayInProgress(a)?'Browsing the solution.':puzzleDelaySeconds===0?'Going to the next puzzle…':'Going to the next puzzle in '+puzzleAdvanceCount+'…'}</span></div>`:`<span><b>${turn} to move</b> · Winning moves: ${moveCount} / ${total}</span><span class="fine">Difficulty ${p.rating}</span>`}</div><div class="focus-challenge"><span><b>Puzzle challenge</b><small>Auto · target ${fmt(trainingCoach().target)}</small></span><div class="puzzle-challenge-actions"><button class="button secondary small" data-adjust="-100" aria-label="Make puzzles easier">↓ Easier</button><button class="button secondary small" data-adjust="100" aria-label="Make puzzles harder">↑ Harder</button></div></div><div class="focus-board board-wrap">${boardHTML(game,{interactive:!done&&!paused&&!a.preview&&!browsing,black,last,hint:!browsing&&a.hints&&!done&&!a.preview?(a.solution||p.moves)[a.cursor]:null})}${paused?'<div class="paused-overlay"><h2>Paused</h2><button class="button primary" id="resume-board">Resume puzzle</button></div>':''}</div><div class="focus-message" role="status">${browsing?`Reviewing move ${replayStep} of ${a.cursor}. Use Right Arrow to return to the puzzle.`:done?'Result saved. Target '+trainingCoach().target+'. '+trainingCoach().reason:feedback?esc(feedback.title)+' '+esc(feedback.text):a.hints?'Hint: '+p.moves[a.cursor].slice(0,2)+' → '+p.moves[a.cursor].slice(2,4):'Select a piece, then its destination.'}</div><div class="focus-controls">${goalComplete?`<div class="puzzle-goal-actions" role="group" aria-label="After completing the puzzle goal">${practiceBotAction()}<button class="button primary" id="continue-after-puzzle-goal">Continue puzzles</button><button class="button secondary" id="leave-after-puzzle-goal">Try something else</button></div>`:''}${!done?'<button class="button secondary small" id="review-current-puzzle">Review puzzle</button>':''}${browsing?'<button class="button primary" id="puzzle-live">Return to current move</button>':!done?`${a.preview?'<button class="button primary" id="try-again">Try again</button>':''}${canExplain?'<button class="button secondary" id="explain-reply" '+(paused?'disabled':'')+'>Explain reply</button>':''}<button class="button secondary" id="hint" ${paused?'disabled':''}>Hint: show next move</button><button class="button quiet" id="reveal" ${paused?'disabled':''}>Show solution</button>`:`<button class="button secondary" id="review-current-puzzle">Review puzzle</button><span class="fine muted">${a.moves.filter((_,i)=>i%2===0).length} player moves · ${relativeTime(a.seconds)}${a.hints?' · assisted':''}</span>`}</div></section>`}
 function hintText(skill,game,p){if(game.inCheck())return 'Your king is in check. First look for a legal way to escape, block, or capture the checking piece.';return {forks:'Look for a move that attacks two targets. A check can make the first threat forcing.',pins:'Trace the lines of bishops, rooks, and queens. Which defender has a valuable piece behind it?',checkmates:'Start with checks. For each one, count the king’s safe squares, captures, and possible blocks.',calculation:'Compare checks and captures. Picture the opponent’s strongest reply, then your next move.'}[skill]}
@@ -697,7 +699,9 @@ function hasProExtra(id) {
 
 function allowedThemes(themes, free) {
   if (!hasPlan('premium_bots')) return Object.fromEntries(free.map(key => [key, themes[key]]));
-  return hasProExtra('haunted_reef') ? { ...themes, 'ghost-reef': 'Haunted Reef' } : themes;
+  const wallet = readWallet();
+  const unlocked = storeThemes.filter(([id]) => ownsUnlock(wallet, id));
+  return { ...themes, ...Object.fromEntries(unlocked.map(([, offer]) => [offer.theme, offer.name])) };
 }
 
 function selectBoardTheme(theme) {
@@ -717,7 +721,7 @@ function membershipPage() {
         <li><strong>Bot Arena.</strong> Pick two bots, set the clock, and watch them play.</li>
         <li><strong>More ways to play.</strong> Use every bot, every board, the Glass, Marble, and Castle Guard piece sets, and custom clocks.</li>
         <li><strong>More coins from game review.</strong> Earn 2 coins per qualifying review, with no daily cap.</li>
-        <li><strong>Pro Store extras.</strong> Spend coins on Haunted Reef and the Victory Effects Pack.</li>
+        <li><strong>Pro Store extras.</strong> Spend coins on board and piece packs and the Victory Effects Pack.</li>
       </ul>
       <p class="fine">${member ? 'Pro is active in this browser.' : 'Have a Pro invite? Open your invite link in this browser to activate it.'}</p>
       ${member ? '<button class="button primary" data-goto="arena">Open Bot Arena</button>' : ''}
@@ -774,9 +778,14 @@ function rematchOfferHTML(wallet, date) {
 
 function storeUnlockHTML(id, offer, wallet, coins) {
   const owned = ownsUnlock(wallet, id);
-  return `<section class="panel section-space row wrap"><div><h2>${offer.name}</h2><p>${offer.description}</p><p>${offer.price} coins · One-time unlock</p></div>
+  const preview = offer.theme ? `<div class="store-theme-preview" data-store-theme="${offer.theme}" aria-hidden="true">
+    <span><img src="${pieceURL(offer.theme,'b','n')}" alt=""></span>
+    <span><img src="${pieceURL(offer.theme,'w','n')}" alt=""></span>
+  </div>` : '';
+  return `<section class="panel section-space row wrap ${offer.theme?'store-theme-card':''}">${preview}<div><h2>${offer.name}</h2><p>${offer.description ?? 'Matching board and pieces to equip in Settings.'}</p><p>${offer.price} coins · One-time unlock</p></div>
     ${owned && id === 'victory_effects'
       ? '<button class="button secondary" id="configure-victory-effects">Set up Victory FX</button>'
+      : owned && offer.theme ? '<button class="button secondary" data-configure-store-theme>Owned · Open Settings</button>'
       : `<button class="button primary" data-buy-unlock="${id}" ${owned || coins < offer.price ? 'disabled' : ''}>${owned ? 'Owned' : coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button>`}</section>`;
 }
 
@@ -803,9 +812,9 @@ function storePage() {
       <p>${STREAK_REDEEM_PRICE} coins each · ${redeems} of ${STREAK_REDEEM_LIMIT} available</p></div>
       <button type="button" class="button primary" data-buy-streak-redeem ${redeemFull || coins < STREAK_REDEEM_PRICE ? 'disabled' : ''}>${redeemFull ? 'Limit reached' : coins < STREAK_REDEEM_PRICE ? 'Not enough coins' : 'Buy for '+STREAK_REDEEM_PRICE+' coins'}</button>
     </section>
-    ${hasPlan() ? `<h2 class="section-space">Pro Extras</h2>${Object.entries(STORE_UNLOCKS)
+    ${hasPlan() ? `<h2 class="section-space">Pro Extras</h2><div class="pro-store-grid">${Object.entries(STORE_UNLOCKS)
       .filter(([, offer]) => offer.proOnly)
-      .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}` : Object.entries(STORE_UNLOCKS)
+      .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}</div>` : Object.entries(STORE_UNLOCKS)
       .filter(([, offer]) => !offer.proOnly)
       .map(([id, offer]) => storeUnlockHTML(id, offer, wallet, coins)).join('')}
     ${hasPlan() ? '' : lineup(date).offers.map(([level, price]) => {
@@ -1070,6 +1079,7 @@ if (dynamiteOffer) dynamiteOffer.onclick = async () => {
   } catch { toast('Your browser could not save this purchase.'); }
   if (view === 'store') render();
 };
+$$('[data-configure-store-theme]').forEach(button=>button.onclick=()=>openGameSettings('pieces'));
 if ($('#configure-victory-effects')) $('#configure-victory-effects').onclick = () => openGameSettings('victory');
 $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
   const id = button.dataset.buyUnlock, offer = STORE_UNLOCKS[id];
@@ -1080,6 +1090,12 @@ $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
     if (bought && id === 'victory_effects' && view === 'store') {
       render();
       openGameSettings('victory');
+      return;
+    }
+    if (bought && offer.theme && view === 'store') {
+      render();
+      openGameSettings('pieces');
+      toast(offer.name + ' unlocked!');
       return;
     }
     toast(bought ? offer.name + ' unlocked!' : 'This unlock could not be purchased.');
@@ -2657,12 +2673,10 @@ function animateBoardSlide(board,move){
 
 function settingsPicker(id,label,choices,current){return `<div class="settings-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v}</option>`).join('')}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function effectivePieceTheme() {
-  if (pieceTheme === 'ghost-reef') return hasProExtra('haunted_reef') ? pieceTheme : 'classic';
-  return hasPlan() || FREE_PIECES.includes(pieceTheme) ? pieceTheme : 'classic';
+  return Object.hasOwn(allowedThemes(pieceThemes, FREE_PIECES), pieceTheme) ? pieceTheme : 'classic';
 }
 function effectiveBoardTheme() {
-  if (boardTheme === 'ghost-reef') return hasProExtra('haunted_reef') ? boardTheme : 'green';
-  return hasPlan() || FREE_BOARDS.includes(boardTheme) ? boardTheme : 'green';
+  return Object.hasOwn(allowedThemes(boardThemes, FREE_BOARDS), boardTheme) ? boardTheme : 'green';
 }
 function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('')}
 function victorySettingsHTML() {

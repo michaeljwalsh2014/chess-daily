@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lineup, rewardDate } from '../dist/daily-lineup.js';
-import { FREE_BOTS, awardChallenge, assignedChallengeBot, awardReview, awardStreak, awardChecklist, checklistRewardEarned, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
+import { STORE_UNLOCKS, FREE_BOTS, awardChallenge, assignedChallengeBot, awardReview, awardStreak, awardChecklist, checklistRewardEarned, balance, availableChallengeRound, boughtRematch, buyRematch, buyBot, buyUnlock, ownsUnlock, buyDynamite, dynamiteCount, spendDynamite, newWallet, reviewCount, startChallenge } from '../dist/coins.js';
 
 test('Little Fish is included in the free bot lineup', () => {
   assert.ok(FREE_BOTS.includes(2));
@@ -221,4 +221,19 @@ test('all five checklist goals earn five coins once per local checklist date', (
   assert.equal(awardChecklist(wallet, launch, complete), 0);
   assert.equal(awardChecklist(wallet, '2026-12-05', complete), 5);
   assert.equal(balance(wallet), 10);
+});
+
+test('Pro theme packs charge once and require Pro access', () => {
+  const packs = Object.entries(STORE_UNLOCKS).filter(([, offer]) => offer.theme);
+  assert.equal(packs.length, 10);
+  for (const [id, offer] of packs) {
+    const wallet = newWallet();
+    wallet.entries.push({ kind: 'seed', coins: offer.price });
+    const purchase = { id, date: '2026-12-07' };
+    assert.equal(buyUnlock(wallet, purchase), false);
+    assert.equal(buyUnlock(wallet, { ...purchase, membership: true }), true);
+    assert.equal(balance(wallet), 0);
+    assert.equal(ownsUnlock(wallet, id), true);
+    assert.equal(buyUnlock(wallet, { ...purchase, membership: true }), false);
+  }
 });
