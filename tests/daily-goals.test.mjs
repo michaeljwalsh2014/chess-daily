@@ -11,7 +11,13 @@ test('the rapid checklist goal requires a win in a qualifying game', () => {
   const win = { ...game, result: 'win' };
   assert.equal(rapidGameWon(win, CONTROLS['15+10']), true);
   assert.equal(rapidGameWon(win, CONTROLS['5']), false);
-  assert.equal(rapidGameWon({ ...win, kind: 'daily-challenge' }, CONTROLS['10']), false);
+  for (const difficulty of ['easier', 'normal', 'harder']) {
+    const challenge = { ...win, kind: 'daily-challenge', challengeDifficulty: difficulty };
+    assert.equal(rapidGameWon(challenge, CONTROLS['10']), true);
+    assert.equal(rapidGameWon(challenge, CONTROLS['5']), false);
+    assert.equal(rapidGameWon(challenge, null), false);
+    assert.equal(rapidGameWon({ ...challenge, result: 'loss' }, CONTROLS['10']), false);
+  }
   assert.equal(rapidGameWon({ ...win, kind: 'monthly-bot' }, CONTROLS['10']), true);
   assert.equal(rapidGameWon({ ...win, kind: 'monthly-bot' }, CONTROLS['0']), false);
   assert.equal(rapidGameWon({ ...win, kind: 'monthly-bot', result: 'loss' }, CONTROLS['10']), false);

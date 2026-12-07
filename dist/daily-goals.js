@@ -50,7 +50,7 @@ export function countPuzzle(state, day, id) {
 
 export function rapidGameWon(match, timeControl) {
   const kind = match.kind ?? 'game';
-  if ((kind !== 'game' && kind !== MONTHLY_GAME) || match.exercise || !timeControl || match.result !== 'win') return false;
+  if ((kind !== 'game' && kind !== MONTHLY_GAME && kind !== 'daily-challenge') || match.exercise || !timeControl || match.result !== 'win') return false;
   const estimatedSeconds = timeControl.seconds + 40 * timeControl.increment;
   return estimatedSeconds >= 600 && estimatedSeconds < 3600 && match.moves?.length > 0;
 }

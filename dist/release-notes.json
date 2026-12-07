@@ -1,11 +1,7 @@
 {
-  "date": "2026-12-06",
-  "revision": 15,
+  "date": "2026-12-07",
+  "revision": 1,
   "items": [
-    "Home opens to the board by default. Play Computer recommends bots for your rating and clock.",
-    "Three new Store bots: Glowgill, Snapclaw, and Riptide Ray, each with its own board and pieces.",
-    "Beat the Bot rotates daily. Bot of the Month adds 10-minute rapid, and custom clocks now support increments.",
-    "Game Review estimates each side’s game Elo and lets you pick from three analysis speeds.",
-    "On computers, right-drag to draw arrows in games and reviews. Skill and endgame boards are bigger."
+    "Beat the Bot wins now count toward your daily rapid-win goal."
   ]
 }
