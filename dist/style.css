@@ -1244,3 +1244,13 @@ body:not(.layout-computer) .computer-annotation-only { display: none; }
     min-width: 0;
   }
 }
+
+/* Keep the puzzle-goal choices visible and easy to hit. */
+.puzzle-goal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
+.focus-controls:has(.puzzle-goal-actions){max-width:100%;flex-wrap:wrap}
+body.layout-computer .puzzle-goal-actions{width:100%}
+body.layout-computer .puzzle-goal-actions .button{min-height:48px;padding:10px 16px;font-size:15px}
+@media(min-width:1100px) and (min-height:600px){
+ body.layout-computer .puzzle-goal-actions [data-practice-bot]{flex:1 0 100%;min-height:54px;font-size:17px}
+ body.layout-computer .puzzle-goal-actions>.button:not([data-practice-bot]){flex:1 1 auto}
+}

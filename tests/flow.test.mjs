@@ -70,6 +70,29 @@ export function monthlyRapidFlow() {
   return {page,first,restarted,initialClock,restartClock,checked,recovered:todayGoals(state,day).rapid,
     games:state.games,rated:ratedGames()};
 }
+export function practiceBotClickFlow(puzzles) {
+  state=normalize(null);
+  state.profile={goal:1500,startRating:900};
+  state.coach=newCoach(900);
+  state.lastHomeBotLevel=2;
+  view='training';
+  bank=puzzles;
+  puzzleMap=new Map(puzzles.map(p=>[p.id,p]));
+  const p=puzzles[0], key=dailyChecklistKey();
+  state.active={skill:p.skill,stage:'puzzles',results:[],puzzle:{id:p.id,cursor:0,seconds:10,mistakes:[],hints:0,done:false,moves:[],targetBefore:950}};
+  state.dailyActivity={day:key,solved:['prior-1','prior-2'],earned:{},announced:{}};
+  finishPuzzle(false);
+  const rand=Math.random;
+  globalThis.window={scrollTo(){}};
+  try {
+    Math.random=()=>0;
+    const level=Number(activePage().match(/data-practice-bot="([0-9]+)"/)[1]);
+    Math.random=()=>0.999;
+    const rerolled=homeBotLevel();
+    startPracticeBot(level);
+    return {level,rerolled,view,match:state.match,pending:puzzleGoalChoicePending(),goal:todayGoals(state,key).puzzles};
+  } finally { Math.random=rand;delete globalThis.window; }
+}
 export function practiceGoalFlow(puzzles) {
   state=normalize(null);
   state.profile={goal:1500,startRating:850};
@@ -187,7 +210,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -372,4 +395,15 @@ test('daily puzzle and skill completions offer a choice and a rating-matched gam
   assert.match(flow.skillPage,/Back to Home/);
   assert.equal(flow.match.level,flow.level);
   assert.equal(flow.match.control,'10');
+});
+
+test('the post-puzzle shortcut opens the displayed bot even when a fresh recommendation differs',()=>{
+  const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));
+  const result=practiceBotClickFlow(bank.slice(0,4));
+  assert.notEqual(result.level,result.rerolled);
+  assert.equal(result.view,'game');
+  assert.equal(result.match?.level,result.level);
+  assert.equal(result.match?.control,'10');
+  assert.equal(result.pending,false);
+  assert.equal(result.goal,true);
 });
