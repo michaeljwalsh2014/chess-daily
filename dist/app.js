@@ -1,4 +1,4 @@
-import {loadMembershipInvite} from './membership-invite.js?v=20261204-pro-welcome';
+import {loadMembershipInvite} from './membership-invite.js?v=20261207-shareable-pro';
 import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
