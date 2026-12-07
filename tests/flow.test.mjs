@@ -124,6 +124,25 @@ export function practiceGoalFlow(puzzles) {
     return {prompts,pendingTimer,puzzleGoal,puzzlePage,exitView,skillPage,level,match:state.match};
   } finally { delete globalThis.window; }
 }
+export function boardFocusFlow(){
+  state=normalize(null);state.profile={startRating:900,goal:1500};
+  view='dashboard';boardFocus=false;
+  const home=boardHomePage();
+  globalThis.window={scrollTo(){}};
+  toggleBoardFocus();
+  const focusedHome=boardHomePage();
+  beginMatch(makeMatch(2,'10'));
+  commitMove(state.match,{from:'e2',to:'e4'},state.match.runningSince);
+  const focusedGame=gamePage();
+  const before=state.match;
+  liveHistoryStep=0;
+  toggleBoardFocus();
+  toggleBoardFocus();
+  const latest=liveHistoryStep;
+  toggleBoardFocus();
+  const regularGame=gamePage();
+  return {home,focusedHome,focusedGame,regularGame,latest,sameGame:before===state.match,moves:state.match.moves};
+}
 export function resignationFlow(){state=normalize(null);state.match={moves:['e4'],level:2,paused:true,clock:{w:600,b:600},turn:'b'};resignGame();resignGame();return state;}export function challengeFlow(puzzles){state=normalize(null);state.coach=newCoach(800);state.profile={goal:1500};bank=puzzles;puzzleMap=new Map(bank.map(p=>[p.id,p]));toast=()=>{};adjustChallenge(100);const target=trainingCoach().target;const choices=Object.keys(SKILLS).map(k=>chooseTrainingPuzzle(k));selectedSkill='checkmates';beginSession();let p=puzzleMap.get(state.active.puzzle.id);for(let i=0;i<p.moves.length;i+=2){submitMove(uci(p.moves[i]));if(state.active.puzzle.done)break;}return {target,choices,next:trainingCoach().target};}export function run(p,moves=p.moves){replayStep=null;state=normalize(null);state.coach=newCoach(800);puzzleMap=new Map([[p.id,p]]);state.active={skill:p.skill,results:[],puzzle:{id:p.id,cursor:0,seconds:10,mistakes:[],hints:0,done:false,moves:[],targetBefore:950}};for(let i=0;i<moves.length;i+=2){submitMove(uci(moves[i]));if(state.active.puzzle.done)break;}return state.active;}export function practiceEndgame(id,moves,replies,attempt=[]){
   state=normalize(null);
   endgameDemo={id,phase:'try',attempt:[...attempt]};
@@ -210,7 +229,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -409,4 +428,17 @@ test('the post-puzzle shortcut opens the displayed bot even when a fresh recomme
   assert.equal(result.match?.control,'10');
   assert.equal(result.pending,false);
   assert.equal(result.goal,true);
+});
+
+test('full screen follows Home quick play and neither it nor move history can abandon a game',()=>{
+  const r=boardFocusFlow();
+  assert.match(r.home,/data-board-focus>Full screen/);
+  assert.match(r.focusedHome,/data-board-focus>Exit full screen/);
+  assert.match(r.focusedGame,/data-board-focus>Exit full screen/);
+  assert.match(r.regularGame,/data-board-focus>Full screen/);
+  assert.match(r.regularGame,/id="resign-game"/);
+  assert.doesNotMatch(r.regularGame,/save-end-game|Save & finish game/);
+  assert.equal(r.latest,null);
+  assert.equal(r.sameGame,true);
+  assert.deepEqual(r.moves,['e4']);
 });

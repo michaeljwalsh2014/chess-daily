@@ -1301,3 +1301,149 @@ body:is([data-board-theme=puffer-fort], [data-board-theme=crab-reef], [data-boar
 .store-theme-preview span { display: grid; place-items: center; width: 50px; aspect-ratio: 1; background: var(--bot-light); }
 .store-theme-preview span + span { background: var(--bot-dark); }
 .store-theme-preview img { width: 82%; height: 82%; object-fit: contain; }
+
+/* Portrait tablets: keep the Home actions beside the board, not below the streak. */
+@media (orientation: portrait) {
+  body.layout-ipad.board-home-active .board-home-heading { grid-area: 1 / 1 / 2 / -1; }
+  body.layout-ipad.board-home-active .board-home-board { grid-area: 2 / 1 / 4 / 2; }
+  body.layout-ipad.board-home-active .board-home-actions { grid-area: 2 / 2 / 3 / 3; }
+  body.layout-ipad.board-home-active .board-home-layout .daily-streak { grid-area: 3 / 2 / 4 / 3; }
+
+  /* Stack the live board and controls in portrait; landscape keeps its side panel. */
+  body.layout-ipad.ipad-game #content { overflow-y: auto; }
+  body.layout-ipad.ipad-game .game-room {
+    display: flex;
+    flex-direction: column;
+    container-type: normal;
+    overflow: visible;
+    height: auto;
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+  body.layout-ipad.ipad-game .game-clocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.layout-ipad.ipad-game .game-board { width: min(100%, 850px); }
+  body.layout-ipad.ipad-game .game-actions { order: 1; padding-top: 10px; }
+  body.layout-ipad.ipad-game .live-moves { order: 2; height: auto; }
+  body.layout-ipad.ipad-game .live-moves-scroll { max-height: 180px; }
+  body.layout-ipad.ipad-game .endgame-tip { order: 3; position: static; width: auto; }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  body.layout-ipad.board-home-active .board-home-layout { grid-template-columns: minmax(0, 1fr); }
+  body.layout-ipad.board-home-active .board-home-board { grid-area: 2 / 1; }
+  body.layout-ipad.board-home-active .board-home-actions { grid-area: 3 / 1; }
+  body.layout-ipad.board-home-active .board-home-layout .daily-streak { grid-area: 4 / 1; }
+}
+
+/* In-page full screen also works on iPhone Safari without the Fullscreen API. */
+body.board-focus { overflow: hidden; }
+body.board-focus :is(.sidebar, .topbar, .primary-nav, footer) { display: none; }
+body.board-focus #content :is(.game-room, .board-home-layout) {
+  --focus-pad-top: max(8px, env(safe-area-inset-top));
+  --focus-pad-bottom: max(8px, env(safe-area-inset-bottom));
+  --focus-board-height: calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom) - 52px);
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--focus-pad-top) max(8px, env(safe-area-inset-right))
+    var(--focus-pad-bottom) max(8px, env(safe-area-inset-left));
+  container-type: normal;
+  background: var(--paper);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body.board-focus #content .game-room[data-timed="true"] {
+  --focus-board-height: calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom) - 96px);
+}
+body.board-focus #content :is(.game-room, .board-home-side) > :not(.game-toolbar,.game-board,.game-clocks,.board-home-heading),
+body.board-focus #content :is(.game-toolbar,.board-home-heading) > :not(.board-focus-toggle),
+body.board-focus #content .game-room[data-timed="false"] .game-clocks,
+body.board-focus #content .game-clock .new-badge {
+  display: none;
+}
+body.board-focus #content .board-home-side { display: contents; }
+body.board-focus #content :is(.game-toolbar,.board-home-heading) {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 44px;
+  width: min(100%, max(160px, var(--focus-board-height)));
+  margin: 0;
+  order: -2;
+}
+body.board-focus #content .board-focus-toggle { min-height: 44px; }
+body.board-focus #content .game-clocks {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  flex: 0 0 36px;
+  width: min(100%, max(240px, var(--focus-board-height)));
+  gap: 8px;
+  margin: 0;
+  order: -1;
+}
+body.board-focus #content .game-clocks .game-clock {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: 36px;
+  padding: 4px 8px;
+}
+body.board-focus #content .game-clock > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.board-focus #content .game-clock > b { font-size: 16px; min-width: 0; }
+body.board-focus #content :is(.game-board,.board-home-board) {
+  flex: none;
+  width: min(100%, max(160px, var(--focus-board-height)));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: 1;
+}
+body.board-focus #content :is(.game-board,.board-home-board) > .board {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 1;
+}
+body.board-focus #content .game-board .result-overlay {
+  align-items: safe center;
+  overflow-y: auto;
+}
+
+/* In landscape, tuck the small controls beside the board to preserve its height. */
+@media (min-aspect-ratio: 6/5) and (min-width: 660px) {
+  body.board-focus #content :is(.game-room, .board-home-layout) {
+    --focus-wide-board: min(calc(100vw - 216px), calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom)));
+    display: grid;
+    grid-template-columns: minmax(0, var(--focus-wide-board)) 172px;
+    grid-template-rows: 44px minmax(0, calc(var(--focus-wide-board) - 52px));
+    align-items: start;
+    align-content: center;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  body.board-focus #content :is(.game-board,.board-home-board) {
+    grid-area: 1 / 1 / 3 / 2;
+    width: var(--focus-wide-board);
+    align-self: center;
+  }
+  body.board-focus #content :is(.game-toolbar,.board-home-heading) {
+    grid-area: 1 / 2 / 2 / 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  body.board-focus #content .game-clocks {
+    grid-area: 2 / 2 / 3 / 3;
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+}
