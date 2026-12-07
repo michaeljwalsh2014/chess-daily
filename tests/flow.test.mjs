@@ -267,6 +267,9 @@ test('Progress still uses the saved Auto strength and falls back for unknown opp
 test('the Streak page marks both reward dates and the Store offers a funded redeemer', async () => {
   const { page, store, saved, entries } = await streakRewardFlow();
   assert.equal(saved, 30);
+  assert.match(page, /src="images[/]streak-redeem[.]svg" alt=""/);
+  assert.match(page, /data-goto="store">Visit store/);
+
   assert.deepEqual(entries.map(entry => [entry.date.slice(-2), entry.coins]), [['10', 15], ['17', 15]]);
   assert.deepEqual([...page.matchAll(/streak-milestone"[^>]*>\s*<span aria-hidden="true">(\d+) ★/g)]
     .map(match => match[1]), ['10', '17']);

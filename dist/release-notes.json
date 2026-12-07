@@ -1,8 +1,9 @@
 {
   "date": "2026-12-07",
-  "revision": 2,
+  "revision": 3,
   "items": [
     "Beat the Bot wins now count toward your daily rapid-win goal.",
-    "After three puzzles, the bot shortcut opens the opponent it shows and is bigger on computers."
+    "After three puzzles, the bot shortcut opens the opponent it shows and is bigger on computers.",
+    "Streak history switches between days, months, and years again. Streak redeems have a new potion icon."
   ]
 }

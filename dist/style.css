@@ -1254,3 +1254,8 @@ body.layout-computer .puzzle-goal-actions .button{min-height:48px;padding:10px 1
  body.layout-computer .puzzle-goal-actions [data-practice-bot]{flex:1 0 100%;min-height:54px;font-size:17px}
  body.layout-computer .puzzle-goal-actions>.button:not([data-practice-bot]){flex:1 1 auto}
 }
+
+.streak-redeem-panel{gap:12px}
+.streak-redeem-summary{display:flex;align-items:center;gap:clamp(9px,2vw,16px);min-width:0}
+.streak-redeem-summary p{margin-bottom:0}
+.streak-redeem-icon{width:clamp(44px,10vw,58px);height:auto;flex:none}

@@ -303,8 +303,11 @@ function streakPage() {
     <h1>Your streak</h1>
     ${streakHTML()}
     <p class="fine">Keep your streak going to earn ${STREAK_REWARD} coins on ${nextReward}. Gold tiles mark streak rewards.</p>
-    <section class="panel section-space row wrap">
-      <div><h2>Streak redeems</h2><p>${redeems} of ${STREAK_REDEEM_LIMIT} available. One is used automatically for each missed day while your streak is active.</p></div>
+    <section class="panel section-space row wrap streak-redeem-panel">
+      <div class="streak-redeem-summary">
+        <img class="streak-redeem-icon" src="images/streak-redeem.svg" alt="" width="58" height="58">
+        <div><h2>Streak redeems</h2><p>${redeems} of ${STREAK_REDEEM_LIMIT} available. One is used automatically for each missed day while your streak is active.</p></div>
+      </div>
       <button type="button" class="button secondary" data-goto="store">Visit store</button>
     </section>
     <section class="panel streak-history" aria-label="Practice history">
@@ -327,14 +330,14 @@ function streakPage() {
 }
 
 function bindStreak() {
-  $('[data-streak-scale]').forEach(button => button.onclick = () => {
+  $$('[data-streak-scale]').forEach(button => button.onclick = () => {
     if (streakScale === button.dataset.streakScale) return;
     streakScale = button.dataset.streakScale;
     streakOffset = 0;
     render();
     $(`[data-streak-scale="${streakScale}"]`).focus();
   });
-  $('[data-streak-step]').forEach(button => button.onclick = () => {
+  $$('[data-streak-step]').forEach(button => button.onclick = () => {
     const step = button.dataset.streakStep;
     streakOffset += Number(step);
     render();
