@@ -203,7 +203,7 @@ body.board-home-active footer{display:none}
 .review-move-panel{min-height:0;margin:12px 0;padding:14px;background:white;border:1px solid var(--line);border-radius:12px}.review-move-panel h3{margin:0 0 8px;font-size:16px}.review-move-list{position:relative;max-height:220px;overflow:auto;overscroll-behavior:contain}.review-move-row{display:grid;grid-template-columns:3em 1fr 1fr;align-items:center;gap:4px}.review-move-row>span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}.review-move-row button{padding:6px 10px;text-align:left;background:transparent;font-weight:600}.review-move-row button:hover{background:var(--soft)}.review-move-row button[aria-current=step]{background:var(--sage);color:var(--deep)}@media(min-width:1100px){body.reviewing-game .review-layout.simple-review>div>.review-move-panel{grid-column:2;grid-row:4;align-self:stretch;overflow:hidden;display:flex;flex-direction:column;margin:0}body.reviewing-game .review-move-list{flex:1;max-height:none;min-height:0}}
 
 .board-home-layout{max-width:none;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);align-items:center;gap:clamp(24px,3vw,56px)}.board-home-side{min-width:0;display:flex;flex-direction:column;gap:clamp(14px,2vh,24px)}.board-home-heading{display:block;margin:0}.board-home-heading h1{margin:8px 0;font-size:clamp(26px,2.3vw,38px)}.board-home-heading p{margin:0 0 12px}.board-home-actions{gap:clamp(8px,1.2vh,14px);padding:clamp(16px,2vw,28px)}.board-home-progress{display:flex;align-items:center;justify-content:space-between;gap:12px}.board-home-progress h2{margin:4px 0 0}.board-home-count{font-size:14px;font-weight:750;color:var(--green);background:var(--soft);padding:5px 10px;border-radius:999px}.board-home-buttons{display:grid;gap:8px}.board-home-buttons .button{width:100%;min-height:42px;padding:8px 12px}.board-home-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding-top:12px;border-top:1px solid var(--line)}.board-home-checklist label{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.25;cursor:pointer}.board-home-checklist input{width:16px;height:16px;min-height:0;margin:0;flex:none;accent-color:var(--green)}.board-home-checklist input:checked+span{color:var(--muted);text-decoration:line-through}.board-home-actions .text-button{justify-self:start}.board-home-board{width:min(100%,calc(100dvh - 210px));aspect-ratio:1}@media(min-width:761px) and (min-height:600px){body.board-home-active .board-home-layout{max-width:none;align-items:center}body.board-home-active .board-home-board{width:min(100%,calc(100dvh - 190px));max-height:100%}body.board-home-active .board-home-side{max-height:100%;overflow-y:auto;padding:2px}}@media(max-width:760px){.board-home-layout{grid-template-columns:1fr}.board-home-board{width:min(100%,520px)}.board-home-side{gap:16px}}
-@media(min-width:761px) and (min-height:600px) and (max-height:800px){.board-home-side{gap:10px}.board-home-heading h1{font-size:26px;margin:4px 0}.board-home-heading p{margin-bottom:6px;font-size:13px}.board-home-heading>.button{min-height:36px;padding:6px 12px}.board-home-actions{padding:14px;gap:7px}.board-home-progress h2{font-size:18px}.board-home-buttons{gap:5px}.board-home-buttons .button{min-height:36px;padding:6px 10px}.board-home-checklist{padding-top:7px;gap:5px 8px}.board-home-checklist label{font-size:12px}.board-home-actions .text-button{padding:3px 0}}
+@media(min-width:761px) and (min-height:600px) and (max-height:800px){.board-home-side{gap:10px}.board-home-heading h1{font-size:26px;margin:4px 0}.board-home-heading p{margin-bottom:6px;font-size:13px}.board-home-heading-actions > .button{min-height:36px;padding:6px 12px}.board-home-actions{padding:14px;gap:7px}.board-home-progress h2{font-size:18px}.board-home-buttons{gap:5px}.board-home-buttons .button{min-height:36px;padding:6px 10px}.board-home-checklist{padding-top:7px;gap:5px 8px}.board-home-checklist label{font-size:12px}.board-home-actions .text-button{padding:3px 0}}
 
 body.checklist-home-active footer{display:none}
 
@@ -314,7 +314,7 @@ body.layout-ipad.board-home-active .board-home-side {
   overflow: visible;
   padding: 0;
 }
-body.layout-ipad.board-home-active .board-home-heading > .button,
+body.layout-ipad.board-home-active .board-home-heading-actions > .button,
 body.layout-ipad.board-home-active .board-home-buttons .button {
   min-height: 44px;
 }
@@ -1316,7 +1316,6 @@ body:is([data-board-theme=puffer-fort], [data-board-theme=crab-reef], [data-boar
     align-items: center;
     margin-bottom: 0;
   }
-  body.layout-ipad.board-home-active .board-home-heading > div { grid-row: span 2; }
   body.layout-ipad.board-home-active .board-home-board { grid-area: 2 / 1 / 3 / 2; width: min(100%, 680px); }
   body.layout-ipad.board-home-active .board-home-actions { grid-area: 2 / 2 / 4 / 3; }
   body.layout-ipad.board-home-active .board-home-layout .daily-streak { grid-area: 3 / 1 / 4 / 2; }
@@ -1348,13 +1347,20 @@ body:is([data-board-theme=puffer-fort], [data-board-theme=crab-reef], [data-boar
   body.layout-ipad.board-home-active .board-home-layout .daily-streak { grid-area: 4 / 1; }
 }
 
+.board-home-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.board-home-heading-actions > .button { flex: none; }
+
 /* In-page full screen also works on iPhone Safari without the Fullscreen API. */
 body.board-focus { overflow: hidden; }
 body.board-focus :is(.sidebar, .topbar, .primary-nav, footer) { display: none; }
 body.board-focus #content :is(.game-room, .board-home-layout) {
   --focus-pad-top: max(8px, env(safe-area-inset-top));
   --focus-pad-bottom: max(8px, env(safe-area-inset-bottom));
-  --focus-board-height: calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom) - 52px);
+  --focus-board-height: calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom) - 104px);
   position: fixed;
   inset: 0;
   z-index: 30;
@@ -1375,10 +1381,12 @@ body.board-focus #content :is(.game-room, .board-home-layout) {
   overscroll-behavior: contain;
 }
 body.board-focus #content .game-room[data-timed="true"] {
-  --focus-board-height: calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom) - 96px);
+  --focus-board-height: calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom) - 218px);
 }
 body.board-focus #content :is(.game-room, .board-home-side) > :not(.game-toolbar,.game-board,.game-clocks,.board-home-heading),
-body.board-focus #content :is(.game-toolbar,.board-home-heading) > :not(.board-focus-toggle),
+body.board-focus #content .game-toolbar > :not(.board-focus-toggle,[data-board-resize]),
+body.board-focus #content .board-home-heading > :not(.board-home-heading-actions),
+body.board-focus #content .board-home-heading-actions > :not(.board-focus-toggle,[data-board-resize]),
 body.board-focus #content .game-room[data-timed="false"] .game-clocks,
 body.board-focus #content .game-clock .new-badge {
   display: none;
@@ -1387,34 +1395,44 @@ body.board-focus #content .board-home-side { display: contents; }
 body.board-focus #content :is(.game-toolbar,.board-home-heading) {
   display: flex;
   justify-content: flex-end;
-  flex: 0 0 44px;
-  width: min(100%, max(160px, var(--focus-board-height)));
+  flex: none;
+  gap: 8px;
+  width: min(100%, max(310px, var(--focus-board-height)));
   margin: 0;
   order: -2;
 }
-body.board-focus #content .board-focus-toggle { min-height: 44px; }
+body.board-focus #content :is(.board-focus-toggle,[data-board-resize]) {
+  min-height: 44px;
+  padding-inline: 12px;
+}
 body.board-focus #content .game-clocks {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  flex: 0 0 36px;
-  width: min(100%, max(240px, var(--focus-board-height)));
-  gap: 8px;
+  flex: none;
+  width: min(100%, max(310px, var(--focus-board-height)));
+  gap: 12px;
   margin: 0;
   order: -1;
 }
 body.board-focus #content .game-clocks .game-clock {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 0;
-  height: 36px;
-  padding: 4px 8px;
+  grid-template-rows: auto auto;
+  min-height: 82px;
+  height: auto;
+  padding: 10px 12px;
+  gap: 6px;
 }
-body.board-focus #content .game-clock > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body.board-focus #content .game-clock > b { font-size: 16px; min-width: 0; }
+body.board-focus #content .game-clock > span {
+  font-size: clamp(12px, 1.4vw, 16px);
+  overflow-wrap: anywhere;
+}
+body.board-focus #content .game-clock > b {
+  font-size: clamp(24px, 3.6vw, 42px);
+  min-width: 0;
+  line-height: 1.1;
+}
 body.board-focus #content :is(.game-board,.board-home-board) {
   flex: none;
-  width: min(100%, max(160px, var(--focus-board-height)));
+  width: calc(min(100%, max(160px, var(--focus-board-height))) * var(--focus-board-scale, 1));
   max-width: none;
   height: auto;
   max-height: none;
@@ -1433,21 +1451,23 @@ body.board-focus #content .game-board .result-overlay {
   overflow-y: auto;
 }
 
-/* In landscape, tuck the small controls beside the board to preserve its height. */
+/* In landscape, give the clocks and controls their own column. */
 @media (min-aspect-ratio: 6/5) and (min-width: 660px) {
   body.board-focus #content :is(.game-room, .board-home-layout) {
-    --focus-wide-board: min(calc(100vw - 216px), calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom)));
+    --focus-side-width: clamp(214px, 22vw, 310px);
+    --focus-wide-board: calc(min(calc(100% - var(--focus-side-width) - 20px),
+      calc(100dvh - var(--focus-pad-top) - var(--focus-pad-bottom))) * var(--focus-board-scale, 1));
     display: grid;
-    grid-template-columns: minmax(0, var(--focus-wide-board)) 172px;
-    grid-template-rows: 44px minmax(0, calc(var(--focus-wide-board) - 52px));
+    grid-template-columns: var(--focus-wide-board) var(--focus-side-width);
+    grid-template-rows: auto minmax(min-content, auto);
     align-items: start;
     align-content: center;
     justify-content: center;
-    gap: 8px 16px;
+    gap: 16px 20px;
   }
   body.board-focus #content :is(.game-board,.board-home-board) {
     grid-area: 1 / 1 / 3 / 2;
-    width: var(--focus-wide-board);
+    width: 100%;
     align-self: center;
   }
   body.board-focus #content :is(.game-toolbar,.board-home-heading) {
@@ -1459,5 +1479,6 @@ body.board-focus #content .game-board .result-overlay {
     grid-area: 2 / 2 / 3 / 3;
     width: 100%;
     grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
