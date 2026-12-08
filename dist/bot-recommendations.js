@@ -94,7 +94,7 @@ export function recommendationClockGroup(seconds) {
   return 'long';
 }
 
-export function recommendedBotsForClock(available, rating, lastGame, seconds) {
+export function recommendedBotsForClock(available, rating, lastGame, seconds, recent = []) {
   const group = recommendationClockGroup(seconds);
   const matching = group === 'long' ? available : available.filter(key => !['12', '13', '14'].includes(key));
   const eligible = recommendedBotKeys(matching, rating, lastGame);
@@ -104,9 +104,18 @@ export function recommendedBotsForClock(available, rating, lastGame, seconds) {
   const preferred = specialists.filter(([key, strength]) =>
     matching.includes(key) && Math.abs(strength - baseline) <= 250
   ).sort((a, b) => Math.abs(a[1] - baseline) - Math.abs(b[1] - baseline))[0]?.[0];
-  if (!preferred) return eligible;
-  return [preferred, ...eligible.filter(key => key !== preferred && key !== '8').slice(0, 1),
-    ...eligible.filter(key => key === '8')];
+  const picks = preferred
+    ? [preferred, ...eligible.filter(key => key !== preferred && key !== '8').slice(0, 1),
+        ...eligible.filter(key => key === '8')]
+    : [...eligible];
+  const closestFirst = (a, b) =>
+    Math.abs(recommendationRatings[a] - baseline) - Math.abs(recommendationRatings[b] - baseline);
+  const featured = recent.filter(key => key in recommendationRatings && !picks.includes(key))
+    .sort(closestFirst)[0];
+  if (featured) picks.push(featured);
+  const backups = matching.filter(key => key in recommendationRatings && !picks.includes(key))
+    .sort(closestFirst);
+  return [...picks, ...backups].slice(0, 4);
 }
 
 

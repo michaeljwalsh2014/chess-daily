@@ -4,7 +4,7 @@ import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js'
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261208-clockwork';
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261208-clockwork';
-import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261208-quick-play';
+import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261208-featured-recommendations';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil} from './bot-newness.js?v=20261206';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261207-beat-rapid';
@@ -1460,7 +1460,10 @@ function availableBotKeys(control, arena = false) {
   const seconds = clockLength(control);
   const lastGame = ratedGames().findLast(game => game.kind === 'game' && game.recommendedPlay &&
     recommendationClockGroup(clockLength(game.control)) === recommendationClockGroup(seconds));
-  return recommendedBotsForClock(keys, currentRating() ?? ratingStartingPoint(), lastGame, seconds);
+  const offered = new Set(lineup(rewardDate()).offers.map(([level]) => String(level)));
+  const recent = newestBotKeys.slice(-3).filter(key => (keys.includes(key) || offered.has(key)) &&
+    megalodonClockAllowed(key, control, wallet));
+  return recommendedBotsForClock(keys, currentRating() ?? ratingStartingPoint(), lastGame, seconds, recent);
 }
 function homeBotLevel() {
   const wallet = readWallet();
@@ -1478,8 +1481,7 @@ function playableBot(level, owned=readWallet().owned) {
 }
 function botOptions(control, selected, arena = false) {
   return availableBotKeys(control, arena).map(key => {
-    const availability = botListMode !== 'new' ? '' :
-      !megalodonClockAllowed(key, control) ? ' · 10-minute games' :
+    const availability = !megalodonClockAllowed(key, control) ? ' · 10-minute games' :
       !arena && !playableBot(Number(key)) ? ' · Locked' : '';
     return `<option value="${key}" ${key === String(selected) ? 'selected' : ''}>${LEVELS[key].name}${eloLabels[key] || ''}${availability}</option>`;
   }).join('');

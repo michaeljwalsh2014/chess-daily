@@ -1,9 +1,10 @@
 {
   "date": "2026-12-08",
-  "revision": 3,
+  "revision": 4,
   "items": [
     "Three new Coin Store bots: Clockwork (900 Elo, 6 coins), Ember (1,400 Elo, 12 coins), and The Librarian (1,850 Elo, 16 coins). Each has a themed board.",
     "Home Quick Play rotates among suitable opponents to give you more variety.",
-    "Streak redeems protect your streak on missed days. Only days you practice count toward the 15-coin reward."
+    "Streak redeems protect your streak on missed days. Only days you practice count toward the 15-coin reward.",
+    "Recommended shows up to four bots, including Auto and a recently added bot you can discover even if it’s above your rating."
   ]
 }

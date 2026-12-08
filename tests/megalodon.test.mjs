@@ -47,7 +47,8 @@ test('Megalodon clock access stays available manually while recommendations acco
   const ctx=vm.createContext({
     LEVELS,CONTROLS,customClockInfo,recommendationRatings,recommendedBotKeys,recommendedBotsForClock,recommendationClockGroup,FREE_BOTS,ownsUnlock,
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
-    currentRating:()=>rating,ratedGames:()=>[],
+    currentRating:()=>rating,ratedGames:()=>[], rewardDate:()=>'2026-12-08',
+    lineup:()=>({offers:[[30,6],[31,12],[32,16]]}),
   });
   const clocks = source.slice(source.indexOf('function controlInfo('),source.indexOf('function customTimeHTML('));
   vm.runInContext(clocks+fragment+';this.available=availableBotKeys;',ctx);
@@ -79,7 +80,7 @@ test('Megalodon clock access stays available manually while recommendations acco
   }
   ctx.botListMode='recommended';
   rating=950;
-  assert.deepEqual(Array.from(ctx.available('5')),['3','10','8']);
+  assert.deepEqual(Array.from(ctx.available('5')),['3','10','8','30']);
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{

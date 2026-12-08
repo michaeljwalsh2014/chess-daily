@@ -123,3 +123,13 @@ test('Home Quick Play rotates beginner opponents even when random keeps choosing
     recent.push(next);
   }
 });
+
+test('Recommended includes Auto and a recent bot outside the rating range without replacing nearby picks', () => {
+  const choices = recommendedBotsForClock(['1','2','3','8'], 600, null, 600, ['30','31','32']);
+  assert.deepEqual(choices, ['2','3','8','30']);
+  const stronger = recommendedBotsForClock(['1','2','3','8'], 650, null, 600, ['32']);
+  assert.equal(stronger.length, 4);
+  assert.ok(stronger.includes('32'));
+  assert.ok(stronger.includes('8'));
+  assert.equal(new Set(stronger).size, 4);
+});
