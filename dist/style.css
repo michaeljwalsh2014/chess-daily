@@ -1534,3 +1534,12 @@ body.board-focus #content .game-board .result-overlay {
 @media (prefers-reduced-motion: reduce) {
   [data-clock-skin=sand_timer] .game-clock:has(#player-time-warning:not([hidden])) b::before { animation: none; }
 }
+
+:is(.game-board,.game-setup-preview)[data-bot-board=brass-gears],
+[data-store-theme=brass-gears] { --bot-light: #e8ca86; --bot-dark: #79654c; }
+
+:is(.game-board,.game-setup-preview)[data-bot-board=volcanic-ash],
+[data-store-theme=volcanic-ash] { --bot-light: #e8ad83; --bot-dark: #62352e; }
+
+:is(.game-board,.game-setup-preview)[data-bot-board=walnut-library],
+[data-store-theme=walnut-library] { --bot-light: #e9d0ac; --bot-dark: #795037; }

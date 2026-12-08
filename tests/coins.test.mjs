@@ -250,3 +250,15 @@ test('every sound, clock, checkmate and banter upgrade requires Pro', () => {
     assert.equal(buyUnlock(wallet,{...purchase,membership:true}),true);
   }
 });
+
+test('December 8 launches Clockwork, Ember, and The Librarian at their listed prices', () => {
+  const date = '2026-12-08';
+  const offers = [[30, 6], [31, 12], [32, 16]];
+  assert.deepEqual(lineup(date).offers, [...lineup('2026-12-07').offers, ...offers]);
+  for (const [level, price] of offers) {
+    const wallet = newWallet();
+    wallet.entries.push({kind:'test', coins:price});
+    assert.equal(buyBot(wallet, {level, date}), true);
+    assert.equal(balance(wallet), 0);
+  }
+});

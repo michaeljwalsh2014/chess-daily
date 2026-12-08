@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261207-store-bots';
+import { LEVELS } from './game-core.js?v=20261208-clockwork';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -296,7 +296,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
   }
-  if ([25, 26, 27, 28, 29].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
+  if ([25, 26, 27, 28, 29, 31, 32].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
     const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
     const likesMove = {
       25: root => root.san.includes('x') || /^R[a-h]/.test(root.san),
@@ -304,6 +304,8 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       27: root => /^O-O/.test(root.san),
       28: root => /^[BR]/.test(root.san),
       29: root => /[x+]/.test(root.san),
+      31: root => /[+#]/.test(root.san),
+      32: root => /^[QR].*x/.test(root.san),
     }[level];
     const preferred = close.find(likesMove);
     if (preferred) selected = preferred;

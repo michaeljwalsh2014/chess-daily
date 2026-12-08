@@ -1,5 +1,5 @@
 import {MONTHLY_GAME} from './monthly-bot.js';
-import {gameFrom,LEVELS} from './game-core.js';
+import {gameFrom,LEVELS} from './game-core.js?v=20261208-clockwork';
 export const SKILLS = {
   checkmates:{name:'Checkmates',short:'Close every escape',icon:'♚',description:'Put the king in check with no safe escape.',tip:'After a check, look for every escape, capture, and block.'},
   forks:{name:'Forks',short:'Find two targets',icon:'♞',description:'Use one piece to attack two targets at once.',tip:'Look for a move that attacks the king and another valuable piece.'},

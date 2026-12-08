@@ -10,6 +10,9 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   27:{name:'Puffguard',depth:4,budget:700,delay:350,elo:800,boardTheme:'puffer-fort',boardName:'Puffer Fort'},
   28:{name:'Kelpstrike',depth:7,budget:1450,delay:300,elo:1450,boardTheme:'kelp-forest',boardName:'Kelp Forest'},
   29:{name:'Shellshock',depth:12,budget:2700,delay:270,elo:2000,boardTheme:'dark-coral',boardName:'Dark Coral'},
+  30:{name:'Clockwork',depth:4,budget:500,delay:120,elo:900,boardTheme:'brass-gears',pieceTheme:'classic',boardName:'Brass Gears'},
+  31:{name:'Ember',depth:6,budget:1400,delay:260,elo:1400,boardTheme:'volcanic-ash',pieceTheme:'classic',boardName:'Volcanic Ash'},
+  32:{name:'The Librarian',depth:10,budget:2300,delay:400,elo:1850,boardTheme:'walnut-library',pieceTheme:'classic',boardName:'Walnut Library'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};

@@ -2,6 +2,7 @@
 const newBotOffers = [[20, 10], [21, 13], [22, 15]];
 const decemberSixOffers = [[24, 8], [25, 11], [26, 15]];
 const decemberSevenOffers = [[27, 7], [28, 12], [29, 17]];
+const decemberEightOffers = [[30, 6], [31, 12], [32, 16]];
 const permanentOffers = [[17, 15], ...newBotOffers];
 export const BOT_OFFER_EXPIRATIONS = { 19: '2026-12-07', 16: '2026-12-07' };
 const temporaryOffers = [[19, 12], [16, 15]];
@@ -28,7 +29,8 @@ export function lineup(date = rewardDate()) {
   return {
     challenge: challenges[offset % challenges.length],
     offers: [...available, ...(date >= '2026-12-06' ? decemberSixOffers : []),
-      ...(date >= '2026-12-07' ? decemberSevenOffers : [])],
+      ...(date >= '2026-12-07' ? decemberSevenOffers : []),
+      ...(date >= '2026-12-08' ? decemberEightOffers : [])],
     ...DAILY_LINEUPS[date],
   };
 }

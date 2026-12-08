@@ -114,7 +114,7 @@ test('Stockfish opponents request their configured engine strengths', async()=>{
 });
 
 test('the themed store bots return legal replies', () => {
-  for (const level of [24, 25, 26, 27, 28, 29]) {
+  for (const level of [24, 25, 26, 27, 28, 29, 30, 31, 32]) {
     const board = new Chess();
     board.move('e4');
     self.onmessage({data:{id:level, fen:board.fen(), level, budget:100}});

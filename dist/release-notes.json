@@ -1,11 +1,7 @@
 {
-  "date": "2026-12-07",
-  "revision": 13,
+  "date": "2026-12-08",
+  "revision": 1,
   "items": [
-    "Bot of the Month is now open to everyone. Beat the Bot wins count toward your daily rapid-win goal.",
-    "Full screen now has bigger clocks and a resizable board. The Home board also gets more room on portrait iPads.",
-    "The Store has tabs and hides owned bots and boards. Standard gets three board packs; Pro adds move sounds, clock skins, checkmate effects, and bot banter.",
-    "Meet three new Store bots: Puffguard, Kelpstrike, and Shellshock.",
-    "Game Review’s rating estimates now focus on the moves played while the game was still competitive."
+    "Three new Coin Store bots: Clockwork (900 Elo, 6 coins), Ember (1,400 Elo, 12 coins), and The Librarian (1,850 Elo, 16 coins). Each has a themed board."
   ]
 }
