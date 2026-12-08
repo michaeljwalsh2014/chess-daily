@@ -376,7 +376,7 @@ function bindStreak() {
 function canQuickPlayFromHome() {
  return state.homeQuickPlay !== false && (!state.match || !!state.match.result);
 }
-function boardHomePage(){const activeGame=state.match&&!state.match.result,quickPlay=canQuickPlayFromHome();const checks=todayGoals(state,dailyChecklistKey()),done=tasks.filter(t=>checks[t[0]]).length;return `<div class="simple-home board-home"><div class="board-home-layout"><div class="board-home-board">${boardHTML(new Chess(),{interactive:quickPlay,staticBoard:!quickPlay})}</div><div class="board-home-side"><div class="board-home-heading"><div><div class="eyebrow">CHESS, DAILY</div><h1>Ready for a game?</h1><p>${quickPlay?'Move a white piece to start a 10-minute game against a bot near your level.':activeGame?'Your current game is waiting in Play.':'Choose Play computer to set up a game.'}</p></div><div class="board-home-heading-actions"><button class="button secondary" data-goto="checklist">Open checklist</button>${boardFocusButton()}</div></div>${streakHTML()}<section class="panel board-home-actions"><div class="board-home-progress"><div><div class="eyebrow">YOUR DAY</div><h2>${done} of ${tasks.length} goals complete</h2></div><span class="board-home-count" aria-hidden="true">${done}/${tasks.length}</span></div><div class="board-home-buttons"><button class="button primary" data-goto="game">${activeGame?'Continue game':'Play computer'}</button><button class="button secondary" data-goto="training">Practice puzzles</button><button class="button secondary" data-goto="games">Review a game</button></div><div class="board-home-checklist" aria-label="Today's goals">${tasks.map(t=>`<span class="daily-goal-label">${checklistStatus(t[0],checks)}<span>${t[1]}</span></span>`).join('')}</div><button class="text-button" data-goto="checklist">View full checklist →</button></section></div></div></div>`}
+function boardHomePage(){const activeGame=state.match&&!state.match.result,quickPlay=canQuickPlayFromHome();const checks=todayGoals(state,dailyChecklistKey()),done=tasks.filter(t=>checks[t[0]]).length;return `<div class="simple-home board-home"><div class="board-home-layout"><div class="board-home-board">${boardHTML(new Chess(),{interactive:quickPlay,staticBoard:!quickPlay})}</div><div class="board-home-side"><div class="board-home-heading"><div><div class="eyebrow">CHESS, DAILY</div><h1>Ready for a game?</h1><p>${quickPlay?'Move a white piece to start a 10-minute game against a bot near your level.':activeGame?'Your current game is waiting in Play.':'Choose Play computer to set up a game.'}</p></div><div class="board-home-heading-actions"><button class="button secondary" data-goto="checklist">Open checklist</button>${boardFocusButton()}<button class="button secondary" type="button" data-site-feedback>Feedback</button></div></div>${streakHTML()}<section class="panel board-home-actions"><div class="board-home-progress"><div><div class="eyebrow">YOUR DAY</div><h2>${done} of ${tasks.length} goals complete</h2></div><span class="board-home-count" aria-hidden="true">${done}/${tasks.length}</span></div><div class="board-home-buttons"><button class="button primary" data-goto="game">${activeGame?'Continue game':'Play computer'}</button><button class="button secondary" data-goto="training">Practice puzzles</button><button class="button secondary" data-goto="games">Review a game</button></div><div class="board-home-checklist" aria-label="Today's goals">${tasks.map(t=>`<span class="daily-goal-label">${checklistStatus(t[0],checks)}<span>${t[1]}</span></span>`).join('')}</div><button class="text-button" data-goto="checklist">View full checklist →</button></section></div></div></div>`}
 function dashboardPage(forceChecklist=false){if(!forceChecklist&&homePageStyle()==='board')return boardHomePage();const checks=todayGoals(state,dailyChecklistKey());return `<div class="simple-home"><div class="eyebrow">CHESS, DAILY</div><h1>Your chess checklist.</h1><p>Choose one thing. We’ll take it from here.</p><div class="simple-rating">${currentRating()==null?'No rating needed':fmt(currentRating())+' rating'} <span>Goal ${fmt(state.profile.goal)}</span><button class="text-button" data-goto="settings">Change</button></div>${streakHTML()}<div class="panel simple-list">${tasks.map((t,i)=>`<div class="simple-task"><span class="daily-goal-label">${checklistStatus(t[0],checks)}<b>${t[1]}</b></span>${i===0?`<button class="button primary" id="quick-puzzles">${state.active?'Continue puzzles':'Play puzzles'}</button>`:`${i===1?'<button class="button secondary" data-goto="game">Play computer</button>':`<button class="button secondary" data-goto="${i===2?'games':i===3?'learn':'endgames'}">${i===2?'Review games':i===3?'Learn a skill':'Practice endgames'}</button>`}`}</div>`).join('')}</div></div>`}
 function trainingPage(){if(!bank.length)return '<div class="panel empty"><h1>Puzzles couldn’t load.</h1><button class="button primary" id="retry-puzzles">Retry puzzles</button></div>';if(state.active)return activePage();let skill=selectedSkill||recommendSkill(state),c=trainingCoach(),p=chooseTrainingPuzzle(skill),lesson=p?lessonFor(state,skill,p):null;return `<div class="training-start"><div class="intro"><div class="eyebrow">YOUR NEXT TEN MINUTES</div><h1 style="margin-top:10px">Train at your edge.</h1><p>Pick one skill. Solve three real positions. Leave with one useful idea.</p></div><div class="skill-picker">${Object.entries(SKILLS).map(([k,s])=>`<button class="skill-choice ${skill===k?'active':''}" data-skill="${k}" aria-pressed="${skill===k}"><span>${k==='forks'?'<img class="knight-icon" src="pieces/bN.svg" alt="">':s.icon}</span><b>${s.name}</b><small>${s.description}</small>${k===recommendSkill(state)?'<div class="badge" style="margin-top:10px">Recommended</div>':''}</button>`).join('')}</div><div class="panel"><div class="row wrap"><div><div class="eyebrow">TODAY’S FOCUS · ${SKILLS[skill].name.toUpperCase()}</div><h2 style="margin-top:12px">${lesson?esc(lesson.title):'You’ve used every position in this skill.'}</h2></div><span class="badge">Difficulty target ${fmt(c.target)}</span></div><p>${lesson?esc(lesson.body):'Choose another skill for fresh positions. We won’t automatically repeat a board you’ve seen.'}</p><div class="instruction"><b>Your pace sets the challenge.</b> ${esc(c.reason)} ${p&&Math.abs(p.rating-c.target)>175?'The closest fresh puzzle in this skill is rated '+p.rating+'.':''}</div><button id="begin-session" class="button primary" ${p?'':'disabled'}>Start my session</button><p class="fine muted" style="margin:15px 0 0">2 minutes: learn the idea · 6 minutes: puzzles · 2 minutes: reflect<br>Click a piece, then its destination. Your opponent’s replies play automatically.</p></div></div>`}
 function beginSession(){if(!bank.length){go('training');return;}let skill=selectedSkill||recommendSkill(state),p=chooseTrainingPuzzle(skill);if(!p)return toast('No fresh puzzles remain in this skill. Choose another.');let lesson=lessonFor(state,skill,p);state.active={id:Date.now(),version:2,date:localDate(),skill,lessonId:lesson.id,lessonTitle:lesson.title,lessonBody:lesson.body,seconds:0,results:[],puzzle:null,mistakes:'',tip:SKILLS[skill].tip,targetStart:trainingCoach().target,stage:'puzzles'};newPuzzle(p);paused=false;lastTick=Date.now();save();render()}
@@ -1125,6 +1125,34 @@ function progressPage(){
 }
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chess-daily-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exported. Keep it somewhere safe.')}
 async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
+function openSiteFeedback() {
+  const dialog = $('#site-feedback-dialog');
+  const form = $('#site-feedback-form');
+  const message = $('#site-feedback-message');
+  const status = $('#site-feedback-status');
+  status.hidden = true;
+  $('#site-feedback-close').onclick = () => dialog.close();
+  message.oninput = () => {
+    message.setCustomValidity('');
+    status.hidden = true;
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const feedback = message.value.trim();
+    if (!feedback) {
+      message.setCustomValidity('Enter a suggestion first.');
+      message.reportValidity();
+      return;
+    }
+    const subject = encodeURIComponent('Chess Daily feedback');
+    const body = encodeURIComponent(feedback);
+    window.location.href = `mailto:michaeljwalsh2014@gmail.com?subject=${subject}&body=${body}`;
+    status.textContent = 'Finish sending your feedback in your email app.';
+    status.hidden = false;
+  };
+  dialog.showModal();
+}
+
 function bind(){
 $$('[data-store-tab]').forEach(button=>button.onclick=()=>{
   storeTab=button.dataset.storeTab;
@@ -1133,6 +1161,8 @@ $$('[data-store-tab]').forEach(button=>button.onclick=()=>{
 });
 $$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
 $$('[data-preview-extra]').forEach(button=>button.onclick=()=>previewStoreExtra(button.dataset.previewExtra,button));
+const siteFeedbackButton = $('[data-site-feedback]');
+if (siteFeedbackButton) siteFeedbackButton.onclick = openSiteFeedback;
 const boardFocusToggle = $('[data-board-focus]');
 if (boardFocusToggle) boardFocusToggle.onclick = toggleBoardFocus;
 const boardResize = $('[data-board-resize]');

@@ -1543,3 +1543,31 @@ body.board-focus #content .game-board .result-overlay {
 
 :is(.game-board,.game-setup-preview)[data-bot-board=walnut-library],
 [data-store-theme=walnut-library] { --bot-light: #bc8f62; --bot-dark: #63412f; }
+
+#site-feedback-dialog {
+  width: min(calc(100% - 32px), 480px);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+#site-feedback-dialog::backdrop { background: #142b3170; }
+#site-feedback-dialog h2 { margin: 0 0 12px; }
+#site-feedback-message {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  margin: 8px 0 12px;
+  padding: 10px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.site-feedback-actions { justify-content: flex-end; }
