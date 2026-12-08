@@ -9,7 +9,23 @@ test('game estimates distinguish costly swings from harmless forced-mate scores'
   assert.equal(safe.blunders, 0);
   const costly = gamePerformance([sample(30, 390), sample(0, 300)]);
   assert.equal(costly.blunders, 2);
-  assert.ok(costly.elo < safe.elo);
+  assert.equal(safe.elo, null);
   const recommended = gamePerformance([{...sample(30, 390),before:{score:30,move:{from:'e2',to:'e4'}}}]);
   assert.equal(recommended.blunders, 0);
+});
+
+test('routine moves in a decided endgame do not inflate either game rating', () => {
+  const sample = (score, reply) => ({before:{score}, after:{score:reply}, played:'e2e4'});
+  const competitive = Array.from({length: 12}, () => sample(30, -30));
+  competitive[3] = sample(30, 390);
+  const estimate = gamePerformance(competitive);
+  assert.ok(Number.isFinite(estimate.elo));
+  for (const score of [-100000, 100000]) {
+    const endgame = Array.from({length: 90}, () => sample(score, -score));
+    assert.deepEqual(gamePerformance([...competitive, ...endgame]), estimate);
+    assert.equal(gamePerformance([...competitive.slice(0, 7), ...endgame]).elo, null);
+  }
+  const thrownWin = gamePerformance([...competitive, sample(100000, 0)]);
+  assert.equal(thrownWin.blunders, estimate.blunders + 1);
+  assert.ok(thrownWin.elo < estimate.elo);
 });

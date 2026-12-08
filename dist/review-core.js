@@ -57,7 +57,7 @@ export function moveInsight(analysis, played, san, previousWhiteScore = null, pl
 export function gamePerformance(samples) {
   const winChance = score => (1 + Math.tanh(score / 350)) / 2;
   let totalLoss = 0;
-  let weightSum = 0;
+  let ratingMoves = 0;
   let mistakes = 0;
   let blunders = 0;
   for (const {before, after, played} of samples) {
@@ -66,16 +66,19 @@ export function gamePerformance(samples) {
     const best = before.move;
     const bestCode = best ? best.from + best.to + (best.promotion || '') : before.bestCode;
     const loss = bestCode === played ? 0 : Math.max(0, start - end);
-    const weight = start <= 0.05 || start >= 0.95 ? 0.35 : 1;
-    totalLoss += loss * weight;
-    weightSum += weight;
+    // Routine moves in a decided position should not dilute earlier mistakes.
+    // A move that gives away a decisive advantage still counts.
+    if ((start > 0.05 && start < 0.95) || loss >= 0.1) {
+      totalLoss += loss;
+      ratingMoves++;
+    }
     if (loss >= 0.25) blunders++;
     else if (loss >= 0.1) mistakes++;
   }
-  if (!weightSum) return null;
-  const mean = totalLoss / weightSum;
-  const elo = Math.max(400, Math.min(2600, Math.round((2600 - 4800 * Math.sqrt(mean)) / 50) * 50));
+  if (ratingMoves < 8) return {elo: null, label: 'Too few competitive moves for an estimate', mistakes, blunders, ratingMoves};
+  const mean = totalLoss / ratingMoves;
+  const elo = Math.max(400, Math.min(2600, Math.round((2600 - 4800 * Math.sqrt(mean)) / 100) * 100));
   const label = mean <= 0.015 ? 'Very precise' : mean <= 0.05 ? 'Solid game'
     : mean < 0.10 ? 'Some inaccuracies' : 'Several costly moves';
-  return {elo, label, mistakes, blunders};
+  return {elo, label, mistakes, blunders, ratingMoves};
 }
