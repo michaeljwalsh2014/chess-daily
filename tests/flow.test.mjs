@@ -14,23 +14,10 @@ export async function monthlyBotFlow() {
   globalThis.window = {scrollTo:()=>{}};
   inviteMembership=false;
   view=MONTHLY_GAME;
-  const lockedPage=monthlyBotPage();
-  startMonthlyBot();
-  const freeGame=state.match;
-  inviteMembership=true;
-  view=MONTHLY_GAME;
   const page=monthlyBotPage();
   startMonthlyBot();
   const firstGame=state.match;
   commitMove(firstGame, 'e4');
-  inviteMembership=false;
-  parkLockedMonthlyGame(state);
-  const parkedGame=state.savedMonthlyMatch;
-  const activeWhileLocked=state.match;
-  const parkedBackupValid=validBackup(state,new Set());
-  inviteMembership=true;
-  startMonthlyBot();
-  const resumedGame=state.match;
   startMonthlyBot(true);
   const restarted=state.match;
   for(const move of ['e4','f6','d4','g5','Qh5#']) commitMove(restarted,move);
@@ -40,7 +27,6 @@ export async function monthlyBotFlow() {
   const resultScreen = gamePage();
   inviteMembership=false;
   return {
-    lockedPage, freeGame, parkedGame, activeWhileLocked, parkedBackupValid, resumedGame,
     celebration, resultScreen, page, firstGame, restarted, games:state.games, checks:state.checks,
     rated:ratedGames(), backupValid:validBackup(state,new Set()),
   };
@@ -127,22 +113,33 @@ export function practiceGoalFlow(puzzles) {
 export function storeOwnershipFlow(){
   const wallet=newWallet(),date=rewardDate();
   wallet.entries.push({kind:'streak',date,coins:100});
-  const read=readWallet,previousPlan=inviteMembership;
+  const read=readWallet,previousPlan=inviteMembership,previousTab=storeTab;
   readWallet=()=>wallet;
   inviteMembership=false;
   try {
-    const first=storePage();
+    storeTab='bots';
+    const firstBots=storePage();
+    storeTab='extras';
+    const firstExtras=storePage();
     const offered=lineup(date).offers.filter(([level])=>!FREE_BOTS.includes(level));
     const level=offered[0][0], other=offered[1][0];
     const boughtBot=buyBot(wallet,{level,date});
     const boughtClock=buyUnlock(wallet,{id:'custom_clocks',date});
-    const free=storePage(),botUsable=playableBot(level);
+    const freeExtras=storePage(),botUsable=playableBot(level);
+    storeTab='bots';
+    const freeBots=storePage();
+    storeTab='boards';
+    const freeBoards=storePage();
+    const boughtFreeTheme=buyUnlock(wallet,{id:'storm-tide',date});
+    const freeThemeUsable=allowedThemes(boardThemes,FREE_BOARDS)['storm-tide'];
     inviteMembership=true;
     const boughtTheme=buyUnlock(wallet,{id:'haunted_reef',date,membership:true});
-    const pro=storePage(),themeUsable=allowedThemes(pieceThemes,FREE_PIECES)['ghost-reef'];
-    return {first,free,pro,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable};
+    const proBoards=storePage(),themeUsable=allowedThemes(pieceThemes,FREE_PIECES)['ghost-reef'];
+    storeTab='extras';
+    const proExtras=storePage();
+    return {firstBots,firstExtras,freeBots,freeExtras,freeBoards,proBoards,proExtras,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable,boughtFreeTheme,freeThemeUsable};
   } finally {
-    readWallet=read;inviteMembership=previousPlan;
+    readWallet=read;inviteMembership=previousPlan;storeTab=previousTab;
   }
 }
 export function boardFocusFlow(){
@@ -246,7 +243,11 @@ export async function streakRewardFlow() {
   checkStreakReward();
   await new Promise(resolve => setImmediate(resolve));
   checkStreakReward();
-  return { page: streakPage(), store: storePage(), saved, entries: wallet.entries };
+  const oldTab=storeTab;
+  storeTab='extras';
+  const store=storePage();
+  storeTab=oldTab;
+  return { page: streakPage(), store, saved, entries: wallet.entries };
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
@@ -352,13 +353,8 @@ test('Bot of the Month resets the board and saves a win without progress rewards
   };
   try {
     const result = await monthlyBotFlow();
-    assert.match(result.lockedPage, /Play a different bot each month with Pro/);
-    assert.doesNotMatch(result.lockedPage, /start-monthly-bot/);
-    assert.equal(result.freeGame, undefined);
-    assert.equal(result.parkedGame, result.firstGame);
-    assert.equal(result.activeWhileLocked, null);
-    assert.equal(result.parkedBackupValid, true);
-    assert.equal(result.resumedGame, result.firstGame);
+    assert.match(result.page, /Play untimed/);
+    assert.doesNotMatch(result.page, /with Pro|· Pro/);
     assert.match(result.celebration, /Ho ho ho!/);
     assert.match(result.celebration, /santa-cookie-bitten/);
     assert.doesNotMatch(result.celebration, /Review game/);
@@ -387,8 +383,8 @@ test('monthly Quick Play starts the monthly game with the first move and respect
   const previousWindow = globalThis.window;
   globalThis.window = {scrollTo() {}};
   t.after(() => { globalThis.window = previousWindow; });
-  for (const drag of [false, true]) {
-    const { page, beforeMove, match } = monthlyQuickPlayFlow({drag});
+  for (const [drag,member] of [[false,true],[true,true],[false,false]]) {
+    const { page, beforeMove, match } = monthlyQuickPlayFlow({drag,member});
     assert.match(page, /data-square="e2"/);
     assert.equal(beforeMove, null);
     assert.deepEqual(match.moves, ['e4']);
@@ -397,7 +393,7 @@ test('monthly Quick Play starts the monthly game with the first move and respect
     assert.equal(match.turn, 'b');
   }
   assert.equal(monthlyQuickPlayFlow({to:'e5'}).match, null);
-  for (const options of [{enabled:false}, {member:false}, {saved:true}, {active:true}]) {
+  for (const options of [{enabled:false}, {saved:true}, {active:true}]) {
     const { page, beforeMove, match } = monthlyQuickPlayFlow(options);
     assert.doesNotMatch(page, /data-square=/);
     assert.equal(match, beforeMove);
@@ -467,13 +463,19 @@ test('full screen follows Home quick play and neither it nor move history can ab
 test('the Store removes purchased bots, clock unlocks, and themes without removing their access',()=>{
   const r=storeOwnershipFlow();
   assert.ok(r.boughtBot&&r.boughtClock&&r.boughtTheme);
-  assert.match(r.first,new RegExp('data-buy-bot="'+r.level+'"'));
-  assert.doesNotMatch(r.free,new RegExp('data-buy-bot="'+r.level+'"'));
-  assert.match(r.free,new RegExp('data-buy-bot="'+r.other+'"'));
-  assert.match(r.first,/data-buy-unlock="custom_clocks"/);
-  assert.doesNotMatch(r.free,/Custom time control|Your unlocked bots/);
-  assert.match(r.free,/data-buy-streak-redeem/);
-  assert.doesNotMatch(r.pro,/Haunted Reef/);
-  assert.match(r.pro,/Puffer Fort/);
-  assert.ok(r.botUsable&&r.themeUsable);
+  assert.match(r.firstBots,new RegExp('data-buy-bot="'+r.level+'"'));
+  assert.doesNotMatch(r.freeBots,new RegExp('data-buy-bot="'+r.level+'"'));
+  assert.match(r.freeBots,new RegExp('data-buy-bot="'+r.other+'"'));
+  assert.match(r.firstExtras,/data-buy-unlock="custom_clocks"/);
+  assert.doesNotMatch(r.freeExtras,/Custom time control|Your unlocked bots/);
+  assert.match(r.freeExtras,/data-buy-streak-redeem/);
+  assert.deepEqual([...r.freeBoards.matchAll(/data-buy-unlock="([^"]+)"/g)].map(match=>match[1]).sort(),
+    ['ink-cloud','kelp-forest','storm-tide']);
+  assert.doesNotMatch(r.proBoards,/Haunted Reef|data-store-tab="bots"/);
+  assert.match(r.proBoards,/Puffer Fort/);
+  for(const name of ['Move Sounds','Clock Skins','Checkmate Effects','Bot Banter']){
+    assert.ok(r.proExtras.includes(name));
+    assert.ok(!r.freeExtras.includes(name));
+  }
+  assert.ok(r.botUsable&&r.themeUsable&&r.boughtFreeTheme&&r.freeThemeUsable);
 });

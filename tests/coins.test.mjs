@@ -223,17 +223,30 @@ test('all five checklist goals earn five coins once per local checklist date', (
   assert.equal(balance(wallet), 10);
 });
 
-test('Pro theme packs charge once and require Pro access', () => {
+test('only the three featured board packs are available to Standard and purchases charge once', () => {
   const packs = Object.entries(STORE_UNLOCKS).filter(([, offer]) => offer.theme);
   assert.equal(packs.length, 10);
   for (const [id, offer] of packs) {
     const wallet = newWallet();
     wallet.entries.push({ kind: 'seed', coins: offer.price });
     const purchase = { id, date: '2026-12-07' };
-    assert.equal(buyUnlock(wallet, purchase), false);
-    assert.equal(buyUnlock(wallet, { ...purchase, membership: true }), true);
+    const standardCanBuy=['storm-tide','ink-cloud','kelp-forest'].includes(id);
+    assert.equal(buyUnlock(wallet, purchase), standardCanBuy);
+    assert.equal(buyUnlock(wallet, { ...purchase, membership: true }), !standardCanBuy);
     assert.equal(balance(wallet), 0);
     assert.equal(ownsUnlock(wallet, id), true);
     assert.equal(buyUnlock(wallet, { ...purchase, membership: true }), false);
+  }
+});
+
+test('every sound, clock, checkmate and banter upgrade requires Pro', () => {
+  const offers=Object.entries(STORE_UNLOCKS).filter(([,offer])=>offer.extra);
+  assert.deepEqual([...new Set(offers.map(([,offer])=>offer.extra))], ['sound','clock','mate','banter']);
+  for(const [id,offer] of offers){
+    const wallet=newWallet();
+    wallet.entries.push({kind:'seed',coins:offer.price});
+    const purchase={id,date:'2026-12-07'};
+    assert.equal(buyUnlock(wallet,purchase),false);
+    assert.equal(buyUnlock(wallet,{...purchase,membership:true}),true);
   }
 });

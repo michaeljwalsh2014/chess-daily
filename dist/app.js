@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261207-store-bots';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261207-pro-theme-packs';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,uncreditedStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261207-store-categories';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261207-store-bots';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil} from './bot-newness.js?v=20261206';
@@ -133,8 +133,12 @@ function startSantaCelebration(game) {
 
 function unlockSound(){if(!soundEffectsEnabled)return;try{audioContext||=new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});if(view==='game'&&state.match?.level===SANTA_LEVEL)loadSantaVoice(audioContext)}catch{}}
 document.addEventListener('pointerdown',unlockSound,{passive:true});document.addEventListener('keydown',unlockSound);
-function sound(kind='move',delay=0){if(!soundEffectsEnabled||!audioContext||audioContext.state!=='running')return;try{const t=audioContext.currentTime+delay;const note=(hz,start,length,volume,type='sine')=>{const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type=type;oscillator.frequency.setValueAtTime(hz,start);gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+length);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(start);oscillator.stop(start+length)};if(kind==='low-time'){note(880,t,.12,.1,'triangle');note(660,t+.16,.18,.1,'triangle')}else if(kind==='invalid'){note(160,t,.16,.08,'sawtooth')}else if(kind==='win'){note(100,t,.25,.22);[523,659,784,1047].forEach((hz,i)=>note(hz,t+.08+i*.10,.3,.10,'triangle'))}else if(kind==='end'){note(440,t,.18,.08);note(330,t+.12,.25,.08)}else{note(650,t,.035,.10,'triangle');note(180,t,.06,.16)}}catch{}}
-function gameSounds(record,arena=false){if(!record)return;const previous=heardGames.get(record),count=record.moves.length;heardGames.set(record,{count,result:record.result});if(!previous)return;for(let i=0;i<Math.min(2,Math.max(0,count-previous.count));i++)sound('move',i*.07);if(record.result&&!previous.result&&santaCelebration?.game!==record){sound(record.result==='win'||arena&&record.winner?'win':'end',.12);if(!arena&&record.result==='win'&&view==='game'&&victoryEffect!=='off'&&hasProExtra('victory_effects'))celebrateVictory(victoryEffect)}}
+function sound(kind='move',delay=0,preview=''){if(!soundEffectsEnabled||!audioContext||audioContext.state!=='running')return;try{const t=audioContext.currentTime+delay;const note=(hz,start,length,volume,type='sine')=>{const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();oscillator.type=type;oscillator.frequency.setValueAtTime(hz,start);gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.001,start+length);oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(start);oscillator.stop(start+length)};if(kind==='move'&&playStoreMoveSound(preview||selectedStoreExtra('sound'),note,t))return;if(kind==='low-time'){note(880,t,.12,.1,'triangle');note(660,t+.16,.18,.1,'triangle')}else if(kind==='invalid'){note(160,t,.16,.08,'sawtooth')}else if(kind==='win'){note(100,t,.25,.22);[523,659,784,1047].forEach((hz,i)=>note(hz,t+.08+i*.10,.3,.10,'triangle'))}else if(kind==='end'){note(440,t,.18,.08);note(330,t+.12,.25,.08)}else{note(650,t,.035,.10,'triangle');note(180,t,.06,.16)}}catch{}}
+function gameSounds(record,arena=false){if(!record)return;const previous=heardGames.get(record),count=record.moves.length;heardGames.set(record,{count,result:record.result});if(!previous)return;for(let i=0;i<Math.min(2,Math.max(0,count-previous.count));i++)sound('move',i*.07);if(record.result&&!previous.result&&santaCelebration?.game!==record){sound(record.result==='win'||arena&&record.winner?'win':'end',.12);if(!arena&&record.result==='win'&&view==='game'){
+  const effect=record.reason==='Checkmate'&&selectedStoreExtra('mate');
+  if(effect) showStoreMateEffect(effect,$('.game-board'));
+  else if(victoryEffect!=='off'&&hasProExtra('victory_effects'))celebrateVictory(victoryEffect);
+}}}
 function applyAppearance(){const dark=appearanceMode==='dark'||(appearanceMode==='system'&&!!window.matchMedia?.('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark-mode',dark);document.documentElement.style.colorScheme=dark?'dark':'light';document.querySelectorAll('meta[name="theme-color"]').forEach(meta=>{meta.media='all';meta.content=dark?'#111a15':'#254d3b'})}
 const appearanceMedia=typeof window==='undefined'?null:window.matchMedia?.('(prefers-color-scheme: dark)');appearanceMedia?.addEventListener('change',()=>{if(appearanceMode==='system')applyAppearance()});
 function applyLayoutMode(){applyAppearance();const width=document.documentElement.clientWidth||window.innerWidth;const device=globalThis.navigator;const iphone=/iPhone|iPod/i.test(device?.userAgent||'');const ipadReview=view==='games'&&reviewGameIndex!=null&&(/iPad/i.test(device?.userAgent||'')||(device?.platform==='MacIntel'&&device.maxTouchPoints>1));const effectiveLayout=layoutMode==='auto'?(ipadReview?'ipad':(iphone||width<=760)?'iphone':width<=1150?'ipad':'computer'):layoutMode;document.body.dataset.boardTheme=effectiveBoardTheme();document.body.dataset.pieceTheme=effectivePieceTheme();document.body.classList.toggle('ipad-game',effectiveLayout==='ipad'&&view==='game'&&!!state.match);for(const mode of ['iphone','ipad','computer'])document.body.classList.toggle('layout-'+mode,mode===effectiveLayout);document.body.classList.toggle('computer-playing',(view==='game'&&!!state.match)||view==='arena-live');$$('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===layoutMode)))}
@@ -720,10 +724,11 @@ function hasProExtra(id) {
 }
 
 function allowedThemes(themes, free) {
-  if (!hasPlan('premium_bots')) return Object.fromEntries(free.map(key => [key, themes[key]]));
+  const pro = hasPlan('premium_bots');
+  const included = pro ? themes : Object.fromEntries(free.map(key => [key, themes[key]]));
   const wallet = readWallet();
-  const unlocked = storeThemes.filter(([id]) => ownsUnlock(wallet, id));
-  return { ...themes, ...Object.fromEntries(unlocked.map(([, offer]) => [offer.theme, offer.name])) };
+  const unlocked = storeThemes.filter(([id, offer]) => (pro || !offer.proOnly) && ownsUnlock(wallet, id));
+  return { ...included, ...Object.fromEntries(unlocked.map(([, offer]) => [offer.theme, offer.name])) };
 }
 
 function selectBoardTheme(theme) {
@@ -739,17 +744,16 @@ function membershipPage() {
   return `<div class="simple-home"><h1>Your Plan</h1><p>Current plan <strong>${member ? 'Pro' : 'Standard'}</strong></p>
     <section class="panel section-space"><h2>${member ? 'What’s included with Pro' : 'Why upgrade to Pro?'}</h2>
       <ul>
-        <li><strong>Bot of the Month.</strong> Play a different featured opponent each month.</li>
         <li><strong>Bot Arena.</strong> Pick two bots, set the clock, and watch them play.</li>
         <li><strong>More ways to play.</strong> Use every bot, every board, the Glass, Marble, and Castle Guard piece sets, and custom clocks.</li>
         <li><strong>More coins from game review.</strong> Earn 2 coins per qualifying review, with no daily cap.</li>
-        <li><strong>Pro Store extras.</strong> Spend coins on board and piece packs and the Victory Effects Pack.</li>
+        <li><strong>Pro Store extras.</strong> Spend coins on exclusive board and piece packs, move sounds, clock skins, checkmate effects, and bot banter.</li>
       </ul>
       <p class="fine">${member ? 'Pro is active in this browser.' : 'Have a Pro invite? Open your invite link in this browser to activate it.'}</p>
       ${member ? '<button class="button primary" data-goto="arena">Open Bot Arena</button>' : ''}
     </section>
     <section class="panel section-space"><h2>Standard</h2>
-      <p>Play starter bots, try the daily Beat the Bot challenge, and replay your games. Earn 2 coins each for up to two qualifying game reviews per day.</p>
+      <p>Play starter bots, try Beat the Bot or Bot of the Month, and replay your games. Earn 2 coins each for up to two qualifying game reviews per day.</p>
     </section></div>`;
 }
 
@@ -798,13 +802,20 @@ function rematchOfferHTML(wallet, date) {
     </section>`;
 }
 
-function storeUnlockHTML(id, offer, coins) {
+function storeUnlockHTML(id, offer, coins, wallet) {
+  const owned = ownsUnlock(wallet,id);
+  const selected = offer.extra && selectedStoreExtra(offer.extra) === id;
+  const action = owned
+    ? `<button class="button secondary" data-equip-extra="${id}" aria-pressed="${selected}">${selected?'Turn off':'Equip'}</button>`
+    : `<button class="button primary" data-buy-unlock="${id}" ${coins < offer.price ? 'disabled' : ''}>${coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button>`;
+  const sample = ['sound','mate','banter'].includes(offer.extra)
+    ? `<button class="button secondary" data-preview-extra="${id}">Preview</button>` : '';
   const preview = offer.theme ? `<div class="store-theme-preview" data-store-theme="${offer.theme}" aria-hidden="true">
     <span><img src="${pieceURL(offer.theme,'b','n')}" alt=""></span>
     <span><img src="${pieceURL(offer.theme,'w','n')}" alt=""></span>
-  </div>` : '';
+  </div>` : offer.extra==='clock' ? `<div class="game-clock clock-sample" data-clock-skin="${id}" aria-hidden="true"><b>05:00</b></div>` : '';
   return `<section class="panel section-space row wrap ${offer.theme?'store-theme-card':''}">${preview}<div><h2>${offer.name}</h2><p>${offer.description ?? 'Matching board and pieces to equip in Settings.'}</p><p>${offer.price} coins · One-time unlock</p></div>
-    <button class="button primary" data-buy-unlock="${id}" ${coins < offer.price ? 'disabled' : ''}>${coins < offer.price ? 'Not enough coins' : 'Unlock for '+offer.price+' coins'}</button></section>`;
+    <div class="store-card-actions">${action}${sample}</div></section>`;
 }
 
 function dynamiteOfferHTML(wallet) {
@@ -816,6 +827,76 @@ function dynamiteOfferHTML(wallet) {
     <button class="button primary" id="buy-dynamite" ${balance(wallet) < price ? 'disabled' : ''}>Buy for ${price} coins</button></section>`;
 }
 
+const storeTabs = {boards:'Boards',bots:'Bots',extras:'Extras'};
+const storeExtraGroups = {sound:'Move Sounds',clock:'Clock Skins',mate:'Checkmate Effects',banter:'Bot Banter'};
+const storeExtraStorage = 'chess-daily-store-extras';
+let storeTab = 'boards';
+let storeEquipped = {};
+try { storeEquipped = JSON.parse(localStorage.getItem(storeExtraStorage)) || {}; } catch {}
+function selectedStoreExtra(kind) {
+  const id=storeEquipped[kind];
+  return id && STORE_UNLOCKS[id]?.extra===kind && hasProExtra(id) ? id : '';
+}
+function equipStoreExtra(id) {
+  const kind=STORE_UNLOCKS[id]?.extra;
+  if(!kind || !hasProExtra(id)) return;
+  if(storeEquipped[kind]===id) delete storeEquipped[kind];
+  else storeEquipped[kind]=id;
+  try { localStorage.setItem(storeExtraStorage,JSON.stringify(storeEquipped)); } catch {}
+  render();
+}
+
+function playStoreMoveSound(id,note,time) {
+  if(id==='wood_clicks'){
+    note(156,time,.075,.13,'triangle');
+    note(282,time,.033,.075,'triangle');
+  } else if(id==='arcade_beeps'){
+    note(392,time,.044,.055,'square');
+    note(587,time+.035,.062,.045,'square');
+  } else if(id==='soft_chimes'){
+    note(784,time,.13,.065);
+    note(1175,time+.04,.17,.035);
+  } else return false;
+  return true;
+}
+
+const botBanter = {
+  friendly_banter: {check:'Keeping me on my toes!',capture:'Well spotted. Let’s see what’s next.',win:'Great game! You earned that one.',loss:'Good game. Up for another?',draw:'Well played. We held each other off.'},
+  pirate_banter: {check:'Yo ho! Someone’s in check!',capture:'There goes a piece overboard!',win:'You’ve outsailed me, captain!',loss:'This round’s mine, matey!',draw:'A truce on the high seas!'},
+};
+function storeBanterHTML(game) {
+  if (!['game',MONTHLY_GAME,'daily-challenge'].includes(game.kind ?? 'game')) return '';
+  const lines=botBanter[selectedStoreExtra('banter')];
+  if(!lines)return '';
+  const move=game.moves.at(-1) || '';
+  const line=lines[game.result] || (/[+#]$/.test(move) ? lines.check : move.includes('x') ? lines.capture : '');
+  return line ? `<span class="bot-banter-line">${esc(LEVELS[game.level]?.name || 'Computer')}: ${esc(line)}</span>` : '';
+}
+function showStoreMateEffect(id, host) {
+  if(!host || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
+  host.querySelector('.store-mate-effect')?.remove();
+  const effect=document.createElement('div');
+  effect.className='store-mate-effect';
+  effect.dataset.mateEffect=id;
+  effect.setAttribute('aria-hidden','true');
+  host.append(effect);
+  setTimeout(()=>effect.remove(),900);
+  return true;
+}
+function previewStoreExtra(id, button) {
+  const kind=STORE_UNLOCKS[id]?.extra;
+  if(!hasPlan() || !kind)return;
+  if(kind==='sound'){
+    if(!soundEffectsEnabled)return toast('Turn on Sound effects in Settings to hear the preview.');
+    unlockSound();
+    Promise.resolve(audioContext?.resume()).then(()=>sound('move',0,id)).catch(()=>{});
+  } else if(kind==='mate'){
+    if(!showStoreMateEffect(id,button.closest('.panel')))toast('Animations are off in reduced-motion mode.');
+  } else if(kind==='banter'){
+    toast(botBanter[id].win);
+  }
+}
+
 function storePage() {
   const wallet = readWallet();
   const coins = balance(wallet);
@@ -823,12 +904,21 @@ function storePage() {
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
   const pro = hasPlan();
-  const availableUnlocks = Object.entries(STORE_UNLOCKS)
-    .filter(([id, offer]) => !!offer.proOnly === pro && !ownsUnlock(wallet, id))
-    .map(([id, offer]) => storeUnlockHTML(id, offer, coins)).join('');
-  const botOffers = pro ? [] : lineup(date).offers.filter(([level]) =>
+  const tab = pro && storeTab==='bots' ? 'boards' : storeTab;
+  const available = Object.entries(STORE_UNLOCKS)
+    .filter(([id, offer]) => (pro || !offer.proOnly) && (offer.extra || !ownsUnlock(wallet,id)));
+  const grid = offers => offers.length
+    ? `<div class="pro-store-grid">${offers.map(([id,offer])=>storeUnlockHTML(id,offer,coins,wallet)).join('')}</div>`
+    : '<p class="fine">You’ve unlocked everything in this section.</p>';
+  const botOffers = pro || tab!=='bots' ? [] : lineup(date).offers.filter(([level]) =>
     !wallet.owned.includes(level) && !FREE_BOTS.includes(level));
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
+    <div class="store-tabs" role="group" aria-label="Store sections">
+      ${Object.entries(storeTabs).filter(([key])=>!pro||key!=='bots').map(([key,label])=>
+        `<button class="button secondary" data-store-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}
+    </div>
+    ${tab==='boards' ? grid(available.filter(([,offer])=>offer.theme)) : ''}
+    ${tab==='extras' ? `
     ${rematchOfferHTML(wallet, date)}
     ${dynamiteOfferHTML(wallet)}
     <section class="panel section-space row wrap"><div><h2>Streak redeem</h2>
@@ -836,7 +926,11 @@ function storePage() {
       <p>${STREAK_REDEEM_PRICE} coins each · ${redeems} of ${STREAK_REDEEM_LIMIT} available</p></div>
       <button type="button" class="button primary" data-buy-streak-redeem ${redeemFull || coins < STREAK_REDEEM_PRICE ? 'disabled' : ''}>${redeemFull ? 'Limit reached' : coins < STREAK_REDEEM_PRICE ? 'Not enough coins' : 'Buy for '+STREAK_REDEEM_PRICE+' coins'}</button>
     </section>
-    ${pro && availableUnlocks ? `<h2 class="section-space">Pro Extras</h2><div class="pro-store-grid">${availableUnlocks}</div>` : availableUnlocks}
+    ${grid(available.filter(([,offer])=>!offer.theme&&!offer.extra))}
+    ${pro ? Object.entries(storeExtraGroups).map(([kind,label])=>
+      `<h2 class="section-space">${label}</h2>${grid(available.filter(([,offer])=>offer.extra===kind))}`).join('') : ''}
+    ` : ''}
+    ${tab==='bots'&&!botOffers.length?'<p class="fine">You’ve unlocked all available bots.</p>':''}
     ${botOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
@@ -850,26 +944,11 @@ function storePage() {
 
 let challengeDifficulty = 'normal';
 const challengeDifficultyLabels = { easier: 'Easier', normal: 'Normal', harder: 'Harder' };
-function parkLockedMonthlyGame(data) {
-  const game = data.match;
-  if (hasPlan() || game?.kind !== MONTHLY_GAME) return false;
-  if (!game.result) data.savedMonthlyMatch = game;
-  data.match = null;
-  return true;
-}
-
 function canQuickPlayMonthlyBot() {
-  return hasPlan() && canQuickPlayFromHome() && !state.savedMonthlyMatch;
+  return canQuickPlayFromHome() && !state.savedMonthlyMatch;
 }
 
 function monthlyBotPage() {
-  if (!hasPlan()) return `<section class="simple-home">
-    <h1>Bot of the Month</h1>
-    <div class="panel section-space">
-      <p>Play a different bot each month with Pro.</p>
-      <button class="button primary" data-goto="membership">See Your Plan</button>
-    </div>
-  </section>`;
   const bot = monthlyBot();
   const quickPlay = canQuickPlayMonthlyBot();
   const active = state.match && !state.match.result;
@@ -880,7 +959,7 @@ function monthlyBotPage() {
       ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
       <h1>${LEVELS[bot.level].name}</h1>
-      <p><strong>${bot.rating} Elo</strong> · Pro</p>
+      <p><strong>${bot.rating} Elo</strong></p>
       <p class="fine">Win a 10-minute game to check off “Win a rapid game.” Untimed wins don’t count toward that goal.</p>
       ${quickPlay ? '<p class="fine">Move a white piece to start an untimed game.</p>' : ''}
       ${current ? '<button class="button primary" data-goto="game">Continue game</button>'
@@ -895,7 +974,6 @@ function monthlyBotPage() {
 }
 
 function startMonthlyBot(restart = false, openingMove = null, control = '0') {
-  if (!hasPlan()) return go('membership');
   if (openingMove && !canQuickPlayMonthlyBot()) return;
   if (state.match && !state.match.result && !(restart && state.match.kind === MONTHLY_GAME)) return;
   const saved = state.savedMonthlyMatch;
@@ -1036,8 +1114,15 @@ function progressPage(){
  </div>`;
 }
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chess-daily-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exported. Keep it somewhere safe.')}
-async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);parkLockedMonthlyGame(restored);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
+async function importData(event){try{const file=event.target.files[0];if(!file)return;if(file.size>10_000_000)throw Error();const raw=JSON.parse(await file.text());if(!validBackup(raw,new Set(bank.map(p=>p.id)),LEVELS))throw Error();if(raw.active?.puzzle&&raw.active.puzzle.cursor>puzzleMap.get(raw.active.puzzle.id).moves.length)throw Error();if(!confirm('Replace this browser’s records with the backup? Export your current records first if you want to keep them.'))return;const restored=normalize(raw);todayGoals(restored,dailyChecklistKey());if(!save(restored,'Your browser could not save the backup. Your current records were not replaced.'))return;stopEngine();state=restored;paused=true;go('dashboard');toast('Your backup has been restored.')}catch{toast('That backup could not be opened. Choose a Chess, daily JSON export.')}finally{event.target.value=''}}
 function bind(){
+$$('[data-store-tab]').forEach(button=>button.onclick=()=>{
+  storeTab=button.dataset.storeTab;
+  render();
+  $(`[data-store-tab="${storeTab}"]`)?.focus();
+});
+$$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
+$$('[data-preview-extra]').forEach(button=>button.onclick=()=>previewStoreExtra(button.dataset.previewExtra,button));
 const boardFocusToggle = $('[data-board-focus]');
 if (boardFocusToggle) boardFocusToggle.onclick = toggleBoardFocus;
 const boardResize = $('[data-board-resize]');
@@ -1110,11 +1195,16 @@ $$('[data-buy-unlock]').forEach(button => button.onclick = async () => {
   const id = button.dataset.buyUnlock, offer = STORE_UNLOCKS[id];
   button.disabled = true;
   try {
-    const bought = await updateWallet(wallet => (offer.proOnly || !hasPlan(offer.entitlement)) &&
+    const bought = await updateWallet(wallet => (!offer.entitlement || !hasPlan(offer.entitlement)) &&
       buyUnlock(wallet, { id, date: rewardDate(), membership: hasPlan() }));
     if (bought && id === 'victory_effects' && view === 'store') {
       render();
       openGameSettings('victory');
+      return;
+    }
+    if (bought && offer.extra && view === 'store') {
+      equipStoreExtra(id);
+      toast(offer.name + ' equipped!');
       return;
     }
     if (bought && offer.theme && view === 'store') {
@@ -1288,7 +1378,7 @@ function runRatingAnalysis() {
 function settleMatch(){if(!state.match)return false;const m=state.match;const expired=settleClock(m);if(expired){stopEngine();recordGame();save()}return expired}
 function gameReport(){const games=(state.games||[]).filter(g=>g.kind!=='endgame');if(!games.length)return '';const g=games.at(-1),s=gameSummary(g);return `<div class="coach-note section-space"><h2>Your latest game</h2><p>${g.result==='ended'?'Practice saved':g.result==='win'?'You won':g.result==='loss'?'Computer won':'Draw'} · ${g.moves.length} half-moves</p><ul><li>${s.castled?'You castled to bring your king and rook into play.':s.checks?`You found ${s.checks} checking moves.`:'Next time, look for checks, captures, and threats.'}</li><li>${s.exposed?`${s.exposed} of your moves left an attacked, undefended piece. Review those moments.`:'No attacked, undefended pieces spotted after your moves.'}</li></ul><button class="button secondary" data-open-game="${state.games.indexOf(g)}">Review this game</button><p class="fine">Simple move-based observations, not a full engine accuracy score.</p></div>`}
 function updateLowTimeWarning(){const m=state.match;if(view!=='game'||!m?.clock)return;const initial=controlInfo(m.control)?.seconds,threshold=initial>60?60:20,low=!m.result&&m.clock.w>0&&m.clock.w<=threshold;const clock=$('#white-clock')?.closest('.game-clock'),label=$('#player-time-warning');clock?.classList.toggle('low-time',low);if(label)label.hidden=!low;if(low&&!m.paused&&!m.lowTimeWarned){m.lowTimeWarned=true;save();sound('low-time');toast('Low time — '+(threshold===60?'under one minute':'20 seconds or less')+' remaining.')}}
-function clockHTML(m){return `<div class="game-clocks"><div class="game-clock ${m.turn==='b'?'running':''}"><span>Computer · ${LEVELS[m.level]?.name||'Little Fish'}${botBadges(m.level)}</span><b id="black-clock">${m.clock?clockDisplay(m.clock.b):'Untimed'}</b></div><div class="game-clock ${m.turn!=='b'?'running':''}"><span>You · White <small id="player-time-warning" role="status" hidden>Low time!</small></span><b id="white-clock">${m.clock?clockDisplay(m.clock.w):'Untimed'}</b></div></div>`}
+function clockHTML(m){return `<div class="game-clocks" data-clock-skin="${m.clock ? selectedStoreExtra('clock') : ''}"><div class="game-clock ${m.turn==='b'?'running':''}"><span>Computer · ${LEVELS[m.level]?.name||'Little Fish'}${botBadges(m.level)}</span><b id="black-clock">${m.clock?clockDisplay(m.clock.b):'Untimed'}</b></div><div class="game-clock ${m.turn!=='b'?'running':''}"><span>You · White <small id="player-time-warning" role="status" hidden>Low time!</small></span><b id="white-clock">${m.clock?clockDisplay(m.clock.w):'Untimed'}</b></div></div>`}
 function liveHistoryControls(m){const step=liveHistoryStep??m.moves.length;return `<div class="row wrap" role="group" aria-label="Browse game moves"><button class="button secondary small" id="live-history-back" aria-label="Previous move" ${step===0?'disabled':''}>← Back</button><button class="button secondary small" id="live-history-next" aria-label="Next move" ${liveHistoryStep==null?'disabled':''}>Next →</button><button class="button secondary small" id="live-history-latest" ${liveHistoryStep==null?'disabled':''}>Return to latest</button></div><p class="fine" role="status">${liveHistoryStep==null?'Latest position':step===0?'Starting position':'After '+Math.ceil(step/2)+'. '+(step%2?'White':'Black')+' played '+esc(m.moves[step-1])}${liveHistoryStep!=null&&!m.paused&&!m.result&&m.clock?' · Clocks are still running.':''}</p>`}
 function browseLiveHistory(delta){const m=state.match;if(!m||view!=='game')return;if(dragGesture)clearDrag();const step=clamp((liveHistoryStep??m.moves.length)+delta,0,m.moves.length);liveHistoryStep=step===m.moves.length?null:step;gameSelection=null;render()}
 function matchPieceImage(level, color, type) {
@@ -1523,7 +1613,7 @@ function bindDynamite() {
 }
 
 function gamePage(){settleMatch();const m=state.match;const setup=lastGameSetup(),custom=!!setup.customDraft||!!customClockInfo(setup.control);if(!m)return `<div class="simple-home game-setup"><div class="game-setup-intro"><div class="setup-board-heading"><span>Ready to play</span><button class="text-button" data-goto="dashboard">Your checklist →</button></div><div class="game-setup-preview" ${botBoardTheme(setup.level) ? `data-bot-board="${botBoardTheme(setup.level)}"` : ''} aria-label="Preview of your selected board and pieces">${gameSetupPreviewBoard(setup.level)}</div></div><div class="panel quick-game-panel"><h1>Play computer</h1><div class="form-grid">${botPicker('game-level','Choose your computer',setup.control,setup.level)}<div class="form-field"><span>Time control</span><div class="bot-picker"><select id="time-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${!custom&&k===setup.control?'selected':''}>${t.name}</option>`).join('')}${hasPlan('custom_clocks')?`<option value="custom" ${custom?'selected':''}>Custom time…</option>`:''}</select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('game',setup.control,setup.customDraft)}</div><div class="quick-times" role="group" aria-label="Quick time controls">${['1','5','10'].map(key=>`<button class="button secondary" data-quick-time="${key}" aria-pressed="${!custom&&setup.control===key}">${key} min</button>`).join('')}</div><button class="button primary" id="start-game">Start game</button><div class="setup-more"><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" data-goto="arena">Bot Arena</button><button class="button secondary" data-goto="games">Game review</button></div></div>${gameReport()}</div>`;
-const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):gameBoardPosition(m,c);const annotationKey=JSON.stringify([m.id,browsing?liveHistoryStep:null,displayed.fen()]);if(liveDrawing?.key!==annotationKey)liveDrawing=null;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{pieceImage:(color,type)=>matchPieceImage(m.level,color,type),interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:(browsing?displayed:c).history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise),monthly=m.kind===MONTHLY_GAME;return `<section class="game-room" data-timed="${!!m.clock}"><div class="row wrap game-toolbar"><button class="button secondary" data-goto="${monthly?MONTHLY_GAME:'dashboard'}">${monthly?'Bot of the Month':'Checklist'}</button><b>${monthly?esc(LEVELS[m.level].name)+' · '+monthlyBot(m.monthlyDate).rating+' Elo':m.kind==='daily-challenge'?(m.challengeRound==='rematch'?'Rematch · ':'Beat the Bot · ')+LEVELS[m.level].name:end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button>${boardFocusButton()}</div>${clockHTML(m)}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}${m.result||m.paused?`<span class="fine">${m.result?esc(resultMessage(m).explanation):'Both clocks are stopped.'}</span>`:''}</div><div class="game-board board-wrap" data-board-annotations="live" data-annotation-key="${esc(annotationKey)}" ${botBoardTheme(m.level) ? `data-bot-board="${botBoardTheme(m.level)}"` : ''}>${board}${userArrowsHTML('live',annotationKey)}${santaCelebration?.game===m?santaCelebrationHTML():m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${challengeRewardHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button secondary" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':monthly?'Back to Bot of the Month':'New game'}</button></div></div>`:''}${m.paused&&!browsing?'<div class="paused-overlay"><button class="button primary" id="resume-game">Resume game</button></div>':''}</div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c,'You','Computer',m.level))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${monthly?'':dynamiteButton(m)}${m.result?'':`<button class="button secondary" id="resign-game">Resign</button>${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
+const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):gameBoardPosition(m,c);const annotationKey=JSON.stringify([m.id,browsing?liveHistoryStep:null,displayed.fen()]);if(liveDrawing?.key!==annotationKey)liveDrawing=null;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{pieceImage:(color,type)=>matchPieceImage(m.level,color,type),interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:(browsing?displayed:c).history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise),monthly=m.kind===MONTHLY_GAME;return `<section class="game-room" data-timed="${!!m.clock}"><div class="row wrap game-toolbar"><button class="button secondary" data-goto="${monthly?MONTHLY_GAME:'dashboard'}">${monthly?'Bot of the Month':'Checklist'}</button><b>${monthly?esc(LEVELS[m.level].name)+' · '+monthlyBot(m.monthlyDate).rating+' Elo':m.kind==='daily-challenge'?(m.challengeRound==='rematch'?'Rematch · ':'Beat the Bot · ')+LEVELS[m.level].name:end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button>${boardFocusButton()}</div>${clockHTML(m)}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}${storeBanterHTML(m)}${m.result||m.paused?`<span class="fine">${m.result?esc(resultMessage(m).explanation):'Both clocks are stopped.'}</span>`:''}</div><div class="game-board board-wrap" data-board-annotations="live" data-annotation-key="${esc(annotationKey)}" ${botBoardTheme(m.level) ? `data-bot-board="${botBoardTheme(m.level)}"` : ''}>${board}${userArrowsHTML('live',annotationKey)}${santaCelebration?.game===m?santaCelebrationHTML():m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${challengeRewardHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button secondary" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':monthly?'Back to Bot of the Month':'New game'}</button></div></div>`:''}${m.paused&&!browsing?'<div class="paused-overlay"><button class="button primary" id="resume-game">Resume game</button></div>':''}</div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c,'You','Computer',m.level))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${monthly?'':dynamiteButton(m)}${m.result?'':`<button class="button secondary" id="resign-game">Resign</button>${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
 function arenaPage(){return `<div class="simple-home arena-setup"><div class="eyebrow">LET THE BOTS PLAY</div><h1>Bot Arena.</h1><p>Choose two opponents and a clock, then watch the game unfold.</p><div class="panel"><div class="form-grid">${botPicker('arena-white','White bot','30s',botListMode==='master'?'4':botListMode==='easy'?'2':['advanced','recommended'].includes(botListMode)?'3':'9')}${botPicker('arena-black','Black bot','30s',botListMode==='master'?'5':botListMode==='easy'?'3':'4')}<div class="form-field full"><span>Time control</span><div class="bot-picker"><select id="arena-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${k==='30s'?'selected':''}>${t.name}</option>`).join('')}<option value="custom">Custom time…</option></select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('arena')}</div><p class="fine">Arena games run locally and do not affect your rating.</p><button class="button primary" id="start-arena">Start arena game</button></div></div>`}
 function arenaPosition(){const c=new Chess();for(const san of arenaMatch.moves)c.move(san);return c}
 function arenaLivePage(){const m=arenaMatch;if(!m)return arenaPage();const c=arenaPosition(),status=m.result?m.result==='finished'?(m.winner?`${m.winner==='w'?'White':'Black'} wins`:'Draw'):m.result==='timeout'?`${m.winner==='w'?'White':'Black'} wins on time`:'Bot engine stopped':m.paused?'Paused':`${m.turn==='w'?LEVELS[m.whiteLevel].name:LEVELS[m.blackLevel].name} is thinking`,outcome=m.result==='finished'?(m.winner?`${m.winner==='w'?'White':'Black'} wins`:'Draw'):m.result==='timeout'?`${m.winner==='w'?'White':'Black'} wins on time`:'Bot engine stopped',reason=m.reason||(m.result==='timeout'?'Time expired':m.result==='error'?'The bot engine stopped unexpectedly':'The game has ended.');return `<section class="arena-room"><div class="row wrap arena-heading"><button class="button secondary" id="arena-exit">Bot Arena</button><b>${controlInfo(m.control).name}</b><button class="button secondary" id="arena-pause" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button></div><div class="arena-status"><h2>${esc(status)}</h2><p class="fine">White: ${esc(LEVELS[m.whiteLevel].name)} · Black: ${esc(LEVELS[m.blackLevel].name)}</p></div><div class="arena-clocks"><div class="game-clock ${m.turn==='w'&&!m.paused&&!m.result?'running':''}"><span>White · ${esc(LEVELS[m.whiteLevel].name)}${botBadges(m.whiteLevel)}</span><b id="arena-white-clock">${m.clock?clockDisplay(m.clock.w):'Untimed'}</b></div><div class="game-clock ${m.turn==='b'&&!m.paused&&!m.result?'running':''}"><span>Black · ${esc(LEVELS[m.blackLevel].name)}${botBadges(m.blackLevel)}</span><b id="arena-black-clock">${m.clock?clockDisplay(m.clock.b):'Untimed'}</b></div></div><div class="game-board board-wrap">${boardHTML(c,{staticBoard:true,last:c.history({verbose:true}).at(-1)})}${m.result?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">ARENA GAME OVER</div><h1>${esc(outcome)}</h1><p>${esc(reason)}</p><button class="button primary" id="arena-result-new">New arena game</button></div></div>`:''}</div>${liveMovesHTML(c,'',materialHTML(c,'White','Black'))}<div class="arena-controls"><button class="button primary" id="arena-new">${m.result?'New arena game':'Stop game'}</button></div></section>`}
@@ -2470,7 +2560,6 @@ function welcomePro() {
 
 const initialInvite = await loadMembershipInvite();
 inviteMembership = initialInvite.active;
-if (parkLockedMonthlyGame(state)) save();
 if (initialInvite.openedInvite) welcomePro();
 
 window.addEventListener('hashchange', async () => {

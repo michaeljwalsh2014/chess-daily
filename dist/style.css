@@ -1482,3 +1482,55 @@ body.board-focus #content .game-board .result-overlay {
     gap: 20px;
   }
 }
+
+.store-tabs, .store-card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.store-tabs .button[aria-pressed=true], .store-card-actions .button[aria-pressed=true] {
+  background: var(--sage);
+  color: #253b22;
+}
+.pro-store-grid > .panel { position: relative; }
+.store-theme-card > .store-card-actions { margin-top: auto; }
+.clock-sample { width: fit-content; padding: 8px 12px; }
+.clock-sample b { font-size: 22px; }
+[data-clock-skin=retro_led] .game-clock, .clock-sample[data-clock-skin=retro_led] {
+  background: #261d22; color: #ffe4cb; border-color: #80565a;
+}
+[data-clock-skin=retro_led] b { color: #ff8b7c; font-family: ui-monospace, monospace; letter-spacing: .08em; }
+[data-clock-skin=brass_clock] .game-clock, .clock-sample[data-clock-skin=brass_clock] {
+  background: #fbebc6; color: #4d3219; border: 2px solid #a8712e;
+}
+[data-clock-skin=brass_clock] b { color: #4d3219; font-family: Georgia, serif; }
+[data-clock-skin=sand_timer] .game-clock, .clock-sample[data-clock-skin=sand_timer] {
+  background: #e0eced; color: #17434a; border-color: #54878c;
+}
+[data-clock-skin=sand_timer] b { color: #17434a; }
+[data-clock-skin=sand_timer] b::before { content: '⌛'; margin-right: .35em; font-size: .65em; }
+[data-clock-skin=sand_timer] .game-clock:has(#player-time-warning:not([hidden])) b::before {
+  display: inline-block; animation: store-hourglass 1s ease-in-out infinite alternate;
+}
+@keyframes store-hourglass { to { transform: rotate(28deg) scale(1.15); } }
+.bot-banter-line { flex-basis: 100%; font-size: .88em; color: var(--muted); }
+.store-mate-effect {
+  position: absolute; inset: 0; z-index: 15; pointer-events: none;
+  overflow: hidden; border-radius: inherit;
+}
+.store-mate-effect::before { content: ''; position: absolute; inset: 0; }
+[data-mate-effect=lightning_mate]::before {
+  background: linear-gradient(165deg,#fff 25%,#9fe3ff 48%,#f6f4ff 68%);
+  clip-path: polygon(60% 0,49% 38%,70% 36%,34% 100%,45% 54%,26% 56%);
+  animation: store-lightning 850ms ease-out both;
+}
+[data-mate-effect=spotlight_mate]::before {
+  background: radial-gradient(ellipse at 50% 50%,#fff9badd,#ffd27080 32%,transparent 66%);
+  animation: store-spotlight 850ms ease-out both;
+}
+[data-mate-effect=ripple_mate]::before {
+  background: repeating-radial-gradient(circle,#9be7f980 0 10%,transparent 12% 22%);
+  animation: store-ripple 850ms ease-out both;
+}
+@keyframes store-lightning { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes store-spotlight { from { transform: translateX(-70%); } to { transform: translateX(70%); opacity: 0; } }
+@keyframes store-ripple { from { transform: scale(.1); } to { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-clock-skin=sand_timer] .game-clock:has(#player-time-warning:not([hidden])) b::before { animation: none; }
+}
