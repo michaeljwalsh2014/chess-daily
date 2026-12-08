@@ -1536,10 +1536,10 @@ body.board-focus #content .game-board .result-overlay {
 }
 
 :is(.game-board,.game-setup-preview)[data-bot-board=brass-gears],
-[data-store-theme=brass-gears] { --bot-light: #e8ca86; --bot-dark: #79654c; }
+[data-store-theme=brass-gears] { --bot-light: #dfad45; --bot-dark: #4b2d20; }
 
 :is(.game-board,.game-setup-preview)[data-bot-board=volcanic-ash],
-[data-store-theme=volcanic-ash] { --bot-light: #e8ad83; --bot-dark: #62352e; }
+[data-store-theme=volcanic-ash] { --bot-light: #d8662d; --bot-dark: #662522; }
 
 :is(.game-board,.game-setup-preview)[data-bot-board=walnut-library],
-[data-store-theme=walnut-library] { --bot-light: #e9d0ac; --bot-dark: #795037; }
+[data-store-theme=walnut-library] { --bot-light: #bc8f62; --bot-dark: #63412f; }
