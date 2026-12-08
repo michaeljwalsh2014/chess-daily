@@ -24,7 +24,7 @@ let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demo
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261207-review-estimates';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
-import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261208-clockwork';
+import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261208-bot-pieces';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261208-streak-practice';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -933,8 +933,14 @@ function storePage() {
     ${botOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
-      return `<section class="panel section-space row wrap"><div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${price} coins${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
-        ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board appears during matches against this bot.</p>` : ''}
+      const {boardTheme, pieceTheme} = LEVELS[level];
+      const preview = pieceTheme && boardTheme === pieceTheme
+        ? `<div class="store-theme-preview" data-store-theme="${boardTheme}" aria-hidden="true">
+            <span><img src="${pieceURL(pieceTheme,'b','n')}" alt=""></span>
+            <span><img src="${pieceURL(pieceTheme,'w','n')}" alt=""></span>
+          </div>` : '';
+      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${price} coins${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
+        ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board${preview ? ' and matching pieces appear' : ' appears'} during matches against this bot.</p>` : ''}
         ${daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
         <button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button></section>`;
     }).join('')}
