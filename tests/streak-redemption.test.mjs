@@ -74,16 +74,30 @@ test('streak history marks each seventh day and starts over after a gap', () => 
   assert.equal(balance(wallet), 45);
 });
 
-test('a redeemed day can complete the seventh day of a streak', () => {
-  const wallet = fundedWallet(7);
-  const checks = dates(4, 5, 6, 7, 8, 9, 11);
-  assert.equal(buyStreakRedeem(wallet, key(9)), true);
-  assert.equal(applyStreakRedeems(wallet, checks, date(10)), 0);
-  assert.deepEqual(streakHistory(checks, date(10)).milestones, []);
-  assert.equal(applyStreakRedeems(wallet, checks, date(11)), 1);
-  const { milestones } = streakHistory(checks, date(11), redeemedStreakDays(wallet));
-  assert.deepEqual(milestones, [key(10)]);
-  assert.equal(awardStreakMilestones(wallet, milestones), 15);
+test('three redeems preserve the streak but two more days of practice are needed for coins', () => {
+  const wallet = fundedWallet(21);
+  const checks = dates(1, 2, 3, 4, 5);
+  for(let i=0;i<3;i++) assert.equal(buyStreakRedeem(wallet,key(5)),true);
+  assert.equal(applyStreakRedeems(wallet,checks,date(9)),3);
+  const covered=redeemedStreakDays(wallet);
+  assert.equal(dailyStreak(checks,date(9),covered).current,8);
+  assert.equal(streakHistory(checks,date(9),covered).remaining,2);
+  assert.equal(awardStreakMilestones(wallet,streakHistory(checks,date(9),covered).milestones),0);
+  Object.assign(checks,dates(9));
+  assert.equal(streakHistory(checks,date(9),covered).remaining,1);
+  assert.equal(awardStreakMilestones(wallet,streakHistory(checks,date(9),covered).milestones),0);
+  Object.assign(checks,dates(10));
+  assert.deepEqual(streakHistory(checks,date(10),covered).milestones,[key(10)]);
+  assert.equal(awardStreakMilestones(wallet,streakHistory(checks,date(10),covered).milestones),15);
+});
+
+test('a previously paid freeze-assisted reward stays credited without a duplicate payout', () => {
+  const checks=dates(4,5,6,7,8,9,11);
+  const covered=[key(10)], credited=[key(10)];
+  assert.deepEqual(streakHistory(checks,date(11),covered,credited).milestones,[]);
+  assert.equal(localDate(nextStreakRewardDate(checks,date(11),covered,credited)),key(18));
+  Object.assign(checks,dates(12,13,14,15,16,17,18));
+  assert.deepEqual(streakHistory(checks,date(18),covered,credited).milestones,[key(18)]);
 });
 
 test('the next gold date follows the current streak across missed days and month boundaries', () => {
@@ -91,7 +105,7 @@ test('the next gold date follows the current streak across missed days and month
   assert.equal(target(dates(4, 5), 5), key(10));
   assert.equal(target(dates(4, 5), 6), key(10));
   assert.equal(target(dates(4, 5), 7), key(13));
-  assert.equal(target(dates(4, 5), 7, [key(6)]), key(10));
+  assert.equal(target(dates(4, 5), 7, [key(6)]), key(11));
   assert.equal(target(dates(4, 5, 6, 7, 8, 9), 10), key(10));
   assert.equal(target(dates(4, 5, 6, 7, 8, 9, 10), 10), key(17));
   assert.equal(target(dates(29, 30), 30), '2027-01-04');

@@ -47,27 +47,43 @@ export function streakDates(checks, now, redemptions = []) {
 
 export const STREAK_REWARD_INTERVAL = 7;
 
-export function streakHistory(checks, now = new Date(), redemptions = []) {
+export function streakHistory(checks, now = new Date(), redemptions = [], creditedDates = []) {
   const today = Date.parse(localDate(now));
-  const days = streakDates(checks, now, redemptions).map(date => Date.parse(date));
+  const practiced = new Set(practiceDates(checks, now));
+  const credited = new Set(creditedDates);
   const milestones = [];
   let previous = -Infinity;
   let run = 0;
   let best = 0;
-  for (const day of days) {
-    run = day === previous + DAY_LENGTH ? run + 1 : 1;
+  let practiceRun = 0;
+  let rewards = 0;
+  for (const date of streakDates(checks, now, redemptions)) {
+    const day = Date.parse(date);
+    if (day !== previous + DAY_LENGTH) {
+      run = 0;
+      practiceRun = 0;
+      rewards = 0;
+    }
+    run++;
     best = Math.max(best, run);
-    if (run % STREAK_REWARD_INTERVAL === 0) milestones.push(streakDate(day));
+    if (credited.has(date)) rewards++;
+    if (practiced.has(date)) {
+      practiceRun++;
+      if (practiceRun >= (rewards + 1) * STREAK_REWARD_INTERVAL) {
+        milestones.push(date);
+        rewards++;
+      }
+    }
     previous = day;
   }
   const completedToday = previous === today;
   const current = completedToday || previous === today - DAY_LENGTH ? run : 0;
-  return { current, best, completedToday, milestones };
+  const remaining = current ? (rewards + 1) * STREAK_REWARD_INTERVAL - practiceRun : STREAK_REWARD_INTERVAL;
+  return { current, best, completedToday, milestones, remaining };
 }
 
-export function nextStreakRewardDate(checks, now = new Date(), redemptions = []) {
-  const { current, completedToday } = streakHistory(checks, now, redemptions);
-  const remaining = STREAK_REWARD_INTERVAL - current % STREAK_REWARD_INTERVAL;
+export function nextStreakRewardDate(checks, now = new Date(), redemptions = [], creditedDates = []) {
+  const { remaining, completedToday } = streakHistory(checks, now, redemptions, creditedDates);
   const daysAhead = remaining - (completedToday ? 0 : 1);
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead);
 }
