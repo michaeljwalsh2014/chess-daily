@@ -1,7 +1,8 @@
 {
   "date": "2026-12-08",
-  "revision": 1,
+  "revision": 2,
   "items": [
-    "Three new Coin Store bots: Clockwork (900 Elo, 6 coins), Ember (1,400 Elo, 12 coins), and The Librarian (1,850 Elo, 16 coins). Each has a themed board."
+    "Three new Coin Store bots: Clockwork (900 Elo, 6 coins), Ember (1,400 Elo, 12 coins), and The Librarian (1,850 Elo, 16 coins). Each has a themed board.",
+    "Home Quick Play rotates among suitable opponents to give you more variety."
   ]
 }

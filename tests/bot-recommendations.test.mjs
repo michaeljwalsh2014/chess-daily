@@ -111,3 +111,15 @@ test('clock recommendations match bullet specialists to the player and skip Mega
   assert.equal(recommendedBotsForClock(keys, 1600, null, 600)[0], '12');
   assert.equal(recommendedBotsForClock(keys.filter(key => key !== '12'), 1600, null, 720)[0], '4');
 });
+
+test('Home Quick Play rotates beginner opponents even when random keeps choosing the first option', t => {
+  t.mock.method(Math, 'random', () => 0);
+  const available = [1, 2, 3, 4, 5, 12];
+  const recent = [1];
+  for (let i = 0; i < 12; i++) {
+    const next = quickPlayBotLevel(available, 400, [], recent.at(-1), recent.slice(-2));
+    assert.ok([1, 2, 8].includes(next));
+    assert.ok(!recent.slice(-2).includes(next));
+    recent.push(next);
+  }
+});
