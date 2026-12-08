@@ -133,3 +133,10 @@ test('Recommended includes Auto and a recent bot outside the rating range withou
   assert.ok(stronger.includes('8'));
   assert.equal(new Set(stronger).size, 4);
 });
+
+test('Home Quick Play prefers available new bots near the player until their badge expires', () => {
+  const release = Date.parse('2026-12-08T17:12:45Z');
+  assert.equal(quickPlayBotLevel([1, 2, 3, 30], 900, [], null, [], release), 30);
+  assert.equal(quickPlayBotLevel([1, 2, 3, 30], 400, [], null, [], release), 1);
+  assert.equal(quickPlayBotLevel([1, 2, 3, 30], 900, [], null, [], release + 48 * 3600000), 3);
+});

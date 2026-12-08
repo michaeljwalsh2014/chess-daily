@@ -1,3 +1,4 @@
+import {newestBotKeys} from '../dist/bot-newness.js';
 import {customClockInfo} from '../dist/custom-clock.js';
 import { FREE_BOTS, ownsUnlock } from '../dist/coins.js';
 import {recommendedBotKeys, recommendedBotsForClock, recommendationClockGroup, recommendationRatings} from '../dist/bot-recommendations.js';
@@ -49,6 +50,7 @@ test('Megalodon clock access stays available manually while recommendations acco
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
     currentRating:()=>rating,ratedGames:()=>[], rewardDate:()=>'2026-12-08',
     lineup:()=>({offers:[[30,6],[31,12],[32,16]]}),
+    newestBotKeys:()=>newestBotKeys(Date.parse('2026-12-08T17:30:00Z')),
   });
   const clocks = source.slice(source.indexOf('function controlInfo('),source.indexOf('function customTimeHTML('));
   vm.runInContext(clocks+fragment+';this.available=availableBotKeys;',ctx);

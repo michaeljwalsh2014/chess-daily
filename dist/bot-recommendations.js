@@ -1,3 +1,5 @@
+import {botNewBadgeUntil} from './bot-newness.js?v=20261208-new-bots';
+
 export const recommendationRatings = {
   9: 300, 1: 500, 2: 700, 3: 1000, 10: 1250,
   27: 800, 28: 1450, 29: 2000,
@@ -119,7 +121,7 @@ export function recommendedBotsForClock(available, rating, lastGame, seconds, re
 }
 
 
-export function quickPlayBotLevel(available, rating, recentGames = [], previousLevel = null, recentOpponents = []) {
+export function quickPlayBotLevel(available, rating, recentGames = [], previousLevel = null, recentOpponents = [], now = Date.now()) {
   const hasRating = Number.isFinite(rating) && rating > 0;
   if (!hasRating && previousLevel == null) return 8;
   if (!hasRating) rating = 700;
@@ -142,7 +144,10 @@ export function quickPlayBotLevel(available, rating, recentGames = [], previousL
     recommendationRatings[level] >= estimate - 180 &&
     recommendationRatings[level] <= estimate + 260
   );
-  if (previousLevel == null) return closestChallengeBot(candidates, target, 8);
+  if (previousLevel == null) {
+    const newBots = candidates.filter(level => botNewBadgeUntil(level, now) != null);
+    return closestChallengeBot(newBots.length ? newBots : candidates, target, 8);
+  }
 
   const previous = Number(previousLevel);
   const alternatives = available.filter(level => Number(level) !== previous && level in recommendationRatings);
@@ -151,6 +156,8 @@ export function quickPlayBotLevel(available, rating, recentGames = [], previousL
   const recent = new Set(recentOpponents.map(Number));
   const fresh = nearby.filter(level => !recent.has(level));
   const pool = fresh.length ? fresh : nearby;
-  if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+  const newBots = fresh.filter(level => botNewBadgeUntil(level, now) != null);
+  const preferred = newBots.length ? newBots : pool;
+  if (preferred.length) return preferred[Math.floor(Math.random() * preferred.length)];
   return closestChallengeBot(alternatives, target, 8);
 }

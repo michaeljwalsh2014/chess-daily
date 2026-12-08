@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {botNewBadgeUntil} from '../dist/bot-newness.js';
+import {botNewBadgeUntil,newestBotKeys} from '../dist/bot-newness.js';
 import {lineup} from '../dist/daily-lineup.js';
 
 test('each blue New badge lasts exactly 48 hours from its batch release', () => {
   for (const [ids, date] of [
     [[20, 21, 22], '2026-12-05T16:35:44Z'],
     [[24, 25, 26], '2026-12-06T18:03:39Z'],
+    [[27, 28, 29], '2026-12-07T15:11:58Z'],
+    [[30, 31, 32], '2026-12-08T17:12:45Z'],
   ]) {
     const release = Date.parse(date);
     const cutoff = release + 48 * 60 * 60 * 1000;
@@ -24,4 +26,10 @@ test('retired labels stay gone and expiring NEW does not remove Store offers', (
   for (const id of [9, 12, 19, 20, 24, 26, 99]) assert.equal(botNewBadgeUntil(id, later), null);
   const offered = lineup('2026-12-20').offers.map(([id]) => id);
   for (const id of [20, 21, 22, 24, 25, 26]) assert.ok(offered.includes(id));
+});
+
+test('New Bots shows at most six, newest batches first, and drops expired entries', () => {
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-08T17:30:00Z')), ['30','31','32','27','28','29']);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T15:11:58Z')), ['30','31','32']);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-10T17:12:45Z')), []);
 });

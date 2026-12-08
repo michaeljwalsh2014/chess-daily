@@ -9,10 +9,23 @@ const botReleasedAt = new Map([
   ['24', '2026-12-06T18:03:39Z'],
   ['25', '2026-12-06T18:03:39Z'],
   ['26', '2026-12-06T18:03:39Z'],
+  ['27', '2026-12-07T15:11:58Z'],
+  ['28', '2026-12-07T15:11:58Z'],
+  ['29', '2026-12-07T15:11:58Z'],
+  ['30', '2026-12-08T17:12:45Z'],
+  ['31', '2026-12-08T17:12:45Z'],
+  ['32', '2026-12-08T17:12:45Z'],
 ]);
 
 export function botNewBadgeUntil(level, now = Date.now()) {
   const release = Date.parse(botReleasedAt.get(String(level)));
   const expires = release + NEW_BADGE_MS;
   return now >= release && now < expires ? expires : null;
+}
+
+export function newestBotKeys(now = Date.now()) {
+  return [...botReleasedAt.keys()]
+    .filter(level => botNewBadgeUntil(level, now) != null)
+    .sort((a, b) => Date.parse(botReleasedAt.get(b)) - Date.parse(botReleasedAt.get(a)))
+    .slice(0, 6);
 }

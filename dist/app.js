@@ -4,9 +4,9 @@ import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js'
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL} from './monthly-bot.js';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261208-clockwork';
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261208-clockwork';
-import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261208-featured-recommendations';
+import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261208-new-bots';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
-import {botNewBadgeUntil} from './bot-newness.js?v=20261206';
+import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261208-new-bots';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261207-beat-rapid';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -1433,7 +1433,6 @@ function setupControl(id,prefix){
 const eloLabels=Object.fromEntries(Object.entries(recommendationRatings).map(([key,rating])=>[key,` · ${rating}${key==='11'?'+':''} Elo`]));
 eloLabels[8]=' · Automatically adjusts to your level';
 function isEasyExclusive(level){return ['2'].includes(String(level))}
-const newestBotKeys = ['20', '21', '22', '24', '25', '26', '27', '28', '29', '30', '31', '32'];
 const botKeysByMode = {
   easy: ['9','1','2','27','30','3'],
   advanced: ['3','24','20','10','25','31','28','21','4','17','18','26'],
@@ -1445,7 +1444,7 @@ function megalodonClockAllowed(level, control, wallet = readWallet()) {
     hasPlan('premium_bots') || ownsUnlock(wallet, 'megalodon_clocks');
 }
 function availableBotKeys(control, arena = false) {
-  if (botListMode === 'new') return ['12', ...newestBotKeys];
+  if (botListMode === 'new') return newestBotKeys();
   const wallet = readWallet();
   const candidates = botKeysByMode[botListMode] ?? allBotKeys;
   const keys = [...new Set([...candidates, '8', '12', ...wallet.owned.filter(level => LEVELS[level]?.boardTheme).map(String)])].filter(key =>
@@ -1461,7 +1460,7 @@ function availableBotKeys(control, arena = false) {
   const lastGame = ratedGames().findLast(game => game.kind === 'game' && game.recommendedPlay &&
     recommendationClockGroup(clockLength(game.control)) === recommendationClockGroup(seconds));
   const offered = new Set(lineup(rewardDate()).offers.map(([level]) => String(level)));
-  const recent = newestBotKeys.slice(-3).filter(key => (keys.includes(key) || offered.has(key)) &&
+  const recent = newestBotKeys().slice(0, 3).filter(key => (keys.includes(key) || offered.has(key)) &&
     megalodonClockAllowed(key, control, wallet));
   return recommendedBotsForClock(keys, currentRating() ?? ratingStartingPoint(), lastGame, seconds, recent);
 }
@@ -1499,7 +1498,7 @@ function refreshArenaBotChoices(control){const white=$('#arena-white'),black=$('
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):''}
 const pickerSnapshots=new WeakMap();
-function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent||''));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
+function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent || (!select.options.length && ['game-level','arena-white','arena-black'].includes(select.id) && botListMode === 'new' ? 'No new bots in the last 48 hours' : '')));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
 const boundBotPickers=new WeakSet();
 function bindBotPickers(root=document){root.querySelectorAll('.bot-picker select').forEach(updateBotPicker);root.querySelectorAll('.bot-picker-details').forEach(details=>{if(boundBotPickers.has(details))return;boundBotPickers.add(details);details.addEventListener('toggle',()=>{if(details.open){$$('.bot-picker-details').forEach(other=>{if(other!==details)other.open=false});if(details.closest('#game-settings-dialog'))details.scrollIntoView({block:'nearest',behavior:'instant'})}});details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary').focus()}})})}
 function lastGameSetup(){
@@ -1727,6 +1726,7 @@ function startMatch(exercise = null, openingMove = null) {
   if (!control) return;
   const exerciseIndex = exercise ? ENDGAMES.findIndex(item => item.id === exercise.id) : -1;
   const level = exercise ? exerciseIndex >= 14 ? 4 : exerciseIndex >= 10 ? 3 : 2 : Number($('#game-level').value);
+  if (!exercise && !LEVELS[level]) return toast('Change Bots shown in Settings to choose an opponent.');
   if (!exercise && !playableBot(level)) return upgradeNudge();
   if (!megalodonClockAllowed(level, control)) return toast('Megalodon is available for 10-minute games.');
   if ([6, 7].includes(level) && !hyperAllowed(control)) return toast('Hyper Bullet bots are available for games of one minute or less.');
@@ -2497,6 +2497,13 @@ function clearExpiredNewBadges() {
   for (const badge of $$('[data-new-badge-until]')) {
     if (now >= Number(badge.dataset.newBadgeUntil)) badge.remove();
   }
+  if (botListMode !== 'new') return;
+  const game = $('#game-level');
+  const arena = $('#arena-white');
+  const keys = newestBotKeys(now);
+  const needsRefresh = select => select && [...select.options].map(option => option.value).join() !== keys.join();
+  if (needsRefresh(game)) refreshBotSelect(game, setupControl('time-control', 'game'));
+  if (needsRefresh(arena)) refreshArenaBotChoices(setupControl('arena-control', 'arena'));
 }
 document.addEventListener('visibilitychange', clearExpiredNewBadges);
 setInterval(() => {
