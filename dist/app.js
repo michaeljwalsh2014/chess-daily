@@ -12,7 +12,7 @@ import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
 import {patchGameView,syncBoard} from './game-view.js?v=20261122-piece-drag';
-import {pieceURL,preloadPieces} from './piece-assets.js?v=20261208-bot-redesign';
+import {pieceURL,preloadPieces} from './piece-assets.js?v=20261209-themed-bot-pieces';
 import {EXTRA_SKILLS} from './skill-lessons.js?v=100';
 let arrowGesture=null,liveDrawing=null;const reviewDrawings=new Map();
 let liveHistoryStep=null;
@@ -24,7 +24,7 @@ let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demo
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261207-review-estimates';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
-import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261209-elite-duo';
+import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261209-themed-bot-pieces';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261208-streak-practice';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

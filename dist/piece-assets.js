@@ -1,6 +1,6 @@
 const sets=new Map();
-const redesignedBotThemes = new Set(['brass-gears', 'volcanic-ash', 'walnut-library']);
-export function pieceURL(theme,color,type){return `pieces/${theme==='classic'?'':theme+'/'}${color}${type.toUpperCase()}.${theme==='castle'?'png':'svg'}?v=${redesignedBotThemes.has(theme)?'20261208-bot-redesign':theme==='megalodon'&&type.toLowerCase()==='b'?'20261205-pearl-bishop':theme==='christmas'?'20261205-north-pole':theme==='ghost-reef'?'20261205-contrast':'20261114-25'}`}
+const redesignedBotThemes = new Set(['brass-gears', 'volcanic-ash', 'walnut-library', 'dune-camp']);
+export function pieceURL(theme,color,type){return `pieces/${theme==='classic'?'':theme+'/'}${color}${type.toUpperCase()}.${theme==='castle'?'png':'svg'}?v=${redesignedBotThemes.has(theme)?'20261209-themed-bot-pieces':theme==='megalodon'&&type.toLowerCase()==='b'?'20261205-pearl-bishop':theme==='christmas'?'20261205-north-pole':theme==='ghost-reef'?'20261205-contrast':'20261114-25'}`}
 // Keep decoded images alive for the session, including pieces not on the board yet.
 export function preloadPieces(theme,ImageClass=globalThis.Image){
  if(!ImageClass)return Promise.resolve([]);
