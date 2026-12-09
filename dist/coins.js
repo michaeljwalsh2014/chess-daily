@@ -1,6 +1,6 @@
 import { DAY_LENGTH, localDate, streakDate, streakDates, STREAK_REWARD_INTERVAL } from './core.js?v=20261205-streak-milestones';
-import { lineup } from './daily-lineup.js?v=20261208-clockwork';
-import { recommendationRatings } from './bot-recommendations.js?v=20261208-clockwork';
+import { lineup } from './daily-lineup.js?v=20261209-dune-aurora-ironwood';
+import { recommendationRatings } from './bot-recommendations.js?v=20261209-dune-aurora-ironwood';
 
 export const FREE_REVIEW_LIMIT = 2;
 export const CHECKLIST_REWARD = 5;

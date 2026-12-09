@@ -1,9 +1,9 @@
-import {standardOpening} from './opening-book.js?v=20261206-megalodon-center';
+import {standardOpening} from './opening-book.js?v=20261209-dune-aurora-ironwood';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261114-auto-bullet-variety';
-import { LEVELS } from './game-core.js?v=20261208-clockwork';
+import { LEVELS } from './game-core.js?v=20261209-dune-aurora-ironwood';
 import { stockfishMove } from './strong-engine.js?v=20261205-store-bots';
-import { chooseMove } from './engine-core.js?v=20261208-clockwork';
+import { chooseMove } from './engine-core.js?v=20261209-dune-aurora-ironwood';
 
 self.onmessage = ({ data }) => {
   try {

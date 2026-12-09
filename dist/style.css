@@ -1606,3 +1606,19 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
   font: inherit;
 }
 .site-feedback-actions { justify-content: flex-end; }
+
+[data-bot-board=dune-camp], [data-store-theme=dune-camp] {
+  --bot-light: #ead3a0;
+  --bot-dark: #a07146;
+}
+[data-bot-board=polar-sky], [data-store-theme=polar-sky] {
+  --bot-light: #dcecf4;
+  --bot-dark: #536f8e;
+}
+[data-bot-board=ironwood-grove], [data-store-theme=ironwood-grove] {
+  --bot-light: #d9d6ad;
+  --bot-dark: #526956;
+}
+:is([data-bot-board=dune-camp], [data-bot-board=polar-sky], [data-bot-board=ironwood-grove]) .dark .coord {
+  color: #faf3dc;
+}

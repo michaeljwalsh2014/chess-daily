@@ -13,6 +13,9 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   30:{name:'Clockwork',depth:4,budget:500,delay:120,elo:900,boardTheme:'brass-gears',pieceTheme:'brass-gears',boardName:'Brass Gears'},
   31:{name:'Ember',depth:6,budget:1400,delay:260,elo:1400,boardTheme:'volcanic-ash',pieceTheme:'volcanic-ash',boardName:'Volcanic Ash'},
   32:{name:'The Librarian',depth:10,budget:2300,delay:400,elo:1850,boardTheme:'walnut-library',pieceTheme:'walnut-library',boardName:'Walnut Library'},
+  33:{name:'Dune Scout',depth:3,budget:650,delay:330,elo:750,boardTheme:'dune-camp',pieceTheme:'wood',boardName:'Dune Camp',playStyle:'Looks for chances to advance on the flanks.'},
+  34:{name:'Aurora',depth:5,budget:1200,delay:240,elo:1200,boardTheme:'polar-sky',pieceTheme:'tournament',boardName:'Polar Sky',playStyle:'Likes to bring knights and bishops into play early.'},
+  35:{name:'Ironwood',depth:8,budget:1950,delay:270,elo:1650,boardTheme:'ironwood-grove',pieceTheme:'marble',boardName:'Ironwood Grove',playStyle:'Looks for active rooks and open files.'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};
