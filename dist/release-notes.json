@@ -1,11 +1,7 @@
 {
-  "date": "2026-12-08",
-  "revision": 11,
+  "date": "2026-12-09",
+  "revision": 1,
   "items": [
-    "Three new Coin Store bots: Clockwork (900 Elo, 6 coins), Ember (1,400 Elo, 12 coins), and The Librarian (1,850 Elo, 16 coins). New boards and pieces include gears, clocks, flames, and books.",
-    "Home Quick Play favors new opponents near your level. NEW badges last 48 hours, and the New Bots picker shows up to six bots.",
-    "Streak redeems protect your streak on missed days. Only days you practice count toward the 15-coin reward.",
-    "Recommended shows up to four bots, including Auto and a recently added bot you can discover even if it’s above your rating.",
-    "Progress uses your entered starting rating and counts finished games right away. Recent background game estimates help refine it."
+    "Use Feedback on Home to send a suggestion without leaving Chess Daily."
   ]
 }
