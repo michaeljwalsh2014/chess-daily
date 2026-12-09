@@ -412,7 +412,9 @@ test('Bot of the Month resets the board and saves a win without progress rewards
     assert.match(result.resultScreen, /Review game/);
     assert.doesNotMatch(result.resultScreen, /santa-celebration/);
     assert.match(result.page, /Santa Claus/);
-    assert.match(result.page, /800 Elo/);
+    assert.match(result.page, /<option value="easier" >Easier · 225 Elo<\/option>/);
+    assert.match(result.page, /<option value="normal" selected>Normal · 620 Elo<\/option>/);
+    assert.match(result.page, /<option value="harder" >Harder · 1,060 Elo<\/option>/);
     assert.match(result.page, /pieces\/christmas\/wK.svg/);
     assert.notEqual(result.firstGame, result.restarted);
     assert.deepEqual(result.firstGame.moves, ['e4']);
