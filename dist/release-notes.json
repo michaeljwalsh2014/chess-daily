@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
-  "revision": 13,
+  "revision": 14,
   "items": [
-    "Use Feedback on Home to send a suggestion without leaving Chess Daily.",
+    "Home now has Feedback, and navigation is grouped into Home, Play, Learn, and Featured.",
     "Clockwork, Ember, and The Librarian have softer, textured boards with clearer squares.",
     "Illegal moves and canceled premoves no longer pop up over the board. Santa’s picker shows Elo for each mode, and his larger board fits computer screens and iPad.",
     "Free players can play Minnow right away and unlock Barracuda for 8 coins. Standard players can buy Crab Reef, Riptide, and North Pole board and piece packs.",
