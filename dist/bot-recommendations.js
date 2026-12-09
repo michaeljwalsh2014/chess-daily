@@ -1,4 +1,4 @@
-import {botNewBadgeUntil} from './bot-newness.js?v=20261208-new-bots';
+import {botNewBadgeUntil} from './bot-newness.js?v=20261209-elite-badges';
 
 export const recommendationRatings = {
   9: 300, 1: 500, 2: 700, 3: 1000, 10: 1250,
@@ -97,11 +97,14 @@ export function recommendationClockGroup(seconds) {
   return 'long';
 }
 
-export function recommendedBotsForClock(available, rating, lastGame, seconds, recent = []) {
+export function recommendedBotsForClock(available, rating, lastGame, seconds, recent = [], now = Date.now()) {
   const group = recommendationClockGroup(seconds);
   const matching = group === 'long' ? available : available.filter(key => !['12', '13', '14'].includes(key));
-  const eligible = recommendedBotKeys(matching, rating, lastGame);
   const baseline = Number.isFinite(rating) && rating > 0 ? rating : 700;
+  const nearby = matching.filter(key => key in recommendationRatings &&
+    Math.abs(recommendationRatings[key] - baseline) <= recommendationRange);
+  const recentResult = Math.abs(recommendationRatings[lastGame?.level] - baseline) <= recommendationRange ? lastGame : null;
+  const eligible = recommendedBotKeys([...nearby, ...matching.filter(key => key === '8')], rating, recentResult);
   const specialists = group === 'bullet' ? [['6', 1700], ['7', 2000]]
     : group === 'long' ? [['12', recommendationRatings[12]]] : [];
   const preferred = specialists.filter(([key, strength]) =>
@@ -113,12 +116,14 @@ export function recommendedBotsForClock(available, rating, lastGame, seconds, re
     : [...eligible];
   const closestFirst = (a, b) =>
     Math.abs(recommendationRatings[a] - baseline) - Math.abs(recommendationRatings[b] - baseline);
-  const featured = recent.filter(key => key in recommendationRatings && !picks.includes(key))
-    .sort(closestFirst)[0];
-  if (featured) picks.push(featured);
-  const backups = matching.filter(key => key in recommendationRatings && !picks.includes(key))
-    .sort(closestFirst);
-  return [...picks, ...backups].slice(0, 4);
+  const featuredPool = [...new Set(recent)].filter(key => key in recommendationRatings &&
+    !picks.includes(key) && (group === 'long' || !['12', '13', '14'].includes(key)));
+  const hour = Math.floor(now / 3_600_000);
+  const featured = featuredPool.length ? featuredPool[hour % featuredPool.length] : undefined;
+  const backups = nearby.filter(key => !picks.includes(key) && key !== featured).sort(closestFirst);
+  const recommendations = [...picks, ...backups].slice(0, featured ? 3 : 4);
+  if (featured) recommendations.push(featured);
+  return recommendations;
 }
 
 

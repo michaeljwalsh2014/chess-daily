@@ -125,13 +125,30 @@ test('Home Quick Play rotates beginner opponents even when random keeps choosing
 });
 
 test('Recommended includes Auto and a recent bot outside the rating range without replacing nearby picks', () => {
-  const choices = recommendedBotsForClock(['1','2','3','8'], 600, null, 600, ['30','31','32']);
+  const choices = recommendedBotsForClock(['1','2','3','8'], 600, null, 600, ['30','31','32'], 0);
   assert.deepEqual(choices, ['2','3','8','30']);
   const stronger = recommendedBotsForClock(['1','2','3','8'], 650, null, 600, ['32']);
   assert.equal(stronger.length, 4);
   assert.ok(stronger.includes('32'));
   assert.ok(stronger.includes('8'));
   assert.equal(new Set(stronger).size, 4);
+});
+
+
+test('only one out-of-range new bot is featured and the slot rotates hourly', () => {
+  const available = ['2', '3', '8', '11', '30', '36', '37'];
+  const recent = ['36', '37', '35', '32'];
+  const lastGame = {level:11, result:'loss'};
+  const expectedFeatured = ['36', '37', '35', '32', '36'];
+  for (const [hour, featured] of expectedFeatured.entries()) {
+    const at = hour * 3_600_000;
+    assert.deepEqual(recommendedBotsForClock(available, 650, lastGame, 600, recent, at),
+      ['2', '30', '8', featured]);
+    assert.deepEqual(recommendedBotsForClock(available, 650, lastGame, 600, recent, at + 3_599_999),
+      ['2', '30', '8', featured]);
+  }
+  assert.deepEqual(recommendedBotsForClock(available, 650, null, 600), ['2', '30', '8', '3']);
+  assert.deepEqual(recommendedBotsForClock(['8', '11'], 650, lastGame, 600), ['8']);
 });
 
 test('Home Quick Play prefers available new bots near the player until their badge expires', () => {

@@ -50,6 +50,7 @@ test('Megalodon clock access stays available manually while recommendations acco
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
     currentRating:()=>rating,ratedGames:()=>[], rewardDate:()=>'2026-12-08',
     lineup:()=>({offers:[[30,6],[31,12],[32,16]]}),
+    Date: class extends Date { static now() { return Date.parse('2026-12-08T18:00:00Z'); } },
     newestBotKeys:()=>newestBotKeys(Date.parse('2026-12-08T17:30:00Z')),
   });
   const clocks = source.slice(source.indexOf('function controlInfo('),source.indexOf('function customTimeHTML('));
