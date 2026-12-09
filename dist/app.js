@@ -6,7 +6,7 @@ import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261209-elite-duo';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261209-elite-duo';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
-import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261209-new-bots';
+import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261209-elite-badges';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261207-beat-rapid';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';

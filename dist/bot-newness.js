@@ -18,6 +18,8 @@ const botReleasedAt = new Map([
   ['33', '2026-12-09T18:28:05Z'],
   ['34', '2026-12-09T18:28:05Z'],
   ['35', '2026-12-09T18:28:05Z'],
+  ['36', '2026-12-09T18:36:19Z'],
+  ['37', '2026-12-09T18:36:19Z'],
 ]);
 
 export function botNewBadgeUntil(level, now = Date.now()) {

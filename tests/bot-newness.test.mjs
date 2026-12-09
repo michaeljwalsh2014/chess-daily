@@ -10,6 +10,7 @@ test('each blue New badge lasts exactly 48 hours from its batch release', () => 
     [[27, 28, 29], '2026-12-07T15:11:58Z'],
     [[30, 31, 32], '2026-12-08T17:12:45Z'],
     [[33, 34, 35], '2026-12-09T18:28:05Z'],
+    [[36, 37], '2026-12-09T18:36:19Z'],
   ]) {
     const release = Date.parse(date);
     const cutoff = release + 48 * 60 * 60 * 1000;
@@ -33,7 +34,8 @@ test('New Bots shows at most six, newest batches first, and drops expired entrie
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-08T17:30:00Z')), ['30','31','32','27','28','29']);
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T15:11:58Z')), ['30','31','32']);
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:28:05Z')), ['33','34','35','30','31','32']);
-  assert.deepEqual(newestBotKeys(Date.parse('2026-12-10T17:12:45Z')), ['33','34','35']);
-  assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:28:05Z') + 48*60*60*1000), []);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-10T17:12:45Z')), ['36','37','33','34','35']);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:36:19Z')).slice(0, 2), ['36','37']);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:36:19Z') + 48*60*60*1000), []);
 
 });
