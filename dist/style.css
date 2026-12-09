@@ -1727,3 +1727,5 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
     padding-top:6px;
   }
 }
+
+.santa-gift-receipt{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:14px 0 18px;border:1px solid #ead8a9;border-radius:14px;background:#fff8e8;color:#352f24;text-align:left}.santa-gift-receipt svg{width:42px;height:42px;flex:none}.santa-gift-copy{display:grid;gap:3px;flex:1}.santa-gift-copy strong{font-size:14px}.santa-gift-copy span{color:#6e6044;font-size:13px}.santa-gift-amount{background:#f4e6ba;border-radius:999px;padding:5px 9px;font-size:13px;white-space:nowrap}body.dark-mode .santa-gift-receipt{background:#3d3424;color:#fff1ce;border-color:#665735}body.dark-mode .santa-gift-copy span{color:#e4d2aa}body.dark-mode .santa-gift-amount{background:#5a492d;color:#fff1ce}
