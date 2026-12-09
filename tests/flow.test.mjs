@@ -9,6 +9,17 @@ const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+
   recalculateAutoRating();
   return state.autoRating;
 }
+export function progressWithStaleEstimate() {
+  state=normalize(null);
+  state.profile={currentRating:1800,startRating:1800,goal:2200};
+  state.autoRating={start:700,current:697,history:[]};
+  state.games=[
+    {id:1,kind:'game',level:16,result:'win',moves:['e4','e5']},
+    {id:2,kind:'game',level:11,result:'loss',moves:['d4','d5']},
+  ];
+  recalculateAutoRating();
+  return state.autoRating;
+}
 export async function monthlyBotFlow() {
   state=normalize(null);
   globalThis.window = {scrollTo:()=>{}};
@@ -251,7 +262,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,progressWithStaleEstimate,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -478,4 +489,11 @@ test('the Store removes purchased bots, clock unlocks, and themes without removi
     assert.ok(!r.freeExtras.includes(name));
   }
   assert.ok(r.botUsable&&r.themeUsable&&r.boughtFreeTheme&&r.freeThemeUsable);
+});
+
+test('Progress repairs a stale beginner estimate and counts strong opponents before review finishes', () => {
+  const rating = progressWithStaleEstimate();
+  assert.equal(rating.start, 1800);
+  assert.ok(rating.history[1].value >= 1820);
+  assert.ok(rating.current >= 1820);
 });
