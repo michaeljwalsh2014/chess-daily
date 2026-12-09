@@ -1302,6 +1302,26 @@ body:is([data-board-theme=puffer-fort], [data-board-theme=crab-reef], [data-boar
 .store-theme-preview span + span { background: var(--bot-dark); }
 .store-theme-preview img { width: 82%; height: 82%; object-fit: contain; }
 
+.store-bot-preview {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(100%, 152px);
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+}
+body .store-bot-preview[data-store-theme] .square {
+  background: var(--bot-light);
+  background-image: var(--board-finish, none);
+}
+body .store-bot-preview[data-store-theme] .square.dark {
+  background: var(--bot-dark);
+  background-image: var(--board-finish, none);
+}
+.store-bot-preview img { width: 88%; height: 88%; object-fit: contain; }
+
+
 /* Portrait tablets: give the board more width and use the area below for the streak. */
 @media (orientation: portrait) {
   body.layout-ipad.board-home-active .board-home-layout {
