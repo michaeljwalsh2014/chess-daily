@@ -404,7 +404,7 @@ test('Bot of the Month resets the board and saves a win without progress rewards
   try {
     const result = await monthlyBotFlow();
     assert.match(result.page, /id="santa-difficulty" class="bot-picker-value"/);
-    assert.match(result.page, /Play untimed/);
+    assert.match(result.page, /Play unlimited/);
     assert.doesNotMatch(result.page, /with Pro|· Pro/);
     assert.match(result.celebration, /Ho ho ho!/);
     assert.match(result.celebration, /santa-cookie-bitten/);
@@ -457,8 +457,8 @@ test('monthly rapid starts and restarts with two ten-minute clocks and credits a
   const previousWindow=globalThis.window;
   t.after(()=>{globalThis.window=previousWindow;});
   const {page,first,restarted,initialClock,restartClock,checked,recovered,games,rated}=monthlyRapidFlow();
-  assert.match(page,/Play 10-minute rapid/);
-  assert.match(page,/Play untimed/);
+  assert.match(page,/Play custom/);
+  assert.match(page,/Play unlimited/);
   assert.equal(first.control,'10');
   assert.equal(restarted.control,'10');
   assert.deepEqual(initialClock,{w:600,b:600});

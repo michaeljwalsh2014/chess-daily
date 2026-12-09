@@ -1048,8 +1048,11 @@ function monthlyBotPage() {
         : active ? '<p role="status">Finish or resign from your current game to play this month’s bot.</p><button class="button secondary" data-goto="game">Continue current game</button>'
         : state.savedMonthlyMatch ? '<button class="button primary" id="start-monthly-bot">Resume saved monthly game</button>'
         : `<div class="row wrap">
-          <button class="button primary" id="start-monthly-rapid">Play 10-minute rapid</button>
-          <button class="button secondary" id="start-monthly-bot">Play untimed</button>
+          <button class="button secondary" id="start-monthly-bot">Play unlimited</button>
+          <details class="monthly-custom-time">
+            <summary class="button primary">Play custom</summary>
+            <div class="monthly-custom-time-fields"><select id="monthly-control" hidden><option value="custom" selected>Custom</option></select>${customTimeHTML('monthly', '0', [10, 0, 0])}<button class="button primary" id="start-monthly-custom">Start custom game</button></div>
+          </details>
         </div>`}
     </div>
   </section>`;
@@ -1067,7 +1070,7 @@ function startMonthlyBot(restart = false, openingMove = null, control = '0') {
   const bot = monthlyBot();
   if (bot.theme) preloadPieces(bot.theme).catch(()=>{});
   const gameControl = restart ? state.match?.control : control;
-  const game = makeMatch(bot.level, gameControl === '10' ? '10' : '0', {kind: MONTHLY_GAME, monthlyDate: bot.month});
+  const game = makeMatch(bot.level, gameControl, {kind: MONTHLY_GAME, monthlyDate: bot.month});
   if (bot.level === SANTA_LEVEL) {
     game.santaDifficulty = restart ? state.match?.santaDifficulty ?? 'normal' : santaDifficulty;
   }
@@ -1277,7 +1280,7 @@ if (santaControl) santaControl.onchange = () => {
   render();
   $('#santa-difficulty')?.closest('.bot-picker')?.querySelector('summary')?.focus();
 };
-if($('#start-monthly-rapid'))$('#start-monthly-rapid').onclick=()=>startMonthlyBot(false,null,'10');
+if($('#start-monthly-custom'))$('#start-monthly-custom').onclick=()=>{const control=selectedControl('monthly-control','monthly');if(control)startMonthlyBot(false,null,control)};
 const redeemButton = $('[data-buy-streak-redeem]');
 if (redeemButton) redeemButton.onclick = async () => {
   redeemButton.disabled = true;
