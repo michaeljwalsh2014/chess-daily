@@ -1,10 +1,10 @@
 {
   "date": "2026-12-09",
-  "revision": 12,
+  "revision": 13,
   "items": [
     "Use Feedback on Home to send a suggestion without leaving Chess Daily.",
     "Clockwork, Ember, and The Librarian have softer, textured boards with clearer squares.",
-    "Illegal moves and canceled premoves no longer pop up over the board. Santa’s difficulty uses the same large picker as other bots, and his board is larger on computers. Santa’s picker shows each difficulty’s Elo.",
+    "Illegal moves and canceled premoves no longer pop up over the board. Santa’s difficulty uses the same large picker as other bots, and his board is larger on computers. Santa’s picker shows each difficulty’s Elo. The enlarged Santa board now fits the full screen on computers, with more room for the board on iPad.",
     "Free players can play Minnow right away and unlock Barracuda for 8 coins. Standard players can buy Crab Reef, Riptide, and North Pole board and piece packs.",
     "Three new Store bots with themed boards: Dune Scout (750 Elo, 6 coins), Aurora (1,200 Elo, 10 coins), and Ironwood (1,650 Elo, 14 coins).",
     "If browser storage fills up, Chess Daily retries the save with room for match results and game history.",

@@ -1655,3 +1655,73 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
 :is([data-bot-board=maelstrom-sea], [data-bot-board=abyssal-royal]) .dark .coord {
   color: #fff0df;
 }
+
+/* Keep the enlarged Santa board and game controls in the visible viewport. */
+@media(min-width:761px){
+  body.computer-playing:not(.layout-iphone) .game-board{
+    width:min(100%,760px,calc(100dvh - 112px));
+    max-height:calc(100dvh - 112px);
+  }
+}
+@media(orientation:portrait) and (min-width:601px) and (max-width:1150px){
+  body.layout-ipad.ipad-game #content{overflow:hidden}
+  body.layout-ipad.ipad-game .game-room{
+    container-type:size;
+    height:100%;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(190px,27vw,250px);
+    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    gap:8px 14px;
+    padding:0;
+    overflow:hidden;
+  }
+  body.layout-ipad.ipad-game .game-room>.row:first-child{
+    grid-column:1/-1;
+    grid-row:1;
+    flex-wrap:nowrap;
+    justify-content:space-between;
+    gap:8px;
+    font-size:clamp(12px,1.7vw,17px);
+  }
+  body.layout-ipad.ipad-game .game-room>.row:first-child .button{
+    flex:0 0 auto;
+    padding:8px 10px;
+    font-size:clamp(11px,1.5vw,14px);
+  }
+  body.layout-ipad.ipad-game .game-clocks{
+    grid-column:2;
+    grid-row:2;
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+  }
+  body.layout-ipad.ipad-game .game-clock{min-height:0;padding:8px 10px}
+  body.layout-ipad.ipad-game .game-clock b{font-size:clamp(22px,3vw,32px)}
+  body.layout-ipad.ipad-game .game-status{
+    grid-column:2;
+    grid-row:3;
+    min-height:0;
+    align-self:start;
+  }
+  body.layout-ipad.ipad-game .game-board{
+    grid-column:1;
+    grid-row:2/5;
+    width:min(100%,calc(100cqw - clamp(204px,28vw,264px)),calc(100cqh - 160px));
+    min-width:0;
+    max-height:none;
+    margin:auto;
+  }
+  body.layout-ipad.ipad-game .live-moves{
+    grid-column:2;
+    grid-row:4;
+    min-height:0;
+    height:100%;
+    padding:8px;
+  }
+  body.layout-ipad.ipad-game .game-actions{
+    grid-column:1/-1;
+    grid-row:5;
+    min-height:56px;
+    padding-top:6px;
+  }
+}
