@@ -223,14 +223,14 @@ test('all five checklist goals earn five coins once per local checklist date', (
   assert.equal(balance(wallet), 10);
 });
 
-test('only the three featured board packs are available to Standard and purchases charge once', () => {
+test('only the six Standard board packs are available to Standard and purchases charge once', () => {
   const packs = Object.entries(STORE_UNLOCKS).filter(([, offer]) => offer.theme);
   assert.equal(packs.length, 10);
   for (const [id, offer] of packs) {
     const wallet = newWallet();
     wallet.entries.push({ kind: 'seed', coins: offer.price });
     const purchase = { id, date: '2026-12-07' };
-    const standardCanBuy=['storm-tide','ink-cloud','kelp-forest'].includes(id);
+    const standardCanBuy=['storm-tide','ink-cloud','kelp-forest','crab-reef','riptide','christmas'].includes(id);
     assert.equal(buyUnlock(wallet, purchase), standardCanBuy);
     assert.equal(buyUnlock(wallet, { ...purchase, membership: true }), !standardCanBuy);
     assert.equal(balance(wallet), 0);

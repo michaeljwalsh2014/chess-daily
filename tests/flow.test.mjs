@@ -496,7 +496,7 @@ test('the Store removes purchased bots, clock unlocks, and themes without removi
   assert.doesNotMatch(r.freeExtras,/Custom time control|Your unlocked bots/);
   assert.match(r.freeExtras,/data-buy-streak-redeem/);
   assert.deepEqual([...r.freeBoards.matchAll(/data-buy-unlock="([^"]+)"/g)].map(match=>match[1]).sort(),
-    ['ink-cloud','kelp-forest','storm-tide']);
+    ['christmas','crab-reef','ink-cloud','kelp-forest','riptide','storm-tide']);
   assert.doesNotMatch(r.proBoards,/Haunted Reef|data-store-tab="bots"/);
   assert.match(r.proBoards,/Puffer Fort/);
   for(const name of ['Move Sounds','Clock Skins','Checkmate Effects','Bot Banter']){

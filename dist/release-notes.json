@@ -1,9 +1,10 @@
 {
   "date": "2026-12-09",
-  "revision": 3,
+  "revision": 4,
   "items": [
     "Use Feedback on Home to send a suggestion without leaving Chess Daily.",
     "Clockwork, Ember, and The Librarian have softer, textured boards with clearer squares.",
-    "Illegal moves and canceled premoves no longer pop up over the board."
+    "Illegal moves and canceled premoves no longer pop up over the board.",
+    "Standard players can buy Crab Reef, Riptide, and North Pole board and piece packs with coins."
   ]
 }
