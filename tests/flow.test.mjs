@@ -20,6 +20,21 @@ export function progressWithStaleEstimate() {
   recalculateAutoRating();
   return state.autoRating;
 }
+export function progressUsingBackgroundAnalysis() {
+  state=normalize(null);
+  state.profile={startRating:1800,goal:2200};
+  const moves=['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O','Be7','Re1','b5','Bb3','d6','c3','O-O'];
+  const game={id:3,kind:'game',level:16,result:'win',moves};
+  state.games=[game];
+  recalculateAutoRating();
+  const before=state.autoRating;
+  game.startingAnalysis={reviewVersion:3,score:0};
+  game.analysis=moves.slice(1).map(()=>({reviewVersion:3,score:0}));
+  const pending=nextRatingAnalysisJob()?.step;
+  game.analysis.push({reviewVersion:3,score:0});
+  recalculateAutoRating();
+  return {before,after:state.autoRating,pending,remaining:nextRatingAnalysisJob()};
+}
 export async function monthlyBotFlow() {
   state=normalize(null);
   globalThis.window = {scrollTo:()=>{}};
@@ -262,7 +277,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,progressWithStaleEstimate,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,progressWithStaleEstimate,progressUsingBackgroundAnalysis,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -496,4 +511,14 @@ test('Progress repairs a stale beginner estimate and counts strong opponents bef
   assert.equal(rating.start, 1800);
   assert.ok(rating.history[1].value >= 1820);
   assert.ok(rating.current >= 1820);
+});
+
+test('Progress uses saved background game estimates without opening Game Review', () => {
+  const {before,after,pending,remaining} = progressUsingBackgroundAnalysis();
+  assert.equal(before.performanceCount, 0);
+  assert.equal(pending, 16);
+  assert.equal(remaining, null);
+  assert.equal(after.performanceCount, 1);
+  assert.equal(after.performanceAverage, 2600);
+  assert.ok(after.current > before.current && after.current - before.current < 10);
 });

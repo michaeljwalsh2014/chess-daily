@@ -1123,6 +1123,7 @@ function progressPage(){
     </dl>
     ${summary?`<p class="progress-change">${summary}</p>`:''}
     <p class="muted">${goalText}</p>
+    ${state.autoRating?.performanceCount ? `<p class="fine muted">Average game estimate: ${fmt(state.autoRating.performanceAverage)} Elo across ${state.autoRating.performanceCount} recent analyzed ${state.autoRating.performanceCount === 1 ? 'game' : 'games'}.</p>` : ''}
     <div id="auto-rating-status" class="fine" role="status" aria-live="polite"></div>
    </section>
    <section class="panel progress-card">
@@ -1338,11 +1339,30 @@ function recordGame(c=match(),ended=false){
 function ratedGames(){return (state.games||[]).filter(g=>g.kind!==MONTHLY_GAME&&g.kind!=='endgame'&&g.kind!=='power-up'&&['win','loss','draw'].includes(g.result)&&g.moves?.length).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.id||0)-Number(b.id||0))}
 function gameAnalysisAt(g,step){return step===0?g.startingAnalysis:g.analysis?.[step-1]}
 function puzzleAttempts(){return [...(state.sessions||[]).flatMap(session=>session.results||[]),...(state.active?.results||[])]}
-function ratingAnalysisTotals(){const games=ratedGames(),positions=games.reduce((n,g)=>n+Math.ceil(g.moves.length/2),0),reviewedPositions=games.reduce((n,g)=>{let count=0;for(let step=0;step<g.moves.length;step+=2)if(gameAnalysisAt(g,step)?.reviewVersion===3)count++;return n+count},0),puzzles=puzzleAttempts().length;return {total:positions+puzzles,done:reviewedPositions+puzzles,positions,reviewedPositions,puzzles}}
+function ratingAnalysisTotals() {
+  const games = ratedGames();
+  const positions = games.reduce((total, game) => total + game.moves.length + 1, 0);
+  const reviewedPositions = games.reduce((total, game) => {
+    for (let step = 0; step <= game.moves.length; step++) {
+      if (readyReviewPosition(gameAnalysisAt(game, step))) total++;
+    }
+    return total;
+  }, 0);
+  const puzzles = puzzleAttempts().length;
+  return {total:positions + puzzles, done:reviewedPositions + puzzles, positions, reviewedPositions, puzzles};
+}
 function puzzleStrengthEstimate(){const attempts=puzzleAttempts();if(!attempts.length)return null;let weighted=0,count=0;for(const result of attempts){const target=Number(result.targetBefore??result.rating);if(!Number.isFinite(target))continue;const speedLimit=Math.max(25,(Number(result.playerMoves)||1)*20),speed=Number(result.seconds)<=speedLimit;const adjustment=result.clean?(speed?65:30):-(result.revealed?-100:result.hints?-70:-55);weighted+=clamp(target+adjustment,100,3500);count++}return count?Math.round(weighted/count):null}
 
 let ratingCalculationKey='';
-function ratingInputsKey(){return JSON.stringify([ratingStartingPoint(),ratedGames().map(g=>[g.id,g.date,g.level,g.result,g.moves,g.autoState?.playerRating,g.startingAnalysis?.reviewVersion,(g.analysis||[]).map(a=>a?.reviewVersion)]),puzzleAttempts().map(p=>[p.targetBefore,p.rating,p.playerMoves,p.seconds,p.clean,p.revealed,p.hints])])}
+function ratingInputsKey() {
+  const signature = analysis => [analysis?.reviewVersion, analysis?.streaming, analysis?.score, analysis?.move];
+  return JSON.stringify([
+    ratingStartingPoint(),
+    ratedGames().map(game => [game.id, game.date, game.level, game.result, game.fen, game.moves,
+      game.autoState?.playerRating, signature(game.startingAnalysis), (game.analysis || []).map(signature)]),
+    puzzleAttempts().map(p => [p.targetBefore, p.rating, p.playerMoves, p.seconds, p.clean, p.revealed, p.hints]),
+  ]);
+}
 function recalculateAutoRating() {
   const key = ratingInputsKey();
   if (key === ratingCalculationKey && state.autoRating?.start === ratingStartingPoint()) return;
@@ -1354,6 +1374,7 @@ function recalculateAutoRating() {
   const start = seed ?? 700;
   let gameRating = start;
   const history = [{date:'Starting point', value:start}];
+  const gamePerformances = [];
   const opponentRatings = {...recommendationRatings, 4:1800, 5:2100, 6:1700, 7:2000};
   for (const game of games) {
     const outcome = game.result === 'win' ? 1 : game.result === 'draw' ? .5 : 0;
@@ -1375,6 +1396,12 @@ function recalculateAutoRating() {
         if (move.from === best.from && move.to === best.to && (move.promotion || '') === (best.promotion || '')) matches++;
       }
       if (compared) quality = matches / compared;
+      if (actual.length === game.moves.length && Array.from({length:actual.length + 1}, (_, step) => gameAnalysisAt(game, step))
+        .every(readyReviewPosition)) {
+        const samples = actual.flatMap((move, index) => move.color === 'w' ? [reviewPerformanceSample(game, move, index)] : []);
+        const estimate = gamePerformance(samples).elo;
+        if (estimate != null) gamePerformances.push(estimate);
+      }
     }
     const score = quality == null ? outcome : outcome * .8 + quality * .2;
     const change = 24 * (score - expected);
@@ -1385,8 +1412,15 @@ function recalculateAutoRating() {
   const puzzleRating = puzzleStrengthEstimate();
   const puzzleWeight = puzzleRating == null ? 0 : Math.min(.25, .08 + attempts.length * .005);
   const rating = puzzleRating == null ? gameRating : Math.round(gameRating * (1 - puzzleWeight) + puzzleRating * puzzleWeight);
-  if (puzzleRating != null) history[history.length - 1] = {...history.at(-1), value:rating, puzzleRating};
-  state.autoRating = {start, current:rating, history, puzzleRating, puzzleAttempts:attempts.length, gameRating};
+  const recent = gamePerformances.slice(-8);
+  const performanceAverage = recent.length ? Math.round(recent.reduce((sum, elo) => sum + elo, 0) / recent.length) : null;
+  // Single-game estimates are noisy. Let several games build evidence gradually.
+  const performanceWeight = Math.min(.1, recent.length * .025);
+  const current = performanceAverage == null ? rating
+    : Math.round(rating + clamp(performanceAverage - rating, -250, 250) * performanceWeight);
+  history[history.length - 1] = {...history.at(-1), value:current, ...(puzzleRating == null ? {} : {puzzleRating})};
+  state.autoRating = {start, current, history, puzzleRating, puzzleAttempts:attempts.length, gameRating,
+    performanceAverage, performanceCount:recent.length};
 }
 
 function updateRatingAnalysisStatus(){
@@ -1409,7 +1443,14 @@ function updateRatingAnalysisStatus(){
  bar.setAttribute('aria-valuenow',String(percent));
 }
 
-function nextRatingAnalysisJob(){for(const g of ratedGames())for(let step=0;step<g.moves.length;step+=2)if(gameAnalysisAt(g,step)?.reviewVersion!==3)return {g,step};return null}
+function nextRatingAnalysisJob() {
+  for (const game of ratedGames()) {
+    for (let step = 0; step <= game.moves.length; step++) {
+      if (!readyReviewPosition(gameAnalysisAt(game, step))) return {g:game, step};
+    }
+  }
+  return null;
+}
 function ratingAnalysisPaused() {
   return document.hidden || $('#game-settings-dialog')?.open || $('#pro-welcome')?.open ||
     ['game','learn','training','games','review','arena','arena-live','endgame-demo'].includes(view);
@@ -1452,6 +1493,13 @@ function runRatingAnalysis() {
   }
   const {g, step} = next;
   const position = gameFrom(g,step);
+  if (position.isGameOver()) {
+    saveReviewPosition(g, step, terminalReviewPosition(position));
+    scheduleSave();
+    updateRatingAnalysisStatus();
+    queueRatingAnalysis();
+    return;
+  }
   const id = ++ratingAnalysisToken;
   ratingAnalysisBusy = true;
   ratingAnalysisStatus = '';
@@ -1473,10 +1521,11 @@ function runRatingAnalysis() {
   worker.onmessage = ({data}) => {
     if (id !== ratingAnalysisToken) return;
     if (data.error) return failed();
-    ratingAnalysisBusy = false;
+    if (data.streaming) return;
     const result = {...data, reviewVersion:3, reviewQuality:'quick', analyzedAt:Date.now()};
-    if (step === 0) g.startingAnalysis = result;
-    else (g.analysis ||= [])[step-1] = result;
+    if (!readyReviewPosition(result)) return failed();
+    ratingAnalysisBusy = false;
+    saveReviewPosition(g, step, result);
     scheduleSave();
     updateRatingAnalysisStatus();
     queueRatingAnalysis();
@@ -2121,15 +2170,19 @@ function reviewMoveList(g,rows){
  let lines='';for(let i=0;i<cells.length;i+=2)lines+=`<div class="review-move-row"><span>${firstNumber+i/2}.</span>${cells[i]}${cells[i+1]||'<span></span>'}</div>`;
  return `<section class="review-move-panel" aria-label="Game moves"><h3>Moves</h3><div class="review-move-list">${lines||'<p class="fine muted">No moves yet.</p>'}</div></section>`;
 }
+function reviewPerformanceSample(game, move, index) {
+  const before = gameAnalysisAt(game, index);
+  const after = gameAnalysisAt(game, index + 1);
+  if (!readyReviewPosition(before) || !readyReviewPosition(after)) return null;
+  return {before, after, played:move.from + move.to + (move.promotion || '')};
+}
 function reviewPerformance(g, rows) {
   const samples = {w: [], b: []};
   const sideCounts = {w: 0, b: 0};
   for (const [index, row] of rows.entries()) {
     sideCounts[row.color]++;
-    const before = gameAnalysisAt(g, index);
-    const after = gameAnalysisAt(g, index + 1);
-    if (!readyReviewPosition(before) || !readyReviewPosition(after)) continue;
-    samples[row.color].push({before, after, played: row.from + row.to + (row.promotion || '')});
+    const sample = reviewPerformanceSample(g, row, index);
+    if (sample) samples[row.color].push(sample);
   }
   const cards = [['w', 'You'], ['b', 'Computer']].map(([color, name]) => {
     const checked = samples[color].length;
