@@ -9,6 +9,7 @@ test('each blue New badge lasts exactly 48 hours from its batch release', () => 
     [[24, 25, 26], '2026-12-06T18:03:39Z'],
     [[27, 28, 29], '2026-12-07T15:11:58Z'],
     [[30, 31, 32], '2026-12-08T17:12:45Z'],
+    [[33, 34, 35], '2026-12-09T18:28:05Z'],
   ]) {
     const release = Date.parse(date);
     const cutoff = release + 48 * 60 * 60 * 1000;
@@ -31,5 +32,8 @@ test('retired labels stay gone and expiring NEW does not remove Store offers', (
 test('New Bots shows at most six, newest batches first, and drops expired entries', () => {
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-08T17:30:00Z')), ['30','31','32','27','28','29']);
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T15:11:58Z')), ['30','31','32']);
-  assert.deepEqual(newestBotKeys(Date.parse('2026-12-10T17:12:45Z')), []);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:28:05Z')), ['33','34','35','30','31','32']);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-10T17:12:45Z')), ['33','34','35']);
+  assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:28:05Z') + 48*60*60*1000), []);
+
 });
