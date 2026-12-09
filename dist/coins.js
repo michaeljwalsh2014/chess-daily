@@ -1,5 +1,5 @@
 import { DAY_LENGTH, localDate, streakDate, streakDates, STREAK_REWARD_INTERVAL } from './core.js?v=20261205-streak-milestones';
-import { lineup } from './daily-lineup.js?v=20261209-elite-duo';
+import { lineup } from './daily-lineup.js?v=20261209-free-bots';
 import { recommendationRatings } from './bot-recommendations.js?v=20261209-elite-duo';
 
 export const FREE_REVIEW_LIMIT = 2;
@@ -7,7 +7,7 @@ export const CHECKLIST_REWARD = 5;
 export const CHALLENGE_REWARDS = { easier: 3, normal: 5, harder: 8 };
 export const REMATCH_COST = 3;
 export const REMATCH_REWARD = 4;
-export const FREE_BOTS = [8, 1, 2, 3, 4, 5, 12];
+export const FREE_BOTS = [8, 9, 1, 2, 3, 4, 5, 12];
 export const FREE_BOARDS = ['classic', 'green', 'slate', 'forest'];
 export const FREE_PIECES = ['classic', 'wood', 'tournament'];
 

@@ -275,3 +275,16 @@ test('today’s Store bots become purchasable December 9', () => {
   }
   assert.equal(balance(wallet),0);
 });
+
+test('Minnow is included and Barracuda is a permanent paid bot unlock', () => {
+  assert.ok(FREE_BOTS.includes(9));
+  assert.ok(!FREE_BOTS.includes(10));
+  const wallet = newWallet();
+  const date = '2026-12-20';
+  assert.equal(buyBot(wallet, {level:10, date}), false);
+  wallet.entries.push({kind:'seed', coins:8});
+  assert.equal(buyBot(wallet, {level:10, date}), true);
+  assert.deepEqual(wallet.owned, [10]);
+  assert.equal(balance(wallet), 0);
+  assert.equal(buyBot(wallet, {level:10, date}), false);
+});

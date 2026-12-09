@@ -1,9 +1,9 @@
 import {loadMembershipInvite} from './membership-invite.js?v=20261207-shareable-pro';
 import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
-import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-gift';
-import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261209-elite-duo';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261209-elite-duo';
+import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_RATINGS,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-ratings';
+import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261209-free-bots';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite} from './coins.js?v=20261209-free-bots';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261209-recommended-rotation';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261209-elite-badges';
@@ -1009,6 +1009,10 @@ function canQuickPlayMonthlyBot() {
 }
 
 let santaDifficulty = 'normal';
+const santaDifficultyLabels = Object.fromEntries(
+  Object.entries(challengeDifficultyLabels).map(([difficulty, label]) =>
+    [difficulty, `${label} · ${SANTA_RATINGS[difficulty].toLocaleString('en-US')} Elo`])
+);
 
 function monthlyBotPage() {
   const bot = monthlyBot();
@@ -1020,14 +1024,16 @@ function monthlyBotPage() {
   const current = active && state.match.kind === MONTHLY_GAME && state.match.monthlyDate === bot.month;
   const pendingGame = current ? state.match : state.savedMonthlyMatch;
   const difficulty = pendingGame ? pendingGame.santaDifficulty ?? 'normal' : santaDifficulty;
+  const showSantaPicker = santa && !active && !state.savedMonthlyMatch;
+  const rating = santa ? SANTA_RATINGS[difficulty] ?? bot.rating : bot.rating;
   return `<section class="simple-home monthly-bot-page">
     <div class="monthly-bot-preview" ${bot.theme ? `data-bot-board="${bot.theme}"` : ''}>${boardHTML(new Chess(), {interactive:quickPlay,staticBoard:!quickPlay,pieceImage:(color,type)=>matchPieceImage(bot.level,color,type)})}</div>
     <div class="panel monthly-bot-panel">
       ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
       <h1>${LEVELS[bot.level].name}</h1>
-      ${santa && !active && !state.savedMonthlyMatch ? settingsPicker('santa-difficulty', 'Difficulty', challengeDifficultyLabels, santaDifficulty) : ''}
-      ${!santa || difficulty === 'normal' ? `<p><strong>${bot.rating} Elo</strong></p>` : ''}
+      ${showSantaPicker ? settingsPicker('santa-difficulty', 'Difficulty', santaDifficultyLabels, santaDifficulty) : ''}
+      ${!showSantaPicker ? `<p><strong>${santa ? rating.toLocaleString('en-US') : rating} Elo</strong></p>` : ''}
       ${giftToday ? `<p role="status">${giftClaimed ? 'You’ve claimed Santa’s gift!' : `Santa’s gift today: Win on any difficulty for ${SANTA_GIFT_COINS} coins. One gift per wallet through midnight Central.`}</p>` : ''}
       <p class="fine">Win a 10-minute game to check off “Win a rapid game.” Untimed wins don’t count toward that goal.</p>
       ${quickPlay ? '<p class="fine">Move a white piece to start an untimed game.</p>' : ''}
