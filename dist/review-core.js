@@ -75,10 +75,13 @@ export function gamePerformance(samples) {
     if (loss >= 0.25) blunders++;
     else if (loss >= 0.1) mistakes++;
   }
-  if (ratingMoves < 8) return {elo: null, label: 'Too few competitive moves for an estimate', mistakes, blunders, ratingMoves};
-  const mean = totalLoss / ratingMoves;
+  if (samples.length < 5) return {elo: null, label: 'Too few moves for an estimate', mistakes, blunders, ratingMoves};
+  // Use competitive positions when they provide enough evidence. Otherwise
+  // include every analyzed move so long, one-sided games still get an estimate.
+  const movesUsed = ratingMoves >= 8 ? ratingMoves : samples.length;
+  const mean = totalLoss / movesUsed;
   const elo = Math.max(400, Math.min(2600, Math.round((2600 - 4800 * Math.sqrt(mean)) / 100) * 100));
   const label = mean <= 0.015 ? 'Very precise' : mean <= 0.05 ? 'Solid game'
     : mean < 0.10 ? 'Some inaccuracies' : 'Several costly moves';
-  return {elo, label, mistakes, blunders, ratingMoves};
+  return {elo, label, mistakes, blunders, ratingMoves: movesUsed};
 }

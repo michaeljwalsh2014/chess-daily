@@ -23,7 +23,7 @@ test('routine moves in a decided endgame do not inflate either game rating', () 
   for (const score of [-100000, 100000]) {
     const endgame = Array.from({length: 90}, () => sample(score, -score));
     assert.deepEqual(gamePerformance([...competitive, ...endgame]), estimate);
-    assert.equal(gamePerformance([...competitive.slice(0, 7), ...endgame]).elo, null);
+    assert.ok(Number.isFinite(gamePerformance([...competitive.slice(0, 7), ...endgame]).elo));
   }
   const thrownWin = gamePerformance([...competitive, sample(100000, 0)]);
   assert.equal(thrownWin.blunders, estimate.blunders + 1);
