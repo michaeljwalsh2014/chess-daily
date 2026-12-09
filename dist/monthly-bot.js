@@ -18,3 +18,18 @@ export function monthlyBot(date = rewardDate()) {
   });
   return { ...lineup[Number(month.slice(5)) - 1], month, label };
 }
+
+export const SANTA_GIFT_DATE = '2026-12-09';
+export const SANTA_GIFT_COINS = 4;
+
+export function santaGiftClaimed(wallet) {
+  return wallet.entries.some(entry => entry.kind === 'santa-gift' && entry.date === SANTA_GIFT_DATE);
+}
+
+export function awardSantaGift(wallet, game, date) {
+  if (date !== SANTA_GIFT_DATE || game.kind !== MONTHLY_GAME ||
+      Number(game.level) !== SANTA_LEVEL || game.result !== 'win' ||
+      !game.moves?.length || santaGiftClaimed(wallet)) return 0;
+  wallet.entries.push({kind: 'santa-gift', date, id: game.id, coins: SANTA_GIFT_COINS});
+  return SANTA_GIFT_COINS;
+}

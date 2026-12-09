@@ -86,6 +86,8 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     } catch { /* Keep the supplied FEN if the move history cannot be restored. */ }
   }
   const config = LEVELS[level] || LEVELS[2];
+  const santaDifficulty = level === SANTA_LEVEL ? options.santaDifficulty : undefined;
+  const maxDepth = santaDifficulty === 'easier' ? 1 : santaDifficulty === 'harder' ? 4 : config.depth;
   const budget = Math.max(level === 7 ? 5 : 50, Number(budgetOverride) || config.budget);
   const deadline = Date.now() + budget;
   const variety = options.variety === true;
@@ -231,7 +233,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
 
   let completedRoots = roots;
   let completedDepth = 0;
-  for (let depth = 1; depth <= config.depth; depth++) {
+  for (let depth = 1; depth <= maxDepth; depth++) {
     const round = [];
     let alpha = -Infinity;
     try {
@@ -285,8 +287,9 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = candidateRoots[index];
     }
   }
-  if (level === 2 || level === SANTA_LEVEL) {
-    const nearBest = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 35).slice(0, 2);
+  if (level === 2 || level === SANTA_LEVEL && santaDifficulty !== 'harder') {
+    const easier = santaDifficulty === 'easier';
+    const nearBest = candidateRoots.filter(root => candidateRoots[0].score - root.score <= (easier ? 110 : 35)).slice(0, easier ? 4 : 2);
     if (nearBest.length > 1) selected = nearBest[Math.floor(seededFraction(seed, fen) * nearBest.length)];
   }
   if (variety && level !== 3 && historyMoves.length < 16) {

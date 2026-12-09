@@ -3,11 +3,19 @@ import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1'
 import {autoMove} from './auto-engine.js?v=20261114-auto-bullet-variety';
 import { LEVELS } from './game-core.js?v=20261209-dune-aurora-ironwood';
 import { stockfishMove } from './strong-engine.js?v=20261205-store-bots';
-import { chooseMove } from './engine-core.js?v=20261209-dune-aurora-ironwood';
+import { chooseMove } from './engine-core.js?v=20261209-santa-gift';
+import { SANTA_LEVEL } from './monthly-bot.js';
 
 self.onmessage = ({ data }) => {
   try {
-    const opening=[25,26].includes(Number(data.level))?null:standardOpening(data);if(opening){self.postMessage({id:data.id,...opening});return}
+    const skipBook = [25, 26].includes(Number(data.level)) || (
+      Number(data.level) === SANTA_LEVEL && ['easier', 'harder'].includes(data.santaDifficulty)
+    );
+    const opening = skipBook ? null : standardOpening(data);
+    if (opening) {
+      self.postMessage({id:data.id,...opening});
+      return;
+    }
     if (Number(data.level) === 8 && !data.review) {
       autoMove(data).then(result=>self.postMessage({id:data.id,...result})).catch(error=>self.postMessage({id:data.id,error:true,message:error.message}));
       return;
@@ -22,7 +30,7 @@ self.onmessage = ({ data }) => {
     }
     const chosen = data.chosenSan ?? data.chosen ?? data.chosenUci ?? null;
     const budget = data.budget ?? data.thinkMs ?? null;
-    self.postMessage({ id: data.id, ...([12,13,14].includes(Number(data.level))?chooseMegalodonV3Move:chooseMove)(data.fen, Number(data.level) || 2, chosen, budget, { history: data.history || [], initialFen: data.initialFen, variety: data.variety, seed: data.seed, learning: data.learning }) });
+    self.postMessage({ id: data.id, ...([12,13,14].includes(Number(data.level))?chooseMegalodonV3Move:chooseMove)(data.fen, Number(data.level) || 2, chosen, budget, { history: data.history || [], initialFen: data.initialFen, santaDifficulty: data.santaDifficulty, variety: data.variety, seed: data.seed, learning: data.learning }) });
   } catch (error) {
     self.postMessage({ id: data.id, error: true, message: String(error?.message || 'Search failed.') });
   }
