@@ -263,12 +263,12 @@ test('December 8 launches Clockwork, Ember, and The Librarian at their listed pr
   }
 });
 
-test('today’s three Store bots become purchasable December 9', () => {
+test('today’s Store bots become purchasable December 9', () => {
   const date='2026-12-09';
-  const offers=[[33,6],[34,10],[35,14]];
-  assert.deepEqual(lineup(date).offers.slice(-3),offers);
+  const offers=[[33,6],[34,10],[35,14],[36,20],[37,24]];
+  assert.deepEqual(lineup(date).offers.slice(-5),offers);
   const wallet=newWallet();
-  wallet.entries.push({kind:'seed',coins:30});
+  wallet.entries.push({kind:'seed',coins:74});
   for(const [level] of offers) {
     assert.equal(buyBot(wallet,{level,date:'2026-12-08'}),false);
     assert.equal(buyBot(wallet,{level,date}),true);

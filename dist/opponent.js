@@ -1,8 +1,8 @@
 import {standardOpening} from './opening-book.js?v=20261209-dune-aurora-ironwood';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261114-auto-bullet-variety';
-import { LEVELS } from './game-core.js?v=20261209-dune-aurora-ironwood';
-import { stockfishMove } from './strong-engine.js?v=20261205-store-bots';
+import { LEVELS } from './game-core.js?v=20261209-elite-duo';
+import { stockfishMove } from './strong-engine.js?v=20261209-elite-duo';
 import { chooseMove } from './engine-core.js?v=20261209-santa-gift';
 import { SANTA_LEVEL } from './monthly-bot.js';
 

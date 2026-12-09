@@ -1622,3 +1622,15 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
 :is([data-bot-board=dune-camp], [data-bot-board=polar-sky], [data-bot-board=ironwood-grove]) .dark .coord {
   color: #faf3dc;
 }
+
+[data-bot-board=maelstrom-sea], [data-store-theme=maelstrom-sea] {
+  --bot-light: #cbdce3;
+  --bot-dark: #4c7180;
+}
+[data-bot-board=abyssal-royal], [data-store-theme=abyssal-royal] {
+  --bot-light: #dfd1e6;
+  --bot-dark: #58476c;
+}
+:is([data-bot-board=maelstrom-sea], [data-bot-board=abyssal-royal]) .dark .coord {
+  color: #fff0df;
+}
