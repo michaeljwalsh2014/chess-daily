@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
-  "revision": 18,
+  "revision": 19,
   "items": [
-    "Home has Feedback, and grouped Home, Play, Learn, and Featured navigation now opens the selected pages.",
+    "Home has Feedback, and grouped Home, Play, Learn, and Featured navigation now opens the selected pages. Game reviews show the competitive move count needed for a rating estimate.",
     "Clockwork, Ember, and The Librarian have softer, textured boards with clearer squares.",
     "Santa\u2019s picker shows Elo and a smaller desktop board that fits on screen; Santa\u2019s gift shows a present and coins earned. Santa games now support untimed or custom clocks.",
     "Free players can play Minnow right away and unlock Barracuda for 8 coins. Standard players can buy Crab Reef, Riptide, and North Pole board and piece packs.",

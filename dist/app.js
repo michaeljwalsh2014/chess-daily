@@ -22,7 +22,7 @@ import {autoStartingState} from './auto-profile.js?v=20261114-1';
 let lessonStartMode='watch';try{lessonStartMode=localStorage.getItem('chess-lesson-start')==='practice'?'practice':'watch'}catch{}
 let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demonstration-speed'));if([.5,1,1.5,2].includes(speed))demonstrationSpeed=speed}catch{}
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
-import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261207-review-estimates';
+import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261209-competitive-counts';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261209-themed-bot-pieces';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261208-streak-practice';
@@ -2275,14 +2275,16 @@ function reviewPerformance(g, rows) {
   const cards = [['w', 'You'], ['b', 'Computer']].map(([color, name]) => {
     const checked = samples[color].length;
     const total = sideCounts[color];
-    const estimate = checked >= 8 && (reviewMode() === 'quick' || checked >= total * 0.6) ? gamePerformance(samples[color]) : null;
+    const estimate = reviewMode() === 'quick' || checked >= total * 0.6 ? gamePerformance(samples[color]) : null;
     const label = estimate?.label ?? (checked === total ? 'Too few moves for an estimate' : 'Analyzing…');
     const rating = estimate?.elo != null ? `<p><b>Estimated game Elo ${fmt(estimate.elo)}</b>${checked < total ? ' · preliminary' : ''}</p>` : '';
     const details = estimate ? ` · ${estimate.blunders} blunder${estimate.blunders === 1 ? '' : 's'}, ${estimate.mistakes} mistake${estimate.mistakes === 1 ? '' : 's'}` : '';
-    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p></article>`;
+    const competitive = estimate?.elo == null && estimate
+      ? `<p>${estimate.ratingMoves} competitive moves counted; 8 are needed for an estimate.</p>` : '';
+    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p>${competitive}`;
   }).join('');
   const checked = samples.w.length + samples.b.length;
-  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">${reviewMode() === 'quick' ? 'Quick samples moves across the game. ' : ''}Chess Daily estimates game Elo from Stockfish evaluations. Routine moves in decided positions carry no rating weight.</p></section>`;
+  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">${reviewMode() === 'quick' ? 'Quick samples moves across the game. ' : ''}Chess Daily estimates game Elo from Stockfish evaluations. Moves in clearly decided positions don’t count unless they give away a major advantage.</p></section>`;
 }
 let reviewVisitGame;
 const reviewedMoves = new Set();
