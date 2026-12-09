@@ -1020,11 +1020,7 @@ function monthlyBotPage() {
       ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
       <h1>${LEVELS[bot.level].name}</h1>
-      ${santa && !active && !state.savedMonthlyMatch ? `<p><label>Difficulty
-        <select class="button secondary" id="santa-difficulty">
-          ${Object.entries(challengeDifficultyLabels).map(([key,label])=>`<option value="${key}" ${key===santaDifficulty?'selected':''}>${label}</option>`).join('')}
-        </select>
-      </label></p>` : ''}
+      ${santa && !active && !state.savedMonthlyMatch ? settingsPicker('santa-difficulty', 'Difficulty', challengeDifficultyLabels, santaDifficulty) : ''}
       ${!santa || difficulty === 'normal' ? `<p><strong>${bot.rating} Elo</strong></p>` : ''}
       ${giftToday ? `<p role="status">${giftClaimed ? 'You’ve claimed Santa’s gift!' : `Santa’s gift today: Win on any difficulty for ${SANTA_GIFT_COINS} coins. One gift per wallet through midnight Central.`}</p>` : ''}
       <p class="fine">Win a 10-minute game to check off “Win a rapid game.” Untimed wins don’t count toward that goal.</p>
@@ -1260,7 +1256,7 @@ const santaControl = $('#santa-difficulty');
 if (santaControl) santaControl.onchange = () => {
   santaDifficulty = santaControl.value;
   render();
-  $('#santa-difficulty')?.focus();
+  $('#santa-difficulty')?.closest('.bot-picker')?.querySelector('summary')?.focus();
 };
 if($('#start-monthly-rapid'))$('#start-monthly-rapid').onclick=()=>startMonthlyBot(false,null,'10');
 const redeemButton = $('[data-buy-streak-redeem]');
@@ -1723,6 +1719,7 @@ function botBadges(level) {
     newBadge(level) + (isEasyExclusive(level) ? '<span class="new-badge">EASY EXCLUSIVE</span>' : '');
 }
 function refreshArenaBotChoices(control){const white=$('#arena-white'),black=$('#arena-black');if(!white||!black)return;refreshBotSelect(white,control,true);refreshBotSelect(black,control,true);if(white.value===black.value){const alternative=[...black.options].find(option=>option.value!==white.value);if(alternative)black.value=alternative.value}updateBotPicker(white);updateBotPicker(black)}
+function settingsPicker(id,label,choices,current){return `<div class="settings-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v}</option>`).join('')}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):''}
 const pickerSnapshots=new WeakMap();
@@ -3026,7 +3023,6 @@ function animateBoardSlide(board,move){
  if(move.flags?.includes('q'))slide('a'+move.from[1],'d'+move.from[1]);
 }
 
-function settingsPicker(id,label,choices,current){return `<div class="settings-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v}</option>`).join('')}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function effectivePieceTheme() {
   return Object.hasOwn(allowedThemes(pieceThemes, FREE_PIECES), pieceTheme) ? pieceTheme : 'classic';
 }

@@ -403,6 +403,7 @@ test('Bot of the Month resets the board and saves a win without progress rewards
   };
   try {
     const result = await monthlyBotFlow();
+    assert.match(result.page, /id="santa-difficulty" class="bot-picker-value"/);
     assert.match(result.page, /Play untimed/);
     assert.doesNotMatch(result.page, /with Pro|· Pro/);
     assert.match(result.celebration, /Ho ho ho!/);
