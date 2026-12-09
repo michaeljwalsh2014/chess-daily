@@ -142,9 +142,32 @@ function gameSounds(record,arena=false){if(!record)return;const previous=heardGa
 function applyAppearance(){const dark=appearanceMode==='dark'||(appearanceMode==='system'&&!!window.matchMedia?.('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark-mode',dark);document.documentElement.style.colorScheme=dark?'dark':'light';document.querySelectorAll('meta[name="theme-color"]').forEach(meta=>{meta.media='all';meta.content=dark?'#111a15':'#254d3b'})}
 const appearanceMedia=typeof window==='undefined'?null:window.matchMedia?.('(prefers-color-scheme: dark)');appearanceMedia?.addEventListener('change',()=>{if(appearanceMode==='system')applyAppearance()});
 function applyLayoutMode(){applyAppearance();const width=document.documentElement.clientWidth||window.innerWidth;const device=globalThis.navigator;const iphone=/iPhone|iPod/i.test(device?.userAgent||'');const ipadReview=view==='games'&&reviewGameIndex!=null&&(/iPad/i.test(device?.userAgent||'')||(device?.platform==='MacIntel'&&device.maxTouchPoints>1));const effectiveLayout=layoutMode==='auto'?(ipadReview?'ipad':(iphone||width<=760)?'iphone':width<=1150?'ipad':'computer'):layoutMode;document.body.dataset.boardTheme=effectiveBoardTheme();document.body.dataset.pieceTheme=effectivePieceTheme();document.body.classList.toggle('ipad-game',effectiveLayout==='ipad'&&view==='game'&&!!state.match);for(const mode of ['iphone','ipad','computer'])document.body.classList.toggle('layout-'+mode,mode===effectiveLayout);document.body.classList.toggle('computer-playing',(view==='game'&&!!state.match)||view==='arena-live');$$('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===layoutMode)))}
+let saveWithoutCachedAnalysis = false;
+
+function isStorageQuotaError(error) {
+  return error?.name === 'QuotaExceededError' || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED';
+}
+
+function writeTrainingState(next) {
+  const omitAnalysis = ({analysis, startingAnalysis, ...game}) => game;
+  const snapshot = saveWithoutCachedAnalysis ? {
+    ...next,
+    games: next.games?.map(omitAnalysis),
+    match: next.match ? omitAnalysis(next.match) : next.match,
+    savedMonthlyMatch: next.savedMonthlyMatch ? omitAnalysis(next.savedMonthlyMatch) : next.savedMonthlyMatch,
+  } : next;
+  localStorage.setItem('chess-daily', JSON.stringify(snapshot));
+}
+
 function save(next=state,errorMessage='Your browser could not save. Please export a backup before leaving.'){
   try {
-    localStorage.setItem('chess-daily', JSON.stringify(next));
+    try {
+      writeTrainingState(next);
+    } catch (error) {
+      if (!isStorageQuotaError(error) || saveWithoutCachedAnalysis) throw error;
+      saveWithoutCachedAnalysis = true;
+      writeTrainingState(next);
+    }
     if (pendingSave !== null) clearTimeout(pendingSave);
     pendingSave = null;
     return true;
@@ -723,7 +746,17 @@ function updateWallet(change) {
   const update = () => {
     const wallet = readWallet();
     const result = change(wallet);
-    if (result) localStorage.setItem(walletStorageKey, JSON.stringify(wallet));
+    if (result) {
+      const encoded = JSON.stringify(wallet);
+      try {
+        localStorage.setItem(walletStorageKey, encoded);
+      } catch (error) {
+        if (!isStorageQuotaError(error) || saveWithoutCachedAnalysis) throw error;
+        saveWithoutCachedAnalysis = true;
+        writeTrainingState(state);
+        localStorage.setItem(walletStorageKey, encoded);
+      }
+    }
     return result;
   };
   return navigator.locks ? navigator.locks.request(walletStorageKey, update) : Promise.resolve().then(update);

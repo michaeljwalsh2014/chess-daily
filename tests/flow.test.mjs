@@ -1,7 +1,31 @@
 import fs from 'node:fs';import {test} from 'node:test';import assert from 'node:assert/strict';
 const src=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const annotationMarkup=src.slice(src.indexOf("function reviewDrawingKey("),src.indexOf("function cancelArrowGesture("));
-const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+annotationMarkup+`\nrender=()=>{};save=()=>true;flushTime=()=>{};export function progressForReviewedWin(level,autoState){
+const harness=src.slice(0,src.indexOf("$$('nav button').forEach(b=>b.onclick"))+annotationMarkup+`\nconst realSave=save;
+render=()=>{};save=()=>true;flushTime=()=>{};
+export function resignationAtStorageLimit() {
+  const storage=globalThis.localStorage, previousSave=save, previousMode=saveWithoutCachedAnalysis;
+  let persisted, attempts=0;
+  state=normalize(null);
+  const cached={reviewVersion:3,score:0};
+  state.games=[{id:1,moves:['d4'],level:23,result:'loss',analysis:[cached]}];
+  state.match={id:2,moves:['e4'],level:23,kind:MONTHLY_GAME,paused:true,analysis:[cached]};
+  globalThis.localStorage={...storage,setItem(key,value){
+    attempts++;
+    if (value.includes('"analysis"')) throw new DOMException('Storage full','QuotaExceededError');
+    persisted=JSON.parse(value);
+  }};
+  save=realSave;
+  try {
+    resignGame();
+    return {persisted,attempts,inMemoryAnalysis:state.games[0].analysis};
+  } finally {
+    globalThis.localStorage=storage;
+    save=previousSave;
+    saveWithoutCachedAnalysis=previousMode;
+  }
+}
+export function progressForReviewedWin(level,autoState){
   state=normalize(null);state.profile={startRating:1200};
   state.games=[{id:1,level,autoState,result:'win',moves:['e4','e5','Nf3'],
     startingAnalysis:{reviewVersion:3,move:{from:'e2',to:'e4'}},
@@ -277,7 +301,7 @@ export async function streakRewardFlow() {
 }
 \n`;
 // A temporary sibling module exercises the actual application move handler.
-const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,progressWithStaleEstimate,progressUsingBackgroundAnalysis,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
+const file=new URL('../dist/.flow-harness.mjs',import.meta.url);fs.writeFileSync(file,harness);globalThis.document={addEventListener:()=>{},querySelector:()=>null,querySelectorAll:()=>[]};globalThis.localStorage={getItem:()=>null};const {run,challengeFlow,resignationFlow,resignationAtStorageLimit,boardFocusFlow,storeOwnershipFlow,practiceEndgame,progressForReviewedWin,progressWithStaleEstimate,progressUsingBackgroundAnalysis,setupQuickPlayFlow,monthlyQuickPlayFlow,streakRewardFlow,monthlyBotFlow,monthlyRapidFlow,practiceGoalFlow,practiceBotClickFlow}=await import(file.href);fs.unlinkSync(file);
 test('every puzzle completes through the actual move handler, exactly once',()=>{const bank=JSON.parse(fs.readFileSync(new URL('../dist/puzzles.json',import.meta.url)));for(const p of bank){const d=run(p);assert.equal(d.puzzle.done,true,p.id);assert.equal(d.results.length,1,p.id);assert.equal(d.results[0].moves.filter((_,i)=>i%2===0).length,Math.ceil(p.moves.length/2),p.id)}});
 
 test("Harder carries across all skills and clean solves still adapt",()=>{const bank=JSON.parse(fs.readFileSync(new URL("../dist/puzzles.json",import.meta.url)));const r=challengeFlow(bank);assert.equal(r.target,1050);for(const p of r.choices)assert.ok(p.rating>=r.target);assert.ok(r.next>r.target);});
@@ -521,4 +545,14 @@ test('Progress uses saved background game estimates without opening Game Review'
   assert.equal(after.performanceCount, 1);
   assert.equal(after.performanceAverage, 2600);
   assert.ok(after.current > before.current && after.current - before.current < 10);
+});
+
+test('resignation survives a full browser cache without losing saved games', () => {
+  const {persisted,attempts,inMemoryAnalysis} = resignationAtStorageLimit();
+  assert.equal(persisted.match.result, 'loss');
+  assert.deepEqual(persisted.games.map(game => game.moves), [['d4'], ['e4']]);
+  assert.deepEqual(persisted.games.map(game => game.result), ['loss', 'loss']);
+  assert.ok(persisted.games.every(game => game.analysis === undefined));
+  assert.equal(inMemoryAnalysis.length, 1);
+  assert.ok(attempts >= 2);
 });
