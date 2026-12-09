@@ -2,9 +2,9 @@
   "date": "2026-12-09",
   "revision": 19,
   "items": [
-    "Home has Feedback, and grouped Home, Play, Learn, and Featured navigation now opens the selected pages. Game reviews show the competitive move count needed for a rating estimate.",
+    "Home has Feedback and grouped navigation. Game reviews show how many competitive moves counted toward a rating estimate.",
     "Clockwork, Ember, and The Librarian have softer, textured boards with clearer squares.",
-    "Santa\u2019s picker shows Elo and a smaller desktop board that fits on screen; Santa\u2019s gift shows a present and coins earned. Santa games now support untimed or custom clocks.",
+    "Santa’s picker shows Elo and a smaller desktop board that fits on screen; Santa’s gift shows a present and coins earned. Santa games now support untimed or custom clocks.",
     "Free players can play Minnow right away and unlock Barracuda for 8 coins. Standard players can buy Crab Reef, Riptide, and North Pole board and piece packs.",
     "New Store bots with themed boards and matching pieces: Dune Scout (750 Elo, 6 coins), Aurora (1,200 Elo, 10 coins), and Ironwood (1,650 Elo, 14 coins).",
     "If browser storage fills up, Chess Daily retries the save with room for match results and game history.",
