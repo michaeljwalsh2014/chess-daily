@@ -155,3 +155,19 @@ test('a saved promotion premove without a piece choice defaults to queen', () =>
   assert.equal(executePremove(game), true);
   assert.equal(gameFrom(game).get('a8').type, 'q');
 });
+
+test('an illegal king move in check leaves the king available for an immediate legal move',()=>{
+  const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+  const m={fen:'4k3/8/8/8/8/8/4r3/4K3 w - - 0 1',moves:[]};
+  const sounds=[];
+  const ctx=vm.createContext({
+    state:{match:m},match:()=>gameFrom(m),liveHistoryStep:null,gameSelection:null,
+    settleMatch:()=>false,renderGameBoardSelection(){},sound:kind=>sounds.push(kind),
+    toast(){assert.fail('Move feedback must not open a pop-up');},
+    playGameMove:move=>commitMove(m,move),
+  });
+  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGameBoard(')),ctx);
+  vm.runInContext("handleGameSquare('e1');handleGameSquare('e3');handleGameSquare('e2');",ctx);
+  assert.deepEqual(sounds,['invalid']);
+  assert.deepEqual(m.moves,['Kxe2']);
+});

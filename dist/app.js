@@ -1896,9 +1896,9 @@ function startMatch(exercise = null, openingMove = null) {
   }
   beginMatch(game);
 }
-function requestReply(){const m=state.match;if(thinking||!m||m.paused||m.result||m.error)return;const c=match();if(c.turn()!=='b'||c.isGameOver())return;thinking=true;const id=++job,start=Date.now(),timing=botTiming(m.level,m.clock,m.increment,!m.fen||m.fen===DEFAULT_POSITION?m.moves.length:undefined);engine=new Worker('opponent.js?v=20261208-clockwork',{type:'module'});engine.onmessage=({data})=>{if(data.id!==job||state.match!==m)return;engine?.terminate();engine=null;if(data.error||!data.move){thinking=false;m.error=true;save();if(view==='game')render();return}const remaining=m.clock?Math.max(0,m.clock.b*1000-(Date.now()-m.runningSince)-150):Infinity;const wait=Math.min(Math.max(0,timing.delay-(Date.now()-start)),remaining);const applyReply=()=>{if(id!==job||state.match!==m||m.paused)return;thinking=false;if(settleMatch())return render();try{commitMove(m,data.move);if(data.autoState)m.autoState=data.autoState;if(m.premove&&!premovesEnabled)clearPremoves(m);if(m.premove&&!m.result){const queued=m.premove;if(executePremove(m)){followPlayedPremove(queued,m.moves.at(-1))}else toast('Premove queue canceled: the next move became illegal. Check for a capture, check, or blocked path.')}if(m.result)recordGame();save()}catch{m.error=true;save()}if(view==='game'){if(dragGesture?.board?.isConnected&&!m.result&&!m.error)renderGameDuringDrag();else{if(dragGesture)clearDrag();render()}}};replyTimer=setTimeout(applyReply,wait)};engine.onerror=(e)=>{thinking=false;m.error=true;toast(e.message||'Computer could not load. Please retry.');engine?.terminate();engine=null;save();if(view==='game')render()};engine.postMessage({id,fen:c.fen(),level:m.level,autoState:m.autoState,initialFen:m.fen,history:c.history({verbose:true}).map(x=>x.san),learning:[12,13,14].includes(Number(m.level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null,variety:m.kind==='game',seed:m.seed,thinkMs:timing.budget,budget:timing.budget})}
+function requestReply(){const m=state.match;if(thinking||!m||m.paused||m.result||m.error)return;const c=match();if(c.turn()!=='b'||c.isGameOver())return;thinking=true;const id=++job,start=Date.now(),timing=botTiming(m.level,m.clock,m.increment,!m.fen||m.fen===DEFAULT_POSITION?m.moves.length:undefined);engine=new Worker('opponent.js?v=20261208-clockwork',{type:'module'});engine.onmessage=({data})=>{if(data.id!==job||state.match!==m)return;engine?.terminate();engine=null;if(data.error||!data.move){thinking=false;m.error=true;save();if(view==='game')render();return}const remaining=m.clock?Math.max(0,m.clock.b*1000-(Date.now()-m.runningSince)-150):Infinity;const wait=Math.min(Math.max(0,timing.delay-(Date.now()-start)),remaining);const applyReply=()=>{if(id!==job||state.match!==m||m.paused)return;thinking=false;if(settleMatch())return render();try{commitMove(m,data.move);if(data.autoState)m.autoState=data.autoState;if(m.premove&&!premovesEnabled)clearPremoves(m);if(m.premove&&!m.result){const queued=m.premove;if(executePremove(m)){followPlayedPremove(queued,m.moves.at(-1))}}if(m.result)recordGame();save()}catch{m.error=true;save()}if(view==='game'){if(dragGesture?.board?.isConnected&&!m.result&&!m.error)renderGameDuringDrag();else{if(dragGesture)clearDrag();render()}}};replyTimer=setTimeout(applyReply,wait)};engine.onerror=(e)=>{thinking=false;m.error=true;toast(e.message||'Computer could not load. Please retry.');engine?.terminate();engine=null;save();if(view==='game')render()};engine.postMessage({id,fen:c.fen(),level:m.level,autoState:m.autoState,initialFen:m.fen,history:c.history({verbose:true}).map(x=>x.san),learning:[12,13,14].includes(Number(m.level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null,variety:m.kind==='game',seed:m.seed,thinkMs:timing.budget,budget:timing.budget})}
 function toggleGamePause(){if(!state.match||settleMatch()||state.match.result)return render();clearPremoves(state.match);state.match.paused=!state.match.paused;state.match.runningSince=Date.now();stopEngine();gameSelection=null;save();render()}
-function playGameMove(move){if(liveHistoryStep!=null)return;const m=state.match;if(!m||m.result||m.paused||thinking||settleMatch())return render();try{commitMove(m,move);gameSelection=null;if(m.result)recordGame();save();requestReply();render()}catch{toast('That move is not legal. Keep your king safe.')}}
+function playGameMove(move){if(liveHistoryStep!=null)return;const m=state.match;if(!m||m.result||m.paused||thinking||settleMatch())return render();try{commitMove(m,move);gameSelection=null;if(m.result)recordGame();save();requestReply();render()}catch{sound('invalid')}}
 function resignGame(){const m=state.match;if(!m||m.result)return;settleMatch();if(m.result)return render();stopEngine();m.result='loss';m.reason='You resigned';m.paused=false;liveHistoryStep=null;gameSelection=null;recordGame();save();render()}
 function renderGameBoardSelection(){const m=state.match,oldBoard=$('.game-room .board');if(!m||!oldBoard)return render();const browsing=liveHistoryStep!=null,actual=match(),shown=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):gameBoardPosition(m,actual),previous=selectedSquare;selectedSquare=browsing?null:gameSelection;const template=document.createElement('template');template.innerHTML=boardHTML(shown,{pieceImage:(color,type)=>matchPieceImage(m.level,color,type),interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:(browsing?shown:actual).history({verbose:true}).at(-1)});selectedSquare=previous;const nextBoard=template.content.querySelector('.board');if(!nextBoard)return render();syncBoard(oldBoard,nextBoard)}
 function gameBoardPosition(game, actual) {
@@ -1958,13 +1958,7 @@ function handleGameSquare(square) {
     return queueGamePremove(game, move);
   }
   const candidates = actual.moves({square: from, verbose: true}).filter(candidate => candidate.to === square);
-  if (!candidates.length) {
-    if (actual.inCheck()) {
-      sound('invalid');
-      return toast('Your king is in check. Move the king, capture the attacker, or block the check.');
-    }
-    return toast('That move is not legal. Choose a highlighted square.');
-  }
+  if (!candidates.length) return sound('invalid');
   if (candidates[0].promotion) return chooseGamePromotion(game, move);
   playGameMove(move);
 }
@@ -2865,7 +2859,7 @@ function handleOpeningSquare(square) {
  }
  if (!selectedSquare) return;
  const move = board.moves({ square: selectedSquare, verbose: true }).find(move => move.to === square);
- if (!move) return toast('Choose a highlighted square.');
+ if (!move) return sound('invalid');
  const openingMove = { from: move.from, to: move.to };
  if (setup) return startMatch(null, openingMove);
  if (monthly) return startMonthlyBot(false, openingMove);
@@ -3174,7 +3168,7 @@ function renderGameDuringDrag(){
  const d=dragGesture,oldBoard=d?.board,room=$('.game-room');
  if(!d||!room||!oldBoard?.isConnected)return render();
  const held=gameBoardPosition(state.match,match()).get(d.from);
- if(!held||held.color!=='w'||held.type!==d.piece){clearDrag();gameSelection=null;toast('That piece is no longer on its starting square.');return render()}
+ if(!held||held.color!=='w'||held.type!==d.piece){clearDrag();gameSelection=null;return render()}
  const template=document.createElement('template');template.innerHTML=gamePage();
  const fresh=template.content.querySelector('.game-room'),newBoard=fresh?.querySelector('.board');
  if(!fresh||!newBoard){clearDrag();return render()}
