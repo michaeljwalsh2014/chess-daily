@@ -944,6 +944,17 @@ function previewStoreExtra(id, button) {
   }
 }
 
+function storeBotPreviewHTML(level) {
+  const {boardTheme, pieceTheme} = LEVELS[level];
+  const pieces = pieceTheme ?? boardTheme ?? effectivePieceTheme();
+  const theme = boardTheme ? ` data-store-theme="${boardTheme}"` : '';
+  const squares = new Chess().board().flatMap((rank, row) =>
+    rank.map((piece, file) => `<span class="square${(row + file) % 2 ? ' dark' : ''}">${piece
+      ? `<img src="${pieceURL(pieces, piece.color, piece.type)}" alt="" loading="lazy" decoding="async">`
+      : ''}</span>`)).join('');
+  return `<div class="store-bot-preview"${theme} aria-hidden="true">${squares}</div>`;
+}
+
 function storePage() {
   const wallet = readWallet();
   const coins = balance(wallet);
@@ -981,14 +992,9 @@ function storePage() {
     ${botOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
-      const {boardTheme, pieceTheme} = LEVELS[level];
-      const preview = pieceTheme && boardTheme === pieceTheme
-        ? `<div class="store-theme-preview" data-store-theme="${boardTheme}" aria-hidden="true">
-            <span><img src="${pieceURL(pieceTheme,'b','n')}" alt=""></span>
-            <span><img src="${pieceURL(pieceTheme,'w','n')}" alt=""></span>
-          </div>` : '';
+      const preview = storeBotPreviewHTML(level);
       return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${price} coins${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
-        ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board${preview ? ' and matching pieces appear' : ' appears'} during matches against this bot.</p>` : ''}
+        ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board${LEVELS[level].pieceTheme ? ' and themed pieces appear' : ' appears'} during matches against this bot.</p>` : ''}
         ${LEVELS[level].playStyle ? `<p class="fine">${LEVELS[level].playStyle}</p>` : ''}
         ${daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
         <button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button></section>`;
