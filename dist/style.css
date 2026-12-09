@@ -1535,14 +1535,49 @@ body.board-focus #content .game-board .result-overlay {
   [data-clock-skin=sand_timer] .game-clock:has(#player-time-warning:not([hidden])) b::before { animation: none; }
 }
 
-:is(.game-board,.game-setup-preview)[data-bot-board=brass-gears],
-[data-store-theme=brass-gears] { --bot-light: #dfad45; --bot-dark: #4b2d20; }
+[data-bot-board=brass-gears], [data-store-theme=brass-gears] {
+  --bot-light: #dcc79e;
+  --bot-dark: #76674e;
+  --board-finish:
+    repeating-linear-gradient(125deg, #fff5d315 0 1px, transparent 1px 4px),
+    linear-gradient(135deg, #fff3cc22, transparent 54%, #32251320);
+  --bot-frame: #94754a;
+}
 
-:is(.game-board,.game-setup-preview)[data-bot-board=volcanic-ash],
-[data-store-theme=volcanic-ash] { --bot-light: #d8662d; --bot-dark: #662522; }
+[data-bot-board=volcanic-ash], [data-store-theme=volcanic-ash] {
+  --bot-light: #d2b7a7;
+  --bot-dark: #66545a;
+  --board-finish:
+    radial-gradient(ellipse at 18% 85%, #e8783822, transparent 57%),
+    linear-gradient(145deg, #ede2e21c, transparent 65%, #30182023);
+  --bot-frame: #845e55;
+}
 
-:is(.game-board,.game-setup-preview)[data-bot-board=walnut-library],
-[data-store-theme=walnut-library] { --bot-light: #bc8f62; --bot-dark: #63412f; }
+[data-bot-board=walnut-library], [data-store-theme=walnut-library] {
+  --bot-light: #dfc6a0;
+  --bot-dark: #886447;
+  --board-finish:
+    repeating-linear-gradient(8deg, #4027170e 0 1px, transparent 1px 6px, #ffe6b619 6px 7px, transparent 7px 13px),
+    linear-gradient(120deg, #ffefca29, transparent 72%);
+  --bot-frame: #8b6344;
+}
+
+body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=brass-gears], [data-bot-board=volcanic-ash], [data-bot-board=walnut-library]) .square,
+.store-theme-preview:is([data-store-theme=brass-gears], [data-store-theme=volcanic-ash], [data-store-theme=walnut-library]) span {
+  background-image: var(--board-finish);
+}
+
+:is([data-bot-board=brass-gears], [data-bot-board=volcanic-ash], [data-bot-board=walnut-library]) .board {
+  outline: 2px solid var(--bot-frame);
+  outline-offset: -2px;
+}
+
+:is([data-bot-board=brass-gears], [data-bot-board=volcanic-ash], [data-bot-board=walnut-library]) .coord {
+  color: #453323;
+}
+:is([data-bot-board=brass-gears], [data-bot-board=volcanic-ash], [data-bot-board=walnut-library]) .dark .coord {
+  color: #fff3df;
+}
 
 #site-feedback-dialog {
   width: min(calc(100% - 32px), 480px);
