@@ -2302,7 +2302,7 @@ function reviewPerformance(g, rows) {
     const rating = estimate?.elo != null ? `<p><b>Estimated game Elo ${fmt(estimate.elo)}</b>${checked < total ? ' · preliminary' : ''}</p>` : '';
     const details = estimate ? ` · ${estimate.blunders} blunder${estimate.blunders === 1 ? '' : 's'}, ${estimate.mistakes} mistake${estimate.mistakes === 1 ? '' : 's'}` : '';
     const shortGameNote = shortGame && checked === total ? '<p>Play at least 10 moves to get a game estimate.</p>' : '';
-    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p>${shortGameNote}`;
+    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p>${shortGameNote}</article>`;
   }).join('');
   const checked = samples.w.length + samples.b.length;
   return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">${reviewMode() === 'quick' ? 'Quick samples moves across the game. ' : ''}Chess Daily estimates game Elo from Stockfish evaluations. Estimates use the moves played across the game.</p></section>`;
