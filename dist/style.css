@@ -1742,3 +1742,27 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
     width: auto;
   }
 }
+
+.site-feedback-button {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 3px 14px #142b3130;
+  font-weight: 700;
+}
+.site-feedback-button:hover { border-color: var(--green); }
+.site-feedback-button span { color: var(--green); }
+body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
+@media (max-width: 600px) {
+  .site-feedback-button { min-height: 42px; padding: 0 13px; font-size: 14px; }
+}
