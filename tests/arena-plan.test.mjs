@@ -12,7 +12,7 @@ function fixture(member) {
     view: 'dashboard', hasPlan: () => member, toast: text => notices.push(text),
     pauseRatingAnalysis() {}, requestReviewExit: () => false, flushTime() {}, render() {}, window: {scrollTo() {}},
   });
-  vm.runInContext(slice('go(v,', 'render()') + slice('membershipPage()', 'coinsPage()'), context);
+  vm.runInContext(slice('go(', 'render()') + slice('membershipPage()', 'coinsPage()'), context);
   vm.runInContext(app.split('\n').find(line => line.startsWith('function startArena()')), context);
   return {context, run: code => vm.runInContext(code, context), notices};
 }
