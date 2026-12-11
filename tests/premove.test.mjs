@@ -18,7 +18,7 @@ test('the board previews queued destinations while the real position waits for t
     esc:String,names:{n:'knight'},effectivePieceTheme:()=> 'classic',pieceURL:(_,color,type)=>color+type+'.svg',
   });
   vm.runInContext(source.slice(source.indexOf('function boardHTML('),source.indexOf('function sessionHeader(')),ctx);
-  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGameBoard(')),ctx);
+  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGame(')),ctx);
   const board=()=>vm.runInContext('boardHTML(gameBoardPosition(state.match,match()),{interactive:true,premoves:pendingPremoves(state.match)})',ctx);
   const square=(html,name)=>html.match(new RegExp('<button[^>]+data-square="'+name+'"[^>]*>.*?</button>'))?.[0];
   vm.runInContext("handleGameSquare('g1');handleGameSquare('f3');handleGameSquare('f3');handleGameSquare('g5');",ctx);
@@ -135,7 +135,7 @@ test('promotion premoves preview and play the chosen piece, including underpromo
     $: selector => selector === '#promotion' ? modal : {},
     $$: () => [choice], names:{}, matchPieceImage:() => '',
   });
-  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('), source.indexOf('function bindGameBoard(')), context);
+  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('), source.indexOf('function bindGame(')), context);
   vm.runInContext("handleGameSquare('a7');handleGameSquare('a8')", context);
   assert.equal(modal.open, true);
   assert.equal(game.premove, undefined);
@@ -166,7 +166,7 @@ test('an illegal king move in check leaves the king available for an immediate l
     toast(){assert.fail('Move feedback must not open a pop-up');},
     playGameMove:move=>commitMove(m,move),
   });
-  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGameBoard(')),ctx);
+  vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGame(')),ctx);
   vm.runInContext("handleGameSquare('e1');handleGameSquare('e3');handleGameSquare('e2');",ctx);
   assert.deepEqual(sounds,['invalid']);
   assert.deepEqual(m.moves,['Kxe2']);
