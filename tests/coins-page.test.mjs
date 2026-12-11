@@ -24,7 +24,7 @@ function render({entries = [], games = [], member = false, rewardDay = date} = {
 
 test('claimed rewards leave the earning list and the Coins page omits recent activity', () => {
   const html = render({entries: [entry('challenge'), entry('checklist'), entry('streak')]});
-  assert.doesNotMatch(html, /Beat the Bot|Complete all five|Keep a streak/);
+  assert.doesNotMatch(html, /Beat the Bot|Complete all four|Keep a streak/);
   assert.match(html, /No coin rewards available right now/);
   assert.doesNotMatch(html, /Recent activity|Daily checklist complete/);
 });

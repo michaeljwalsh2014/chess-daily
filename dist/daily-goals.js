@@ -86,7 +86,7 @@ export function celebrateGoal(count, streak, coins = 0) {
   card.className = 'daily-celebration-card';
   card.setAttribute('role', 'status');
   const title = document.createElement('strong');
-  title.textContent = count === 5 ? 'Yay! All five goals complete!' : streak + '-day streak';
+  title.textContent = count === 5 ? 'Yay! All daily goals complete!' : streak + '-day streak';
   const detail = document.createElement('span');
   detail.textContent = count === 5 ? `+${coins} coins for completing all your goals!` : 'One goal complete';
   card.append(title, detail);

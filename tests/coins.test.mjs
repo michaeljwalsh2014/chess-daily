@@ -211,10 +211,10 @@ test('Dynamite respects opt-in, tier pricing, and single-use inventory', () => {
   assert.equal(spendDynamite(wallet, options), false);
 });
 
-test('all five checklist goals earn five coins once per local checklist date', () => {
+test('all four checklist goals earn five coins once per local checklist date', () => {
   const wallet = newWallet();
-  const complete = {puzzles: true, rapid: true, review: true, lesson: true, endgame: true};
-  assert.equal(awardChecklist(wallet, launch, {...complete, lesson: false, extra: true}), 0);
+  const complete = {puzzles: true, rapid: true, review: true, endgame: true};
+  assert.equal(awardChecklist(wallet, launch, {...complete, endgame: false, extra: true}), 0);
   assert.equal(checklistRewardEarned(wallet, launch), false);
   assert.equal(awardChecklist(wallet, launch, complete), 5);
   assert.equal(checklistRewardEarned(wallet, launch), true);

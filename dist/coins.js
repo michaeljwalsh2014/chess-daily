@@ -151,7 +151,7 @@ export const checklistRewardEarned = (wallet, date) =>
   wallet.entries.some(entry => entry.kind === 'checklist' && entry.date === date);
 
 export function awardChecklist(wallet, date, checks) {
-  if (!['puzzles', 'rapid', 'review', 'lesson', 'endgame'].every(goal => checks[goal] === true) ||
+  if (!['puzzles', 'rapid', 'review', 'endgame'].every(goal => checks[goal] === true) ||
       checklistRewardEarned(wallet, date)) return 0;
   wallet.entries.push({kind: 'checklist', date, coins: CHECKLIST_REWARD});
   return CHECKLIST_REWARD;
