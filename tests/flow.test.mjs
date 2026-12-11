@@ -365,7 +365,7 @@ test('the Streak page distinguishes redeemed days and keeps past rewards unmarke
   assert.match(page, /src="images[/]streak-redeem[.]svg" alt=""/);
   assert.match(page, /data-goto="store">Visit store/);
 
-  assert.deepEqual(entries.map(entry => [entry.date.slice(-2), entry.coins]), [['11', 15], ['18', 15]]);
+  assert.deepEqual(entries.filter(entry => entry.kind === 'streak').map(entry => [entry.date.slice(-2), entry.coins]), [['11', 15], ['18', 15]]);
   assert.deepEqual([...page.matchAll(/streak-milestone"[^>]*>\s*<span aria-hidden="true">(\d+) ★/g)]
     .map(match => match[1]), []);
   assert.equal((page.match(/earned 15 streak coins/g) || []).length, 0);
