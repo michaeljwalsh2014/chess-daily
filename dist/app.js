@@ -63,6 +63,8 @@ let premovesEnabled=true;try{premovesEnabled=localStorage.getItem('chess-premove
 let boardTheme='green';try{const saved=localStorage.getItem('chess-board-theme');if(boardThemes[saved]||isStoreTheme(saved))boardTheme=saved}catch{}
 let randomThemesEnabled=false, dailyThemeChoice=null;
 try { randomThemesEnabled=localStorage.getItem('chess-random-themes')==='on'; } catch {}
+let dislikedThemePairs=[];
+try { const saved=JSON.parse(localStorage.getItem('chess-disliked-theme-pairs')||'[]'); if(Array.isArray(saved))dislikedThemePairs=saved.filter(value=>typeof value==='string'); } catch {}
 let lessonState=null,lessonTimer=null;
 const GUIDED_LESSONS=[{id:'rook-box',title:'Checkmate with a rook',intro:'Use your rook and king together to trap the king at the edge.'},{id:'queen-box',title:'Checkmate with a queen',intro:'Use the queen to limit escape squares, with help from your king.'},{id:'two-bishops',title:'Checkmate with two bishops',intro:'Coordinate both bishops with your king to cover the escape squares.'},{id:'pawn-race',title:'Promote a pawn',intro:'Guide a pawn to the last rank and turn it into a queen.'},{"id": "two-rooks", "title": "Checkmate with two rooks", "intro": "Use your rooks like a ladder: cut off escape squares and finish along the edge."},{"id": "connected-pawns", "title": "Advance connected passed pawns", "intro": "Support two neighboring pawns with your king and help them promote together."},{"id": "queen-vs-pawn", "title": "Stop a pawn with your queen", "intro": "Use checks and your king to stop a dangerous pawn, then finish with checkmate."},{"id": "rook-and-pawn", "title": "Support a passed pawn with a rook", "intro": "Cut off the enemy king with your rook while your pawn advances safely."},{"id": "outside-passer", "title": "Win with an outside passed pawn", "intro": "Use a pawn far from the enemy king to win the promotion race."},{"id": "back-rank-mate", "title": "Spot a back-rank checkmate", "intro": "Look for a king trapped behind its own pawns, then bring your rook to the back rank."}];
 GUIDED_LESSONS.push(...EXTRA_SKILLS.sort((a,b)=>a.rating-b.rating));
@@ -786,24 +788,29 @@ function allowedThemes(themes, free) {
   return { ...included, ...Object.fromEntries(unlocked.map(([, offer]) => [offer.theme, offer.name])) };
 }
 
-function dailyRandomTheme() {
+function dailyRandomTheme(force=false) {
   const date=localDate();
   try {
     const saved=JSON.parse(localStorage.getItem('chess-daily-random-theme')||'null');
-    if(saved?.date===date&&saved.board&&saved.pieces){dailyThemeChoice=saved;return}
     const boards=Object.keys(allowedThemes(boardThemes,FREE_BOARDS));
     const pieces=Object.keys(allowedThemes(pieceThemes,FREE_PIECES));
     const combinations=boards.flatMap(board=>pieces.map(piece=>({board,pieces:piece,key:`${board}|${piece}`})));
     if(!combinations.length)return;
-    let history=Array.isArray(saved?.history)?saved.history.filter(entry=>combinations.some(item=>item.key===entry.key)):[];
-    const unused=combinations.filter(item=>!history.some(entry=>entry.key===item.key));
-    const next=unused.length?unused[Math.floor(Math.random()*unused.length)]:combinations.find(item=>item.key===history[0]?.key)||combinations[0];
-    if(!unused.length)history=history.slice(1);
+    if(!force&&saved?.date===date&&combinations.some(item=>item.board===saved.board&&item.pieces===saved.pieces)){dailyThemeChoice=saved;return}
+    const disliked=new Set(dislikedThemePairs);
+    const pool=combinations.filter(item=>!disliked.has(item.key));
+    const eligible=pool.length?pool:combinations;
+    let history=Array.isArray(saved?.history)?saved.history.filter(entry=>eligible.some(item=>item.key===entry.key)):[];
+    const unused=eligible.filter(item=>!history.some(entry=>entry.key===item.key));
+    const next=unused.length?unused[Math.floor(Math.random()*unused.length)]:eligible[Math.floor(Math.random()*eligible.length)];
+    if(!unused.length)history=[];
     history.push({key:next.key,date});
     dailyThemeChoice={date,board:next.board,pieces:next.pieces,history};
     localStorage.setItem('chess-daily-random-theme',JSON.stringify(dailyThemeChoice));
   } catch { dailyThemeChoice=null; }
 }
+
+function selectBoardTheme
 
 function selectBoardTheme(theme) {
   if (!allowedThemes(boardThemes, FREE_BOARDS)[theme]) return;
@@ -1060,7 +1067,7 @@ function monthlyBotPage() {
   const showSantaPicker = santa && !active && !state.savedMonthlyMatch;
   const rating = santa ? SANTA_RATINGS[difficulty] ?? bot.rating : bot.rating;
   return `<section class="simple-home monthly-bot-page">
-    <div class="monthly-bot-preview" ${bot.theme ? `data-bot-board="${bot.theme}"` : ''}>${boardHTML(new Chess(), {interactive:quickPlay,staticBoard:!quickPlay,pieceImage:(color,type)=>matchPieceImage(bot.level,color,type)})}</div>
+    <div class="monthly-bot-preview" ${bot.theme&&botBoardsEnabled ? `data-bot-board="${bot.theme}"` : ''}>${boardHTML(new Chess(), {interactive:quickPlay,staticBoard:!quickPlay,pieceImage:(color,type)=>matchPieceImage(bot.level,color,type)})}</div>
     <div class="panel monthly-bot-panel">
       ${bot.theme === 'christmas' ? '<img class="monthly-bot-portrait" src="images/santa-portrait.jpg" alt="" width="480" height="480">' : ''}
       <div class="eyebrow">${bot.label}</div>
@@ -1676,12 +1683,12 @@ function clockHTML(m){return `<div class="game-clocks" data-clock-skin="${m.cloc
 function liveHistoryControls(m){const step=liveHistoryStep??m.moves.length;return `<div class="row wrap" role="group" aria-label="Browse game moves"><button class="button secondary small" id="live-history-back" aria-label="Previous move" ${step===0?'disabled':''}>← Back</button><button class="button secondary small" id="live-history-next" aria-label="Next move" ${liveHistoryStep==null?'disabled':''}>Next →</button><button class="button secondary small" id="live-history-latest" ${liveHistoryStep==null?'disabled':''}>Return to latest</button></div><p class="fine" role="status">${liveHistoryStep==null?'Latest position':step===0?'Starting position':'After '+Math.ceil(step/2)+'. '+(step%2?'White':'Black')+' played '+esc(m.moves[step-1])}${liveHistoryStep!=null&&!m.paused&&!m.result&&m.clock?' · Clocks are still running.':''}</p>`}
 function browseLiveHistory(delta){const m=state.match;if(!m||view!=='game')return;if(dragGesture)clearDrag();const step=clamp((liveHistoryStep??m.moves.length)+delta,0,m.moves.length);liveHistoryStep=step===m.moves.length?null:step;gameSelection=null;render()}
 function matchPieceImage(level, color, type) {
-  const theme = LEVELS[level]?.boardTheme === 'christmas' || botBoardsEnabled ? LEVELS[level]?.pieceTheme ?? botBoardTheme(level) : undefined;
+  const theme = botBoardsEnabled ? LEVELS[level]?.pieceTheme ?? botBoardTheme(level) : undefined;
   return pieceURL(theme ?? effectivePieceTheme(), color, type);
 }
 
 function botBoardTheme(level) {
-  return LEVELS[level]?.boardTheme === 'christmas' || botBoardsEnabled ? LEVELS[level]?.boardTheme : undefined;
+  return botBoardsEnabled ? LEVELS[level]?.boardTheme : undefined;
 }
 function materialHTML(game,whiteLabel='You',blackLabel='Computer',level){const {captured,difference}=materialSummary(game),label=difference===0?'Material even':`${difference>0?whiteLabel:blackLabel} +${Math.abs(difference)} in material`;const pieces=(side,color)=>captured[side].map(type=>`<img src="${matchPieceImage(level,color,type)}" alt="${color==='w'?'White':'Black'} ${names[type]}">`).join('')||'<span class="muted">—</span>';return `<div class="material-summary" aria-label="Captured pieces and material"><strong>${label}</strong><div><span>${whiteLabel} captured</span><span class="captured-pieces">${pieces('w','b')}</span></div><div><span>${blackLabel} captured</span><span class="captured-pieces">${pieces('b','w')}</span></div></div>`}
 function liveMovesHTML(c,controls='',material=''){const moves=c.history({verbose:true});return `<section class="live-moves" aria-label="Game moves"><h3>Moves</h3>${material}${controls}<div class="live-moves-scroll">${moves.length?Array.from({length:Math.ceil(moves.length/2)},(_,i)=>`<div class="live-move-row"><span>${i+1}.</span><b>${esc(moves[i*2]?.san||'')}</b><b>${esc(moves[i*2+1]?.san||'')}</b></div>`).join(''):'<p class="fine muted">Your moves will appear here.</p>'}</div></section>`}
@@ -1792,7 +1799,7 @@ function settingsPicker(id,label,choices,current){return `<div class="settings-f
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):''}
 const pickerSnapshots=new WeakMap();
-function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent || (!select.options.length && ['game-level','arena-white','arena-black'].includes(select.id) && botListMode === 'new' ? 'No new bots in the last 48 hours' : '')));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
+function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent || (!select.options.length && ['game-level','arena-white','arena-black'].includes(select.id) && botListMode === 'new' ? 'No new bots in the last 48 hours' : '')));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-board'){const swatch=document.createElement('span');swatch.className='settings-board-swatch';swatch.dataset.boardTheme=option.value;swatch.setAttribute('aria-hidden','true');swatch.innerHTML='<i></i><i></i><i></i><i></i>';button.append(swatch)}if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
 const boundBotPickers=new WeakSet();
 function bindBotPickers(root=document){root.querySelectorAll('.bot-picker select').forEach(updateBotPicker);root.querySelectorAll('.bot-picker-details').forEach(details=>{if(boundBotPickers.has(details))return;boundBotPickers.add(details);details.addEventListener('toggle',()=>{if(details.open){$$('.bot-picker-details').forEach(other=>{if(other!==details)other.open=false});if(details.closest('#game-settings-dialog'))details.scrollIntoView({block:'nearest',behavior:'instant'})}});details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary').focus()}})})}
 function lastGameSetup(){
@@ -3108,7 +3115,7 @@ function effectiveBoardTheme() {
   if(randomThemesEnabled&&dailyThemeChoice?.board)return dailyThemeChoice.board;
   return Object.hasOwn(allowedThemes(boardThemes, FREE_BOARDS), boardTheme) ? boardTheme : 'green';
 }
-function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('')}
+function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('');const pair=$('#settings-theme-label');if(pair)pair.textContent=`Today’s preview: ${boardThemes[effectiveBoardTheme()]} board · ${allowedThemes(pieceThemes,FREE_PIECES)[effectivePieceTheme()]||effectivePieceTheme()} pieces`}
 function victorySettingsHTML() {
   return `<fieldset class="settings-field" id="settings-victory-effects">
     <legend>Victory FX</legend>
@@ -3231,16 +3238,16 @@ function openGameSettings(section){
    ['pieces', 'Pieces &amp; Board', `
      ${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}
      ${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}
-     <label class="inline-check"><input type="checkbox" id="settings-random-themes" ${randomThemesEnabled?'checked':''}>Random boards and pieces</label>
-     <p class="fine muted">Choose a new owned board and piece set each day. They cycle through your combinations before repeating.</p>
-     <div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>
+     <div class="settings-preview-wrap"><div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div><p id="settings-theme-label" class="fine muted" aria-live="polite"></p></div>
+     <label class="inline-check settings-random-check"><input type="checkbox" id="settings-random-themes" ${randomThemesEnabled?'checked':''}><span><b>Random boards and pieces</b><small>Choose a new owned board and piece set each day. They cycle through combinations before repeating.</small></span></label>
+     <button class="button secondary settings-dislike-theme" id="settings-dislike-theme" type="button" ${randomThemesEnabled?'':'disabled'}>Dislike today’s board &amp; pieces</button>
    `],
    ['victory', 'Winning Effects', `
      ${hasProExtra('victory_effects') ? victorySettingsHTML() : '<p>Unlock Victory FX in the Store to choose a winning effect.</p>'}
    `],
    ['gameplay', 'Gameplay', `
      <label class="settings-toggle"><input type="checkbox" id="settings-sounds" ${soundEffectsEnabled?'checked':''}> <span>Sound effects<small>Move sounds, game results, and low-time alerts.</small></span></label>
-     <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'checked':''}> <span>Bot-themed boards<small>Use a bot’s themed board or pieces in the preview and match.</small></span></label>
+     <label class="settings-toggle"><input type="checkbox" id="settings-bot-boards" ${botBoardsEnabled?'':'checked'}> <span>Use my board and pieces with themed bots<small>When off, bots with custom themes keep their own board and pieces.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">Move on the preview board to start a game in Play Computer or Bot of the Month. On the Board home layout, start a 10-minute game against a bot near your level.</small></span></label>
@@ -3298,7 +3305,8 @@ function openGameSettings(section){
  $('#settings-bot-list').onchange=e=>{botListMode=Object.hasOwn(botListLabels,e.target.value)?e.target.value:'recommended';try{localStorage.setItem('chess-list-mode',botListMode)}catch{};if($('#game-level')&&$('#time-control'))refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,botListMode==='recommended');if($('#arena-white')&&$('#arena-control'))refreshArenaBotChoices(setupControl('arena-control','arena'));toast('Bot list updated.')};
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
- $('#settings-random-themes').onchange=e=>{randomThemesEnabled=e.target.checked;try{localStorage.setItem('chess-random-themes',randomThemesEnabled?'on':'off')}catch{}if(randomThemesEnabled)dailyRandomTheme();else dailyThemeChoice=null;updateSettingsPreview();render()};
+ $('#settings-random-themes').onchange=e=>{randomThemesEnabled=e.target.checked;try{localStorage.setItem('chess-random-themes',randomThemesEnabled?'on':'off')}catch{}if(randomThemesEnabled)dailyRandomTheme();else dailyThemeChoice=null;$('#settings-dislike-theme').disabled=!randomThemesEnabled;updateSettingsPreview();render()};
+ $('#settings-dislike-theme').onclick=()=>{const board=effectiveBoardTheme(),pieces=effectivePieceTheme(),key=`${board}|${pieces}`;if(!dislikedThemePairs.includes(key)){dislikedThemePairs.push(key);try{localStorage.setItem('chess-disliked-theme-pairs',JSON.stringify(dislikedThemePairs))}catch{}}dailyThemeChoice=null;dailyRandomTheme(true);updateSettingsPreview();render();toast(effectiveBoardTheme()===board&&effectivePieceTheme()===pieces?'You’ve disliked every available combination; we’ll continue cycling them.':'We’ll skip that combination in future random picks.')};
  const victoryPanel = $('#settings-victory-effects');
  if (victoryPanel) bindVictorySettings(victoryPanel);
  $('#settings-lesson-start').onchange=e=>{lessonStartMode=e.target.value==='practice'?'practice':'watch';try{localStorage.setItem('chess-lesson-start',lessonStartMode)}catch{}};
@@ -3319,7 +3327,7 @@ function openGameSettings(section){
  $('#settings-puzzle-delay').onchange=e=>{puzzleDelaySeconds=Number(e.target.value);try{localStorage.setItem('chess-puzzle-delay-seconds',String(puzzleDelaySeconds))}catch{};stopPuzzleAdvance();if(view==='training')render()};
  $('#settings-sounds').onchange=e=>{soundEffectsEnabled=e.target.checked;try{localStorage.setItem('chess-sound-effects',soundEffectsEnabled?'on':'off')}catch{}if(soundEffectsEnabled)unlockSound();else{const oldAudio=audioContext;audioContext=null;oldAudio?.close().catch(()=>{})}};
  $('#settings-bot-boards').onchange=e=>{
-   botBoardsEnabled=e.target.checked;
+   botBoardsEnabled=!e.target.checked;
    try { localStorage.setItem('chess-bot-boards',botBoardsEnabled?'on':'off'); } catch {}
    render();
  };
