@@ -35,10 +35,11 @@ const tasks=[['puzzles','Solve three puzzles','10 min'],['rapid','Win a rapid ga
 let puzzleAdvanceTimer=null,puzzleAdvanceCount=3;
 const storeThemes = Object.entries(STORE_UNLOCKS).filter(([, offer]) => offer.theme);
 const isStoreTheme = key => storeThemes.some(([, offer]) => offer.theme === key);
-const boardThemes={classic:'Classic',green:'Green',blue:'Ocean Blue',slate:'Slate',walnut:'Walnut',sandstone:'Sandstone',forest:'Forest'};
+const boardThemes={classic:'Classic',green:'Green',blue:'Ocean Blue',slate:'Slate',walnut:'Walnut',sandstone:'Sandstone',forest:'Forest',castle:'Castle Guard'};
 let appearanceMode='system';try{const saved=localStorage.getItem('chess-appearance');if(['system','light','dark'].includes(saved))appearanceMode=saved}catch{}
 const pieceThemes={classic:'Classic',wood:'Wood',tournament:'Tournament',glass:'Glass',marble:'Marble',castle:'Castle Guard'};
 let pieceTheme='classic';try{const saved=localStorage.getItem('chess-piece-theme');if(pieceThemes[saved]||isStoreTheme(saved))pieceTheme=saved}catch{}
+let randomAppearances=false;try{randomAppearances=localStorage.getItem('chess-random-appearances')==='on'}catch{}
 const botListLabels = {
   recommended: 'Recommended', easy: 'Easy', advanced: 'Advanced',
   master: 'Master', new: 'New bots', all: 'All bots',
@@ -781,7 +782,7 @@ function allowedThemes(themes, free) {
   const included = pro ? themes : Object.fromEntries(free.map(key => [key, themes[key]]));
   const wallet = readWallet();
   const unlocked = storeThemes.filter(([id, offer]) => (pro || !offer.proOnly) && ownsUnlock(wallet, id));
-  return { ...included, ...Object.fromEntries(unlocked.map(([, offer]) => [offer.theme, offer.name])) };
+  return { ...included, ...Object.fromEntries(unlocked.map(([, offer]) => [offer.theme, offer.name])), ...(pro && themes === boardThemes ? { castle: 'Castle Guard' } : {}) };
 }
 
 function selectBoardTheme(theme) {
@@ -2790,6 +2791,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{settleMatch();flushTime();if(pendingSave!==null)save()});
 $('#game-settings-dialog').addEventListener('close',queueRatingAnalysis);
 setInterval(()=>{if(view==='game'&&state.match?.clock&&!state.match.result&&!state.match.paused){if(settleClock(state.match)){stopEngine();recordGame();save();render()}else{const w=$('#white-clock'),b=$('#black-clock');if(w)w.textContent=clockDisplay(state.match.clock.w);if(b)b.textContent=clockDisplay(state.match.clock.b);updateLowTimeWarning()}}if(view==='arena-live'&&arenaMatch&&!arenaMatch.paused&&!arenaMatch.result){if(tickArena())render();else{const w=$('#arena-white-clock'),b=$('#arena-black-clock');if(w)w.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.w):'Untimed';if(b)b.textContent=arenaMatch.clock?clockDisplay(arenaMatch.clock.b):'Untimed'}}},50);setInterval(()=>{const day=dailyChecklistKey();todayGoals(state,day);if(day!==displayedChecklistDay){displayedChecklistDay=day;restoreChecklist();if(['dashboard','checklist','streak','coins'].includes(view))render()}if(state.match&&!state.match.result&&!state.match.paused){const ended=settleMatch();if(view==='game'){if(ended)render();else{if($('#white-clock'))$('#white-clock').textContent=state.match.clock?clockDisplay(state.match.clock.w):'Untimed';if($('#black-clock'))$('#black-clock').textContent=state.match.clock?clockDisplay(state.match.clock.b):'Untimed'}}}flushTime();if($('#session-time')&&state.active)$('#session-time').textContent=duration(state.active.seconds);if($('#puzzle-time')&&state.active?.puzzle)$('#puzzle-time').textContent=relativeTime(state.active.puzzle.seconds)},1000);
+setInterval(()=>{void applyDailyRandomAppearance()},60000);
 setInterval(prepareLiveReview, 400);
 setInterval(() => {
   if (view !== 'games' || !reviewActivity) return;
@@ -2934,6 +2936,7 @@ if(state.match){
  }
 }
 restoreChecklist();
+void applyDailyRandomAppearance();
 render();
 openReleaseNotes(true);
 if(puzzles.status==='rejected')toast('Puzzles could not load. You can still play a bot. Reload to retry puzzles.');
@@ -3121,6 +3124,40 @@ function effectivePieceTheme() {
 function effectiveBoardTheme() {
   return Object.hasOwn(allowedThemes(boardThemes, FREE_BOARDS), boardTheme) ? boardTheme : 'green';
 }
+const pairedAppearancePresets=[
+  ['classic','classic','classic'],['green','green','classic'],['walnut','walnut','wood'],['sandstone','sandstone','tournament'],
+  ['blue','blue','classic'],['slate','slate','classic'],['forest','forest','classic'],['glass','blue','glass'],
+  ['marble','slate','marble'],['castle','castle','castle'],
+];
+function availableAppearancePairs(){
+ const boards=allowedThemes(boardThemes,FREE_BOARDS),pieces=allowedThemes(pieceThemes,FREE_PIECES),pairs=[];
+ for(const [id,board,piece] of pairedAppearancePresets)if(boards[board]&&pieces[piece])pairs.push({id,board,piece});
+ for(const [storeId,offer] of storeThemes)if(boards[offer.theme]&&pieces[offer.theme])pairs.push({id:'store:'+storeId,board:offer.theme,piece:offer.theme});
+ return [...new Map(pairs.map(pair=>[pair.id,pair])).values()];
+}
+function pickAppearancePair(){
+ const pairs=availableAppearancePairs();if(!pairs.length)return false;
+ let history=[];try{history=JSON.parse(localStorage.getItem('chess-appearance-cycle')||'[]')}catch{}
+ const available=pairs.filter(pair=>!history.includes(pair.id));
+ const pool=available.length?available:pairs.filter(pair=>!(pair.board===effectiveBoardTheme()&&pair.piece===effectivePieceTheme()));
+ const candidates=pool.length?pool:pairs;
+ const selected=candidates[Math.floor(Math.random()*candidates.length)];
+ history=available.length?[...history,selected.id]:[selected.id];
+ try{localStorage.setItem('chess-appearance-cycle',JSON.stringify(history.slice(-pairs.length)));localStorage.setItem('chess-board-theme',selected.board);localStorage.setItem('chess-piece-theme',selected.piece);localStorage.setItem('chess-appearance-pair-date',localDate())}catch{}
+ return selected;
+}
+async function applyRandomAppearancePair(){
+ const selected=pickAppearancePair();if(!selected)return false;
+ const request=++pieceThemeRequest;
+ try{await preloadPieces(selected.piece);if(request!==pieceThemeRequest)return false;boardTheme=selected.board;pieceTheme=selected.piece;updateSettingsPreview();applyLayoutMode();render();return true}
+ catch{toast('The piece set could not finish loading. Please try again.');return false}
+}
+async function applyDailyRandomAppearance(){
+ if(!randomAppearances)return false;
+ let appliedDate='';try{appliedDate=localStorage.getItem('chess-appearance-pair-date')||''}catch{}
+ if(appliedDate===localDate())return false;
+ return applyRandomAppearancePair();
+}
 function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('')}
 function victorySettingsHTML() {
   return `<fieldset class="settings-field" id="settings-victory-effects">
@@ -3208,6 +3245,10 @@ function openGameSettings(section){
    ['pieces', 'Pieces &amp; Board', `
      ${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}
      ${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}
+     <div class="random-appearance-row">
+       <label class="settings-toggle random-appearance-toggle"><input type="checkbox" id="settings-random-appearances" ${randomAppearances?'checked':''}> <span>Random board and piece sets<small>Keep matching themes together. A new owned set is picked when you turn this on and each new day.</small></span></label>
+       <button class="button secondary random-appearance-shuffle" type="button" id="settings-shuffle-appearance">Shuffle now</button>
+     </div>
      <div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div>
    `],
    ['victory', 'Winning Effects', `
@@ -3273,6 +3314,12 @@ function openGameSettings(section){
  $('#settings-bot-list').onchange=e=>{botListMode=Object.hasOwn(botListLabels,e.target.value)?e.target.value:'recommended';try{localStorage.setItem('chess-list-mode',botListMode)}catch{};if($('#game-level')&&$('#time-control'))refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,botListMode==='recommended');if($('#arena-white')&&$('#arena-control'))refreshArenaBotChoices(setupControl('arena-control','arena'));toast('Bot list updated.')};
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
+ $('#settings-random-appearances').onchange=async e=>{
+   randomAppearances=e.target.checked;
+   try{localStorage.setItem('chess-random-appearances',randomAppearances?'on':'off')}catch{}
+   if(randomAppearances)await applyRandomAppearancePair();
+ };
+ $('#settings-shuffle-appearance').onclick=()=>{void applyRandomAppearancePair()};
  const victoryPanel = $('#settings-victory-effects');
  if (victoryPanel) bindVictorySettings(victoryPanel);
  $('#settings-lesson-start').onchange=e=>{lessonStartMode=e.target.value==='practice'?'practice':'watch';try{localStorage.setItem('chess-lesson-start',lessonStartMode)}catch{}};
