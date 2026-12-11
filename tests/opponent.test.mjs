@@ -113,10 +113,15 @@ test('Stockfish opponents request their configured engine strengths', async()=>{
   }
 });
 
-test('the themed store bots return legal replies', () => {
+test('the themed store bots return legal replies', async () => {
   for (const level of [24, 25, 26, 27, 28, 29, 30, 31, 32]) {
     const board = new Chess();
     board.move('e4');
+    if (LEVELS[level]?.engine === 'stockfish') {
+      const result = await stockfishMove({id:level, fen:board.fen(), level, budget:100}, nativeWorker);
+      assert.ok(board.move(result.move));
+      continue;
+    }
     self.onmessage({data:{id:level, fen:board.fen(), level, budget:100}});
     assert.equal(reply.id, level);
     assert.equal(reply.error, undefined);
