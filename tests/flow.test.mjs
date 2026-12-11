@@ -278,7 +278,7 @@ export async function streakRewardFlow() {
   state = normalize(null);
   const now = new Date();
   const date = day => localDate(new Date(now.getFullYear(), now.getMonth() - 1, day));
-  for (let day = 4; day <= 17; day++) {
+  for (let day = 4; day <= 18; day++) {
     if (day !== 10) state.checks['daily:' + date(day)] = { puzzles: true };
   }
   const wallet = newWallet();
