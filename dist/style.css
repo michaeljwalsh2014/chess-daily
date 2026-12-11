@@ -1823,3 +1823,36 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
     bottom: auto;
   }
 }
+
+
+/* Mystery Elo plays on the enchanted, hidden chamber board. */
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault],
+[data-store-theme=mystery-vault] {
+  --bot-light:#cbb9e8;
+  --bot-dark:#39284f;
+}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .square{background:var(--bot-light)}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .square.dark{background:var(--bot-dark)}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .board{
+  position:relative;
+  isolation:isolate;
+  box-shadow:0 0 0 1px #a68bd366,0 8px 26px #2418322b,0 0 34px #8f72c433;
+}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .board::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 42% 32% at 18% 20%,#e9dcff29,transparent 75%),
+    radial-gradient(ellipse 48% 42% at 84% 74%,#72c9e91c,transparent 78%),
+    linear-gradient(135deg,#38214b12 25%,transparent 25%,transparent 50%,#38214b12 50%,#38214b12 75%,transparent 75%);
+  background-size:auto,auto,32px 32px;
+}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .coord{color:#f1e9ff}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .square.last{box-shadow:inset 0 0 0 3px #d2b66f}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .square.selected{box-shadow:inset 0 0 0 3px #a7e1f0}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .legal-dot{background:#dbccffad}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .square:has(.piece-img) .legal-dot{background:transparent;border-color:#dbccffad}
+:is(.game-board,.game-setup-preview)[data-bot-board=mystery-vault] .piece-img{filter:drop-shadow(0 2px 2px #140e22b8)}
