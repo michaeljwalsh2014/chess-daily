@@ -65,7 +65,8 @@ export function gamePerformance(samples) {
     const end = winChance(-after.score);
     const best = before.move;
     const bestCode = best ? best.from + best.to + (best.promotion || '') : before.bestCode;
-    const cpLoss = before.mate == null && after.mate == null
+    const cpLoss = before.mate == null && after.mate == null &&
+      Math.abs(before.score) < 100000 && Math.abs(after.score) < 100000
       ? Math.max(0, before.score + after.score) : 0;
     // A large position loss still matters when both win chances are near zero.
     const allowsMate = before.mate == null && after.mate != null && after.score > 0;
