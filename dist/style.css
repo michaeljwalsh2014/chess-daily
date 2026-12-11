@@ -1815,3 +1815,11 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
   body.computer-playing .primary-nav,
   body.computer-playing #section-nav { display: none; }
 }
+
+
+@media (max-width: 760px) {
+  body.computer-playing .site-feedback-button {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    bottom: auto;
+  }
+}
