@@ -3156,6 +3156,21 @@ function bindVictorySettings(panel) {
 function bindSettingsTabs(dialog, initialSection) {
  const tabs = [...dialog.querySelectorAll('[role="tab"]')];
  const panels = [...dialog.querySelectorAll('[role="tabpanel"]')];
+ function reveal(tab) {
+   const tabList = tab.closest('[role="tablist"]');
+   if (!tabList) return;
+   requestAnimationFrame(() => {
+     const listRect = tabList.getBoundingClientRect();
+     const tabRect = tab.getBoundingClientRect();
+     if (!listRect.width) return;
+     const centeredLeft = tabList.scrollLeft + tabRect.left - listRect.left + tabRect.width / 2 - tabList.clientWidth / 2;
+     const maxLeft = tabList.scrollWidth - tabList.clientWidth;
+     tabList.scrollTo({
+       left: Math.max(0, Math.min(centeredLeft, maxLeft)),
+       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+     });
+   });
+ }
  function select(tab) {
    tabs.forEach(button => {
      const selected = button === tab;
@@ -3166,6 +3181,7 @@ function bindSettingsTabs(dialog, initialSection) {
      panel.hidden = panel.id !== tab.getAttribute('aria-controls');
      if (panel.hidden) panel.querySelectorAll('details[open]').forEach(picker => { picker.open = false; });
    });
+   reveal(tab);
  }
  tabs.forEach((tab, index) => {
    tab.onclick = () => select(tab);
