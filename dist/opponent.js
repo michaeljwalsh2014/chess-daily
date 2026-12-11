@@ -37,7 +37,7 @@ self.onmessage = ({ data }) => {
       stockfishMove(data, undefined, result=>self.postMessage({id:data.id,...result,actualScore:-result.score,actualMate:result.mate==null?null:-result.mate,reviewVersion:3})).then(result => self.postMessage({ id: data.id, ...result, actualScore: -result.score, actualMate: result.mate == null ? null : -result.mate, reviewVersion: 3 })).catch(error => self.postMessage({ id: data.id, error: true, message: error.message }));
       return;
     }
-    if ([8, 38].includes(Number(data.level)) && shouldUseConversionSearch(data.fen)) {
+    if (Number(data.level) === 8 && shouldUseConversionSearch(data.fen)) {
       stockfishMove({...data,review:true}).then(result => self.postMessage({ id: data.id, ...result })).catch(error => self.postMessage({ id: data.id, error: true, message: error.message }));
       return;
     }
