@@ -794,7 +794,9 @@ function dailyRandomTheme(force=false) {
     const saved=JSON.parse(localStorage.getItem('chess-daily-random-theme')||'null');
     const boards=Object.keys(allowedThemes(boardThemes,FREE_BOARDS));
     const pieces=Object.keys(allowedThemes(pieceThemes,FREE_PIECES));
-    const combinations=boards.flatMap(board=>pieces.map(piece=>({board,pieces:piece,key:`${board}|${piece}`})));
+    const storeThemeKeys=new Set(storeThemes.map(([,offer])=>offer.theme));
+    const pairedBoard={classic:'classic',wood:'walnut',tournament:'green',glass:'blue',marble:'slate',castle:'sandstone'};
+    const combinations=pieces.flatMap(piece=>{const board=storeThemeKeys.has(piece)?piece:pairedBoard[piece];return board&&boards.includes(board)?[{board,pieces:piece,key:`${board}|${piece}`}]:[]});
     if(!combinations.length)return;
     if(!force&&saved?.date===date&&combinations.some(item=>item.board===saved.board&&item.pieces===saved.pieces)){dailyThemeChoice=saved;return}
     const disliked=new Set(dislikedThemePairs);
@@ -3303,7 +3305,7 @@ function openGameSettings(section){
  $('#settings-bot-list').onchange=e=>{botListMode=Object.hasOwn(botListLabels,e.target.value)?e.target.value:'recommended';try{localStorage.setItem('chess-list-mode',botListMode)}catch{};if($('#game-level')&&$('#time-control'))refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,botListMode==='recommended');if($('#arena-white')&&$('#arena-control'))refreshArenaBotChoices(setupControl('arena-control','arena'));toast('Bot list updated.')};
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
- $('#settings-random-themes').onchange=e=>{randomThemesEnabled=e.target.checked;try{localStorage.setItem('chess-random-themes',randomThemesEnabled?'on':'off')}catch{}if(randomThemesEnabled)dailyRandomTheme();else dailyThemeChoice=null;$('#settings-dislike-theme').disabled=!randomThemesEnabled;updateSettingsPreview();render()};
+ $('#settings-random-themes').onchange=e=>{randomThemesEnabled=e.target.checked;try{localStorage.setItem('chess-random-themes',randomThemesEnabled?'on':'off')}catch{}if(randomThemesEnabled)dailyRandomTheme();$('#settings-dislike-theme').disabled=!randomThemesEnabled;updateSettingsPreview();render()};
  $('#settings-dislike-theme').onclick=()=>{const board=effectiveBoardTheme(),pieces=effectivePieceTheme(),key=`${board}|${pieces}`;if(!dislikedThemePairs.includes(key)){dislikedThemePairs.push(key);try{localStorage.setItem('chess-disliked-theme-pairs',JSON.stringify(dislikedThemePairs))}catch{}}dailyThemeChoice=null;dailyRandomTheme(true);updateSettingsPreview();render();toast(effectiveBoardTheme()===board&&effectivePieceTheme()===pieces?'You’ve disliked every available combination; we’ll continue cycling them.':'We’ll skip that combination in future random picks.')};
  const victoryPanel = $('#settings-victory-effects');
  if (victoryPanel) bindVictorySettings(victoryPanel);
