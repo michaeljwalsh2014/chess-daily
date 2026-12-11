@@ -106,7 +106,7 @@ body[data-board-theme=forest] .square{background:#ebefdf}body[data-board-theme=f
 
 .settings-preview{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,192px);aspect-ratio:1;margin:0 auto 14px;border-radius:6px;overflow:hidden}.settings-preview .square{width:100%;height:100%}.settings-preview img{width:84%;height:84%;object-fit:contain}.settings-field .bot-picker{font-weight:400}#game-settings-dialog .bot-picker-list{max-height:min(220px,32dvh)}
 /* Settings choices expand in the dialog instead of clipping below it. */
-#game-settings-dialog{width:min(94vw,700px);max-height:min(92dvh,780px);overscroll-behavior:contain}
+#game-settings-dialog{width:min(94vw,700px);height:min(86dvh,780px);max-height:86dvh;overflow:hidden;overscroll-behavior:contain}
 #game-settings-dialog .bot-picker-list{position:static;max-height:none;overflow:visible;margin-top:6px;box-shadow:none}
 #game-settings-dialog .bot-picker-option{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px}
 .settings-piece-icon{width:36px;height:36px;object-fit:contain;flex:none}
@@ -1865,3 +1865,24 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
 .game-room .takeback-button:not(:disabled):active{background:#dce8c7}
 body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:50px}
 @media(max-width:760px){.layout-iphone .game-room>.game-toolbar .takeback-button{min-height:50px;padding-inline:14px;font-size:14px}}
+
+
+/* Keep the settings frame steady as categories change. */
+#game-settings-dialog > form{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+}
+#game-settings-dialog .settings-heading,
+#game-settings-dialog .settings-tabs,
+#game-settings-dialog form > .button{
+  flex:0 0 auto;
+}
+#game-settings-dialog .settings-panel[role="tabpanel"]:not([hidden]){
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
