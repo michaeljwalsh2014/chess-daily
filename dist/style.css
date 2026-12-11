@@ -1902,6 +1902,16 @@ body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:
 .settings-board-swatch[data-board-theme=walnut]{--swatch-light:#f0d9b5;--swatch-dark:#946344}
 .settings-board-swatch[data-board-theme=sandstone]{--swatch-light:#f7ebd1;--swatch-dark:#c18c5d}
 .settings-board-swatch[data-board-theme=forest]{--swatch-light:#ebefdf;--swatch-dark:#426953}
+.settings-board-swatch[data-board-theme=ghost-reef]{--swatch-light:#46515d;--swatch-dark:#171d26}
+.settings-board-swatch[data-board-theme=puffer-fort]{--swatch-light:#e6dcb8;--swatch-dark:#477971}
+.settings-board-swatch[data-board-theme=crab-reef]{--swatch-light:#f6dfb2;--swatch-dark:#a35342}
+.settings-board-swatch[data-board-theme=riptide]{--swatch-light:#c5e5e6;--swatch-dark:#446d91}
+.settings-board-swatch[data-board-theme=ink-cloud]{--swatch-light:#e8d8f5;--swatch-dark:#775597}
+.settings-board-swatch[data-board-theme=kelp-forest]{--swatch-light:#b6d5ad;--swatch-dark:#2b6253}
+.settings-board-swatch[data-board-theme=lantern-deep]{--swatch-light:#a3cad0;--swatch-dark:#234855}
+.settings-board-swatch[data-board-theme=storm-tide]{--swatch-light:#f4ead4;--swatch-dark:#397579}
+.settings-board-swatch[data-board-theme=dark-coral]{--swatch-light:#bca1bc;--swatch-dark:#462d54}
+.settings-board-swatch[data-board-theme=christmas]{--swatch-light:#f8edda;--swatch-dark:#3e7565}
 #game-settings-dialog .bot-picker-option:has(.settings-board-swatch){min-height:66px}
 .settings-piece-icon{width:48px;height:48px}
 .inline-check.settings-random-check{align-items:center;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
