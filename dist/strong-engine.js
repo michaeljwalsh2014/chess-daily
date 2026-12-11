@@ -88,11 +88,12 @@ export function stockfishMove(data, createWorker = createStockfishWorker, onProg
           if(!data.review&&[4,5,17].includes(Number(data.level))){const capture=freeMaterialCapture(chess,code);if(capture)code=capture.from+capture.to+(capture.promotion||'')}
           if (data.autoStrength != null && candidates.size) {
             const complete=[...rounds.entries()].sort((a,b)=>b[0]-a[0]).find(([,round])=>round.has(1)&&round.size>=Math.min(Math.max(2, Math.min(12, Number(data.autoCandidates) || 12)),chess.moves().length));
-            const pool=complete?complete[1]:candidates;
-            const best = pool.get(1);
-            if (best) {
-              const target = 380 * (1 - data.autoStrength) ** 1.5;
-              const choices = [...pool.values()].filter(c => c.depth === best.depth && best.score-c.score >= 0 && best.score-c.score <= 400);
+            const pool = data.fixedAuto ? complete?.[1] : complete?.[1] ?? candidates;
+            const best = pool?.get(1);
+            if (best && (!data.fixedAuto || mate == null && best.code === code)) {
+              const maxLoss = data.fixedAuto ? 30 + 105 * (1 - data.autoStrength) : 400;
+              const target = data.fixedAuto ? maxLoss * 0.65 : 380 * (1 - data.autoStrength) ** 1.5;
+              const choices = [...pool.values()].filter(c => c.depth === best.depth && best.score-c.score >= 0 && best.score-c.score <= maxLoss);
               choices.sort((a,b)=>Math.abs(best.score-a.score-target)-Math.abs(best.score-b.score-target));
               if (choices.length) code = choices[0].code;
               // A fresh game seed varies sound opening replies, without
