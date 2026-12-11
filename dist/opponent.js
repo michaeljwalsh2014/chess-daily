@@ -8,15 +8,19 @@ import { chooseMove } from './engine-core.js?v=20261209-santa-gift';
 import { SANTA_LEVEL } from './monthly-bot.js';
 
 function shouldUseConversionSearch(fen) {
-  const board = new Chess(fen).board().flat().filter(Boolean);
+  const chess = new Chess(fen);
+  const board = chess.board().flat().filter(Boolean);
   const pieces = { w: [], b: [] };
   for (const piece of board) pieces[piece.color].push(piece.type);
   const bareSide = ['w', 'b'].find(color => pieces[color].length === 1 && pieces[color][0] === 'k');
   if (!bareSide) return false;
-  const opponent = bareSide === 'w' ? 'b' : 'w';
-  const material = pieces[opponent].filter(type => type !== 'k');
+  const attacker = bareSide === 'w' ? 'b' : 'w';
+  if (chess.turn() !== attacker) return false;
+  const material = pieces[attacker].filter(type => type !== 'k');
+  const bishops = material.filter(type => type === 'b').length;
+  const knights = material.filter(type => type === 'n').length;
   return material.some(type => ['p', 'r', 'q'].includes(type)) ||
-    material.filter(type => ['b', 'n'].includes(type)).length >= 2;
+    bishops >= 2 || (bishops >= 1 && knights >= 1);
 }
 
 self.onmessage = ({ data }) => {
@@ -29,16 +33,16 @@ self.onmessage = ({ data }) => {
       self.postMessage({id:data.id,...opening});
       return;
     }
-    if ([8, 38].includes(Number(data.level)) && !data.review) {
-      autoMove({...data,fixedAuto:Number(data.level)===38}).then(result=>self.postMessage({id:data.id,...result})).catch(error=>self.postMessage({id:data.id,error:true,message:error.message}));
-      return;
-    }
     if (data.review) {
       stockfishMove(data, undefined, result=>self.postMessage({id:data.id,...result,actualScore:-result.score,actualMate:result.mate==null?null:-result.mate,reviewVersion:3})).then(result => self.postMessage({ id: data.id, ...result, actualScore: -result.score, actualMate: result.mate == null ? null : -result.mate, reviewVersion: 3 })).catch(error => self.postMessage({ id: data.id, error: true, message: error.message }));
       return;
     }
-    if (shouldUseConversionSearch(data.fen)) {
+    if ([8, 38].includes(Number(data.level)) && shouldUseConversionSearch(data.fen)) {
       stockfishMove({...data,review:true}).then(result => self.postMessage({ id: data.id, ...result })).catch(error => self.postMessage({ id: data.id, error: true, message: error.message }));
+      return;
+    }
+    if ([8, 38].includes(Number(data.level)) && !data.review) {
+      autoMove({...data,fixedAuto:Number(data.level)===38}).then(result=>self.postMessage({id:data.id,...result})).catch(error=>self.postMessage({id:data.id,error:true,message:error.message}));
       return;
     }
     if (([4, 5, 7].includes(Number(data.level)) || LEVELS[data.level]?.engine === 'stockfish') && data.chosenSan == null && data.chosen == null && data.chosenUci == null) {
