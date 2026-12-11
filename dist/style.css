@@ -1761,9 +1761,9 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
   z-index: 40;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-height: 50px;
-  padding: 0 18px;
+  padding: 0 15px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--white);
@@ -1773,11 +1773,11 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
 }
 body.board-home-active:not(.board-focus) .site-feedback-button { display: none; }
 .site-feedback-button:hover { border-color: var(--green); }
-.site-feedback-button span { color: var(--green); font-size: 19px; line-height: 1; }
+.site-feedback-button span { display: inline-grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; color: var(--green); }
+.site-feedback-button .feedback-envelope { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
 @media (max-width: 600px) {
-  .site-feedback-button { min-height: 46px; padding: 0 15px; font-size: 14px; }
-  .site-feedback-button span { font-size: 18px; }
+  .site-feedback-button { min-height: 46px; padding: 0 12px; font-size: 14px; }
 }
 
 /* Keep desktop setup previews inside the visible content area while live games
