@@ -1808,3 +1808,10 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
 #streak-reward-dialog::backdrop { background: #13271f80; }
 .streak-reward-celebration { font-size: 48px; margin-bottom: 10px; }
 #streak-reward-dialog .row { justify-content: flex-end; }
+
+
+@media (max-width: 760px) {
+  body.computer-playing .topbar,
+  body.computer-playing .primary-nav,
+  body.computer-playing #section-nav { display: none; }
+}
