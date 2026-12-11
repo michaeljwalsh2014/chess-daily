@@ -3157,6 +3157,7 @@ function bindSettingsTabs(dialog, initialSection) {
  const tabs = [...dialog.querySelectorAll('[role="tab"]')];
  const panels = [...dialog.querySelectorAll('[role="tabpanel"]')];
  function reveal(tab) {
+   if (typeof tab.closest !== 'function') return;
    const tabList = tab.closest('[role="tablist"]');
    if (!tabList) return;
    requestAnimationFrame(() => {
