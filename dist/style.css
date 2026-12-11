@@ -1971,3 +1971,5 @@ body.reviewing-game .review-room .review-performance {
 .review-elo { display: flex; gap: 5px; align-items: baseline; }
 .review-elo strong { font-size: 17px; font-variant-numeric: tabular-nums; }
 .review-elo span { font-size: 11px; color: var(--muted); }
+
+.review-header #complete-review { min-width: 0; margin-left: 0; }
