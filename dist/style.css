@@ -1887,3 +1887,28 @@ body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:
   overflow-y:auto;
   overscroll-behavior:contain;
 }
+
+/* Make the theme picker easier to scan and enlarge the live board preview. */
+.settings-preview-wrap{display:grid;justify-items:center;gap:8px;margin:12px 0 20px;padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+#game-settings-dialog .settings-preview{width:min(100%,230px);margin:0}
+.settings-preview-wrap p{margin:0;text-align:center}
+.settings-board-swatch{display:grid;grid-template-columns:repeat(2,1fr);width:44px;height:44px;flex:none;overflow:hidden;border-radius:6px}
+.settings-board-swatch i:nth-child(1),.settings-board-swatch i:nth-child(4){background:var(--swatch-light)}
+.settings-board-swatch i:nth-child(2),.settings-board-swatch i:nth-child(3){background:var(--swatch-dark)}
+.settings-board-swatch[data-board-theme=classic]{--swatch-light:#f0d9b5;--swatch-dark:#b58863}
+.settings-board-swatch[data-board-theme=green]{--swatch-light:#ebecd0;--swatch-dark:#779556}
+.settings-board-swatch[data-board-theme=blue]{--swatch-light:#e6eef5;--swatch-dark:#4b78a4}
+.settings-board-swatch[data-board-theme=slate]{--swatch-light:#e8e8e5;--swatch-dark:#68777a}
+.settings-board-swatch[data-board-theme=walnut]{--swatch-light:#f0d9b5;--swatch-dark:#946344}
+.settings-board-swatch[data-board-theme=sandstone]{--swatch-light:#f7ebd1;--swatch-dark:#c18c5d}
+.settings-board-swatch[data-board-theme=forest]{--swatch-light:#ebefdf;--swatch-dark:#426953}
+#game-settings-dialog .bot-picker-option:has(.settings-board-swatch){min-height:66px}
+.settings-piece-icon{width:48px;height:48px}
+.inline-check.settings-random-check{align-items:center;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.inline-check.settings-random-check input{width:28px;height:28px;min-height:0;flex:none;margin:0 3px 0 0}
+.inline-check.settings-random-check small{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.5}
+.settings-dislike-theme{width:100%;margin:-8px 0 10px}
+.settings-dislike-theme:disabled{cursor:not-allowed;opacity:.55}
+#game-settings-dialog .bot-picker-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px}
+#game-settings-dialog .bot-picker-option:has(.settings-board-swatch){min-height:68px}
+@media(max-width:560px){#game-settings-dialog .bot-picker-list{grid-template-columns:1fr}.settings-preview-wrap{padding:10px}}
