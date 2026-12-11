@@ -2364,19 +2364,14 @@ function reviewPerformance(g, rows) {
     const checked = samples[color].length;
     const total = sideCounts[color];
     const estimate = reviewMode() === 'quick' || checked >= total * 0.6 ? gamePerformance(samples[color]) : null;
-    const shortGame = rows.length < 20;
-    const label = shortGame && checked === total ? 'Too few moves for an estimate'
-      : estimate?.label ?? (checked === total ? 'Too few moves for an estimate' : 'Analyzing…');
-    const rating = estimate?.elo != null ? `<p><b>Estimated game Elo ${fmt(estimate.elo)}</b>${checked < total ? ' · preliminary' : ''}</p>` : '';
-    const details = estimate ? ` · ${estimate.blunders} blunder${estimate.blunders === 1 ? '' : 's'}, ${estimate.mistakes} mistake${estimate.mistakes === 1 ? '' : 's'}` : '';
-    const shortGameNote = shortGame && checked === total ? '<p>Play at least 10 moves to get a game estimate.</p>' : '';
-    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><strong>${label}</strong>${rating}<p>${checked} of ${total} moves analyzed${details}</p>${shortGameNote}</article>`;
+    const rating = rows.length >= 20 && estimate?.elo != null
+      ? `<strong>${fmt(estimate.elo)}</strong>${checked < total ? '<span>Preliminary</span>' : ''}`
+      : `<span>${checked === total ? 'Too few moves' : 'Analyzing…'}</span>`;
+    return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><div class="review-elo">${rating}</div></article>`;
   }).join('');
-  const checked = samples.w.length + samples.b.length;
-  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3 title="Estimated game Elo is based on Stockfish evaluations of the moves played. It is not an official rating.">How each side played</h3><span>${checked} of ${rows.length} moves analyzed</span></div><div class="review-performance-grid">${cards}</div><p class="fine muted">${reviewMode() === 'quick' ? 'Quick samples moves across the game. ' : ''}Chess Daily estimates game Elo from Stockfish evaluations. Estimates use the moves played across the game.</p></section>`;
+  return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>Estimated game Elo</span></div><div class="review-performance-grid">${cards}</div></section>`;
 }
-let reviewVisitGame;
-const reviewedMoves = new Set();
+
 function reviewGoalReady(game) {
   return game.kind !== 'power-up' && game.moves.length > 0 && reviewedMoves.size >= Math.min(3, game.moves.length);
 }
@@ -2522,7 +2517,7 @@ function updateReviewRewardStatus() {
     : details.plies <= 20 ? 'Games must be longer than 10 moves to earn coins.'
     : maxed ? 'You’ve claimed both review rewards today. You can still finish this review.'
     : rewardReady ? 'Review complete · 2 coins earned when you finish.'
-    : `${time}/30 active seconds · ${explored ? 'Review activity recorded' : 'Explore two positions or draw on the board'}`;
+    : `${time < 30 ? `${30 - time}s to review coins` : 'Time complete'}${explored ? '' : ' · Explore two positions or draw on the board'}`;
   if (status.textContent !== message) status.textContent = message;
   finish.disabled = activity.saving || !(reviewGoalReady(activity.game) || qualified);
   finish.title = rewardReady ? 'Finish this review to save your progress and claim 2 coins.' : 'Inspect three analyzed moves to finish. Review coins also need 30 active seconds and activity on two positions, or an arrow.';
