@@ -810,8 +810,6 @@ function dailyRandomTheme(force=false) {
   } catch { dailyThemeChoice=null; }
 }
 
-function selectBoardTheme
-
 function selectBoardTheme(theme) {
   if (!allowedThemes(boardThemes, FREE_BOARDS)[theme]) return;
   boardTheme = theme;
@@ -3115,7 +3113,7 @@ function effectiveBoardTheme() {
   if(randomThemesEnabled&&dailyThemeChoice?.board)return dailyThemeChoice.board;
   return Object.hasOwn(allowedThemes(boardThemes, FREE_BOARDS), boardTheme) ? boardTheme : 'green';
 }
-function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('');const pair=$('#settings-theme-label');if(pair)pair.textContent=`Today’s preview: ${boardThemes[effectiveBoardTheme()]} board · ${allowedThemes(pieceThemes,FREE_PIECES)[effectivePieceTheme()]||effectivePieceTheme()} pieces`}
+function updateSettingsPreview(){const preview=$('#settings-preview');if(!preview)return;const chess=new Chess();preview.innerHTML=[...'87654321'].flatMap(r=>[...'abcdefgh'].map(f=>{const sq=f+r,p=chess.get(sq);const image=p?`<img src="${pieceURL(effectivePieceTheme(),p.color,p.type)}" alt="">`:'';return `<span class="square ${chess.squareColor(sq)==='dark'?'dark':''}">${image}</span>`})).join('')}
 function victorySettingsHTML() {
   return `<fieldset class="settings-field" id="settings-victory-effects">
     <legend>Victory FX</legend>
@@ -3238,7 +3236,7 @@ function openGameSettings(section){
    ['pieces', 'Pieces &amp; Board', `
      ${settingsPicker('settings-pieces','Pieces',allowedThemes(pieceThemes,FREE_PIECES),effectivePieceTheme())}
      ${settingsPicker('settings-board','Board color',allowedThemes(boardThemes,FREE_BOARDS),effectiveBoardTheme())}
-     <div class="settings-preview-wrap"><div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div><p id="settings-theme-label" class="fine muted" aria-live="polite"></p></div>
+     <div class="settings-preview-wrap"><div class="settings-preview" id="settings-preview" role="img" aria-label="Preview of the selected board and pieces"></div></div>
      <label class="inline-check settings-random-check"><input type="checkbox" id="settings-random-themes" ${randomThemesEnabled?'checked':''}><span><b>Random boards and pieces</b><small>Choose a new owned board and piece set each day. They cycle through combinations before repeating.</small></span></label>
      <button class="button secondary settings-dislike-theme" id="settings-dislike-theme" type="button" ${randomThemesEnabled?'':'disabled'}>Dislike today’s board &amp; pieces</button>
    `],
