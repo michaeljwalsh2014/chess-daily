@@ -2,9 +2,9 @@ import {standardOpening} from './opening-book.js?v=20261209-dune-aurora-ironwood
 import {Chess} from './vendor/chess.js';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261211-mystery-elo';
-import { LEVELS } from './game-core.js?v=20261211-mystery-vault-pieces';
-import { stockfishMove } from './strong-engine.js?v=20261209-elite-duo';
-import { chooseMove } from './engine-core.js?v=20261209-santa-gift';
+import { LEVELS } from './game-core.js?v=20261211-bot-rebalance-v3';
+import { stockfishMove } from './strong-engine.js?v=20261211-bot-rebalance-v3';
+import { chooseMove } from './engine-core.js?v=20261211-bot-rebalance-v3';
 import { SANTA_LEVEL } from './monthly-bot.js';
 
 function shouldUseConversionSearch(fen) {
@@ -25,7 +25,7 @@ function shouldUseConversionSearch(fen) {
 
 self.onmessage = ({ data }) => {
   try {
-    const skipBook = [25, 26].includes(Number(data.level)) || (
+    const skipBook = [25, 26, 33].includes(Number(data.level)) || (
       Number(data.level) === SANTA_LEVEL && ['easier', 'harder'].includes(data.santaDifficulty)
     );
     const opening = skipBook ? null : standardOpening(data);

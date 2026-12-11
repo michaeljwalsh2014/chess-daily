@@ -1,4 +1,4 @@
-import { LEVELS } from './game-core.js?v=20261209-elite-duo';
+import { LEVELS } from './game-core.js?v=20261211-bot-rebalance-v3';
 import { Chess } from './vendor/chess.js';
 
 let ratingStockfishWorker = null, ratingStockfishReady = false;

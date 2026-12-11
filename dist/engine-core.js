@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261209-dune-aurora-ironwood';
+import { LEVELS } from './game-core.js?v=20261211-bot-rebalance-v3';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -274,10 +274,10 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
   if (level === 1) {
     pool = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 80).slice(0, 3);
   }
-  if (level === 9) {
+  if ([9, 33].includes(level)) {
     pool = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 180).slice(0, 8);
   }
-  let selected = level === 1 || level === 9 ? pool[Math.floor(Math.random() * pool.length)] : candidateRoots[0];
+  let selected = [1, 9, 33].includes(level) ? pool[Math.floor(Math.random() * pool.length)] : candidateRoots[0];
   // Big Fish occasionally overlooks a tactic after leaving its opening book.
   if (level === 3 && best.score < mateScore - 64) {
     const oversightChance = 0.25;
