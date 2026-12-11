@@ -340,7 +340,7 @@ function streakPeriod() {
       const date = new Date(year, month + streakOffset, index + 1);
       const key = localDate(date);
       return { label: index + 1, description: format(date, { month: 'long', day: 'numeric' }),
-        count: Number(practiced.has(key)), milestone: milestones.has(key), upcomingReward: !milestones.has(key) && key === localDate(target), redeemed: !practiced.has(key) && covered.has(key) && key < localDate(today), future: key > localDate(today) };
+        count: Number(practiced.has(key)), milestone: milestones.has(key) && key > localDate(today), upcomingReward: !milestones.has(key) && key === localDate(target), redeemed: !practiced.has(key) && covered.has(key) && key < localDate(today), future: key > localDate(today) };
     });
     return { title: format(start, { month: 'long', year: 'numeric' }), entries, leading: start.getDay(), latestOffset, nextReward };
   }
@@ -393,7 +393,7 @@ function streakPage() {
       ${daily ? `<div class="streak-weekdays" aria-hidden="true">${weekdays.map(day => `<span>${day}</span>`).join('')}</div>` : ''}
       <ul class="streak-entries ${daily ? 'streak-calendar' : ''}">
         ${entries.map(({ label, description, count, milestone, upcomingReward, redeemed, future }, index) => `<li class="${(count || redeemed) ? 'practiced' : ''} ${future ? 'future' : ''} ${milestone ? 'streak-milestone' : upcomingReward ? 'streak-target' : ''}" ${daily && index === 0 ? `style="grid-column-start:${leading + 1}"` : ''}>
-          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : upcomingReward ? ' ☆' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span><span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'covered by a streak redeem' : future ? 'upcoming' : 'no practice'}${milestone ? `, earned ${STREAK_REWARD} streak coins` : upcomingReward ? `, next ${STREAK_REWARD}-coin streak reward if you keep your streak` : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
+          ${daily ? `<span aria-hidden="true">${label}${milestone ? ' ★' : upcomingReward ? ' ☆' : count ? ' ✓' : redeemed ? ' ↻' : ''}</span>${redeemed ? '<span class="streak-day-status" aria-hidden="true">↻ Redeem used</span>' : ''}<span class="streak-sr">${description}, ${count ? 'practiced' : redeemed ? 'streak redeem used' : future ? 'upcoming' : 'no practice'}${milestone ? `, earned ${STREAK_REWARD} streak coins` : upcomingReward ? `, next ${STREAK_REWARD}-coin streak reward if you keep your streak` : ''}</span>` : `<strong>${label}</strong><span>${future ? 'Upcoming' : `${count} practice ${count === 1 ? 'day' : 'days'}`}</span>`}
         </li>`).join('')}
       </ul>
     </section>

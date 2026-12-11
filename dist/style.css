@@ -678,6 +678,8 @@ button.daily-streak:hover { border-color: var(--green); }
   opacity: 1;
 }
 .streak-calendar li.streak-target { border-style: dashed; }
+.streak-day-status { font-size: .75rem; line-height: 1.15; }
+.streak-calendar li:has(.streak-day-status) { min-height: 54px; }
 .streak-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .daily-goal-label { display: inline-flex; align-items: center; gap: .5rem; }
