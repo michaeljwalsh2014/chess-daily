@@ -1932,3 +1932,42 @@ body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:
 .board-home-heading-actions [data-site-feedback] { gap: 8px; padding: 6px 16px; }
 .board-home-heading-actions [data-site-feedback] span { flex-basis: 30px; width: 30px; height: 30px; }
 .board-home-heading-actions [data-site-feedback] .feedback-envelope { width: 30px; height: 30px; stroke-width: 2.1; }
+
+/* Keep the review controls and estimates visible on touch layouts. */
+body.reviewing-game .review-room > .review-header {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px 10px;
+}
+body.reviewing-game .review-header .button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  margin: 0;
+}
+.review-header #review-reward-status {
+  order: 5;
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+body:is(.layout-ipad,.layout-iphone).reviewing-game .review-room .review-performance {
+  display: block;
+  flex: none;
+}
+body.reviewing-game .review-room .review-performance {
+  padding: 5px 8px;
+}
+.review-performance-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.review-performance-heading { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+.review-elo { display: flex; gap: 5px; align-items: baseline; }
+.review-elo strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.review-elo span { font-size: 11px; color: var(--muted); }
