@@ -3156,6 +3156,7 @@ function bindVictorySettings(panel) {
 function bindSettingsTabs(dialog, initialSection) {
  const tabs = [...dialog.querySelectorAll('[role="tab"]')];
  const panels = [...dialog.querySelectorAll('[role="tabpanel"]')];
+ let scrollFrame = null;
  function reveal(tab) {
    if (typeof tab.closest !== 'function') return;
    const tabList = tab.closest('[role="tablist"]');
@@ -3166,10 +3167,28 @@ function bindSettingsTabs(dialog, initialSection) {
      if (!listRect.width) return;
      const centeredLeft = tabList.scrollLeft + tabRect.left - listRect.left + tabRect.width / 2 - tabList.clientWidth / 2;
      const maxLeft = tabList.scrollWidth - tabList.clientWidth;
-     tabList.scrollTo({
-       left: Math.max(0, Math.min(centeredLeft, maxLeft)),
-       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-     });
+     const targetLeft = Math.max(0, Math.min(centeredLeft, maxLeft));
+     if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
+     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+       tabList.scrollLeft = targetLeft;
+       scrollFrame = null;
+       return;
+     }
+     const startLeft = tabList.scrollLeft;
+     const distance = targetLeft - startLeft;
+     if (Math.abs(distance) < 1) return;
+     const startTime = performance.now();
+     const duration = 560;
+     const animate = now => {
+       const progress = Math.min(1, (now - startTime) / duration);
+       const eased = progress < 0.5
+         ? 4 * progress * progress * progress
+         : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+       tabList.scrollLeft = startLeft + distance * eased;
+       if (progress < 1) scrollFrame = requestAnimationFrame(animate);
+       else scrollFrame = null;
+     };
+     scrollFrame = requestAnimationFrame(animate);
    });
  }
  function select(tab) {
