@@ -1907,7 +1907,7 @@ body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:
 .inline-check.settings-random-check{align-items:center;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .inline-check.settings-random-check input{width:28px;height:28px;min-height:0;flex:none;margin:0 3px 0 0}
 .inline-check.settings-random-check small{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.5}
-.settings-dislike-theme{width:100%;margin:-8px 0 10px}
+.settings-dislike-theme{display:block;position:relative;clear:both;width:100%;margin:14px 0 18px}
 .settings-dislike-theme:disabled{cursor:not-allowed;opacity:.55}
 #game-settings-dialog .bot-picker-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px}
 #game-settings-dialog .bot-picker-option:has(.settings-board-swatch){min-height:68px}
