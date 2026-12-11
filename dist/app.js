@@ -7,7 +7,7 @@ import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261209-recommended-rotation';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261209-elite-badges';
-import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261207-beat-rapid';
+import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261211-redeem-streak-message';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
 import {materialSummary} from './material.js?v=20261115-material';
@@ -267,7 +267,15 @@ function completeDailyGoal(goal) {
   const undoHost = $('#daily-goal-undo');
   if (!undoHost) return;
   showGoalUndo(undoHost, day, goal);
-  if (milestone === 1) celebrateGoal(1, dailyStreak(state.checks).current);
+  if (milestone === 1) {
+    const now = new Date();
+    const wallet = readWallet();
+    const pending = pendingStreakRedeems(wallet, state.checks, now, state.streakRedemptions);
+    const covered = redeemedStreakDays(wallet, state.streakRedemptions);
+    const yesterday = localDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    const streak = dailyStreak(state.checks, now, [...covered, ...pending]);
+    celebrateGoal(1, streak.current, 0, { redeemUsed: covered.includes(yesterday) || pending.includes(yesterday) });
+  }
 }
 function showGoalUndo(host, day, goal) {
   const notice = document.createElement('div');

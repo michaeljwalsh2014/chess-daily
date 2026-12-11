@@ -78,7 +78,7 @@ export function undoGoal(state, day, currentDay, goal, now = Date.now()) {
 }
 
 let activeCelebration;
-export function celebrateGoal(count, streak, coins = 0) {
+export function celebrateGoal(count, streak, coins = 0, { redeemUsed = false } = {}) {
   activeCelebration?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'daily-celebration ' + (count === 5 ? 'daily-celebration-full' : 'daily-celebration-flame');
@@ -88,7 +88,7 @@ export function celebrateGoal(count, streak, coins = 0) {
   const title = document.createElement('strong');
   title.textContent = count === 5 ? 'Yay! All five goals complete!' : streak + '-day streak';
   const detail = document.createElement('span');
-  detail.textContent = count === 5 ? `+${coins} coins for completing all your goals!` : 'One goal complete';
+  detail.textContent = count === 5 ? `+${coins} coins for completing all your goals!` : redeemUsed ? 'Your streak redeem was used to protect your streak.' : 'One goal complete';
   card.append(title, detail);
   overlay.append(card);
   document.body.append(overlay);
