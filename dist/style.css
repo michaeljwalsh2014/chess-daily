@@ -1781,7 +1781,7 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
    give the board as much height as the control panel can support. */
 @media (min-width: 1100px) {
   body.layout-computer #content { padding-top: clamp(12px, 2vh, 24px); }
-  body.layout-computer .game-setup { align-items: center; }
+  body.layout-computer .game-setup { align-items: start; }
   body.layout-computer .game-setup-preview {
     width: min(100%, calc(100dvh - 350px));
   }
