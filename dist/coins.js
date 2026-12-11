@@ -31,6 +31,13 @@ export function awardReview(wallet, details) {
   return 2;
 }
 
+export function awardMysteryBotWin(wallet, date) {
+  if (wallet.entries.some(entry =>
+    entry.kind === 'mystery-bot-win' && entry.date === date)) return 0;
+  wallet.entries.push({ kind: 'mystery-bot-win', date, coins: 3 });
+  return 3;
+}
+
 function challengeRewardKind(round) {
   return round === 'rematch' ? 'challenge-rematch' : 'challenge';
 }
@@ -177,6 +184,13 @@ export function buyBot(wallet, { level, date }) {
 }
 
 export const STORE_UNLOCKS = {
+  mystery_elo: {
+    name: 'Mystery Elo',
+    description: 'A hidden-strength bot that matches your current playing level. Its strength stays fixed for the whole game. Your first win each day earns 3 coins.',
+    bot: true,
+    proOnly: false,
+    price: 10,
+  },
   haunted_reef: {
     name: 'Haunted Reef',
     description: 'Equip Ghostfin’s foggy board and haunted pieces in Settings.',

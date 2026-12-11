@@ -1,7 +1,7 @@
 import {standardOpening} from './opening-book.js?v=20261209-dune-aurora-ironwood';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
-import {autoMove} from './auto-engine.js?v=20261114-auto-bullet-variety';
-import { LEVELS } from './game-core.js?v=20261209-elite-duo';
+import {autoMove} from './auto-engine.js?v=20261211-mystery-elo';
+import { LEVELS } from './game-core.js?v=20261211-mystery-elo';
 import { stockfishMove } from './strong-engine.js?v=20261209-elite-duo';
 import { chooseMove } from './engine-core.js?v=20261209-santa-gift';
 import { SANTA_LEVEL } from './monthly-bot.js';
@@ -16,8 +16,8 @@ self.onmessage = ({ data }) => {
       self.postMessage({id:data.id,...opening});
       return;
     }
-    if (Number(data.level) === 8 && !data.review) {
-      autoMove(data).then(result=>self.postMessage({id:data.id,...result})).catch(error=>self.postMessage({id:data.id,error:true,message:error.message}));
+    if ([8, 38].includes(Number(data.level)) && !data.review) {
+      autoMove({...data,fixedAuto:Number(data.level)===38}).then(result=>self.postMessage({id:data.id,...result})).catch(error=>self.postMessage({id:data.id,error:true,message:error.message}));
       return;
     }
     if (data.review) {

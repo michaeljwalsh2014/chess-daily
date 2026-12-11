@@ -20,6 +20,10 @@ export function adaptAuto(previous, loss, autoAdvantage = 0) {
 export async function autoMove(data, run = stockfishMove) {
   const total = Math.max(5, Number(data.budget) || 1200);
   let adaptive = data.autoState || {strength:0.15,samples:0};
+  if (data.fixedAuto) {
+    const result = await run({...data,review:false,autoStrength:adaptive.strength,autoCandidates:total<200?3:total<700?5:12,budget:total});
+    return {...result,autoState:adaptive};
+  }
   const history = data.history || [];
   let spent = 0;
   if (history.length && total >= 500) {

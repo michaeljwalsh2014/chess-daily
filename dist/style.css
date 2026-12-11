@@ -1776,3 +1776,22 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
 @media (max-width: 600px) {
   .site-feedback-button { min-height: 42px; padding: 0 13px; font-size: 14px; }
 }
+
+/* Keep desktop setup previews inside the visible content area while live games
+   give the board as much height as the control panel can support. */
+@media (min-width: 1100px) {
+  body.layout-computer #content { padding-top: clamp(12px, 2vh, 24px); }
+  body.layout-computer .game-setup { align-items: center; }
+  body.layout-computer .game-setup-preview {
+    width: min(100%, calc(100dvh - 350px));
+  }
+  body.layout-computer .setup-board-heading {
+    max-width: min(100%, calc(100dvh - 350px));
+  }
+}
+@media (min-width: 761px) {
+  body.computer-playing:not(.layout-iphone) .game-board {
+    width: min(100%, 960px, calc(100dvh - 160px));
+    max-height: calc(100dvh - 160px);
+  }
+}
