@@ -2372,6 +2372,8 @@ function reviewPerformance(g, rows) {
   return `<section class="review-performance" aria-label="Game performance summary"><div class="review-performance-title"><h3>How each side played</h3><span>Estimated game Elo</span></div><div class="review-performance-grid">${cards}</div></section>`;
 }
 
+let reviewVisitGame;
+const reviewedMoves = new Set();
 function reviewGoalReady(game) {
   return game.kind !== 'power-up' && game.moves.length > 0 && reviewedMoves.size >= Math.min(3, game.moves.length);
 }
