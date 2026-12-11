@@ -1795,3 +1795,16 @@ body.dark-mode .site-feedback-button { background: #24352a; color: var(--ink); }
     max-height: calc(100dvh - 160px);
   }
 }
+
+#streak-reward-dialog {
+  width: min(440px, calc(100% - 32px));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 30px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 18px 60px #142b3138;
+}
+#streak-reward-dialog::backdrop { background: #13271f80; }
+.streak-reward-celebration { font-size: 48px; margin-bottom: 10px; }
+#streak-reward-dialog .row { justify-content: flex-end; }
