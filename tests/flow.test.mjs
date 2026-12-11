@@ -278,8 +278,12 @@ export async function streakRewardFlow() {
   state = normalize(null);
   const now = new Date();
   const date = day => localDate(new Date(now.getFullYear(), now.getMonth() - 1, day));
-  for (let day = 4; day <= 17; day++) state.checks['daily:' + date(day)] = { puzzles: true };
+  for (let day = 4; day <= 17; day++) {
+    if (day !== 10) state.checks['daily:' + date(day)] = { puzzles: true };
+  }
   const wallet = newWallet();
+  wallet.entries.push({ kind: 'streak-redeem-purchase', date: date(4), coins: -7 });
+  wallet.entries.push({ kind: 'streak-redeem-use', date: date(10), coins: 0 });
   readWallet = () => wallet;
   let saved;
   updateWallet = change => {
@@ -355,16 +359,18 @@ test('Progress still uses the saved Auto strength and falls back for unknown opp
 });
 
 
-test('the Streak page marks both reward dates and the Store offers a funded redeemer', async () => {
+test('the Streak page distinguishes redeemed days and keeps past rewards unmarked', async () => {
   const { page, store, saved, entries } = await streakRewardFlow();
   assert.equal(saved, 30);
   assert.match(page, /src="images[/]streak-redeem[.]svg" alt=""/);
   assert.match(page, /data-goto="store">Visit store/);
 
-  assert.deepEqual(entries.map(entry => [entry.date.slice(-2), entry.coins]), [['10', 15], ['17', 15]]);
+  assert.deepEqual(entries.map(entry => [entry.date.slice(-2), entry.coins]), [['11', 15], ['18', 15]]);
   assert.deepEqual([...page.matchAll(/streak-milestone"[^>]*>\s*<span aria-hidden="true">(\d+) ★/g)]
-    .map(match => match[1]), ['10', '17']);
-  assert.equal((page.match(/earned 15 streak coins/g) || []).length, 2);
+    .map(match => match[1]), []);
+  assert.equal((page.match(/earned 15 streak coins/g) || []).length, 0);
+  assert.match(page, /↻ Redeem used/);
+  assert.match(page, /November 10, streak redeem used/);
   assert.match(store, /data-buy-streak-redeem\s*>Buy for 7 coins/);
 });
 
