@@ -839,6 +839,7 @@ function dailyRandomTheme(force=false) {
 
 function matchingPieceThemeForBoard(theme){if(isStoreTheme(theme))return theme;return ({classic:'classic',green:'tournament',blue:'glass',slate:'marble',walnut:'wood',sandstone:'castle',forest:'wood'})[theme]||null}
 function matchingBoardThemeForPieces(theme){if(isStoreTheme(theme))return theme;return ({classic:'classic',tournament:'green',glass:'blue',marble:'slate',wood:'walnut',castle:'sandstone'})[theme]||null}
+try{const pairedPiece=matchingPieceThemeForBoard(boardTheme);if(pairedPiece&&allowedThemes(pieceThemes,FREE_PIECES)[pairedPiece]){pieceTheme=pairedPiece;localStorage.setItem('chess-piece-theme',pairedPiece)}}catch{}
 async function selectBoardTheme(theme) {
   if (!allowedThemes(boardThemes, FREE_BOARDS)[theme]) return;
   boardTheme = theme;
