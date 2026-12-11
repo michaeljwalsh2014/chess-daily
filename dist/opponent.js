@@ -1,4 +1,5 @@
 import {standardOpening} from './opening-book.js?v=20261209-dune-aurora-ironwood';
+import {Chess} from './vendor/chess.js';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261211-mystery-elo';
 import { LEVELS } from './game-core.js?v=20261211-mystery-elo';
@@ -22,6 +23,10 @@ self.onmessage = ({ data }) => {
     }
     if (data.review) {
       stockfishMove(data, undefined, result=>self.postMessage({id:data.id,...result,actualScore:-result.score,actualMate:result.mate==null?null:-result.mate,reviewVersion:3})).then(result => self.postMessage({ id: data.id, ...result, actualScore: -result.score, actualMate: result.mate == null ? null : -result.mate, reviewVersion: 3 })).catch(error => self.postMessage({ id: data.id, error: true, message: error.message }));
+      return;
+    }
+    if (shouldUseConversionSearch(data.fen)) {
+      stockfishMove({...data,review:true}).then(result => self.postMessage({ id: data.id, ...result })).catch(error => self.postMessage({ id: data.id, error: true, message: error.message }));
       return;
     }
     if (([4, 5, 7].includes(Number(data.level)) || LEVELS[data.level]?.engine === 'stockfish') && data.chosenSan == null && data.chosen == null && data.chosenUci == null) {
