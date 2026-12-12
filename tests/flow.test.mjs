@@ -163,12 +163,13 @@ export function practiceGoalFlow(puzzles) {
 export function storeOwnershipFlow(){
   const wallet=newWallet(),date=rewardDate();
   wallet.entries.push({kind:'streak',date,coins:100});
-  const read=readWallet,previousPlan=inviteMembership,previousTab=storeTab;
+  const read=readWallet,previousPlan=inviteMembership,previousTab=storeTab,previousTier=storeBotTier;
   readWallet=()=>wallet;
   inviteMembership=false;
   try {
     storeTab='bots';
-    const firstBots=storePage();
+    const allBotPages=()=>storeBotTiers.map(({id})=>{storeBotTier=id;return storePage()});
+    const firstBotPages=allBotPages(),firstBots=firstBotPages.join('');
     storeTab='extras';
     const firstExtras=storePage();
     const offered=lineup(date).offers.filter(([level])=>!FREE_BOTS.includes(level));
@@ -177,7 +178,7 @@ export function storeOwnershipFlow(){
     const boughtClock=buyUnlock(wallet,{id:'custom_clocks',date});
     const freeExtras=storePage(),botUsable=playableBot(level);
     storeTab='bots';
-    const freeBots=storePage();
+    const freeBots=allBotPages().join('');
     storeTab='boards';
     const freeBoards=storePage();
     const boughtFreeTheme=buyUnlock(wallet,{id:'storm-tide',date});
@@ -187,9 +188,9 @@ export function storeOwnershipFlow(){
     const proBoards=storePage(),themeUsable=allowedThemes(pieceThemes,FREE_PIECES)['ghost-reef'];
     storeTab='extras';
     const proExtras=storePage();
-    return {firstBots,firstExtras,freeBots,freeExtras,freeBoards,proBoards,proExtras,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable,boughtFreeTheme,freeThemeUsable};
+    return {firstBotPages,firstBots,firstExtras,freeBots,freeExtras,freeBoards,proBoards,proExtras,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable,boughtFreeTheme,freeThemeUsable};
   } finally {
-    readWallet=read;inviteMembership=previousPlan;storeTab=previousTab;
+    readWallet=read;inviteMembership=previousPlan;storeTab=previousTab;storeBotTier=previousTier;
   }
 }
 export function boardFocusFlow(){
@@ -521,6 +522,9 @@ test('full screen follows Home quick play and neither it nor move history can ab
 
 test('the Store removes purchased bots, clock unlocks, and themes without removing their access',()=>{
   const r=storeOwnershipFlow();
+  const offersByTier=r.firstBotPages.map(page=>[...page.matchAll(/data-buy-bot="(\d+)"/g)].map(match=>match[1]));
+  assert.equal(offersByTier.length,4);
+  assert.equal(offersByTier.filter(offers=>offers.includes(String(r.level))).length,1);
   assert.ok(r.boughtBot&&r.boughtClock&&r.boughtTheme);
   assert.match(r.firstBots,new RegExp('data-buy-bot="'+r.level+'"'));
   assert.doesNotMatch(r.freeBots,new RegExp('data-buy-bot="'+r.level+'"'));
