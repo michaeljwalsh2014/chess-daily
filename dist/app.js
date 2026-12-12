@@ -1031,6 +1031,7 @@ function showTrophyNotice(){
  dialog.classList.add('trophy-notice');
  dialog.style.cssText='border:1px solid #cad8bb;border-radius:20px;padding:30px;text-align:center;max-width:min(400px, calc(100% - 24px));box-shadow:0 15px 45px #0004';
  const icon=document.createElement('div'),heading=document.createElement('h2'),description=document.createElement('p');
+ heading.tabIndex=-1;heading.setAttribute('autofocus','');
  icon.innerHTML=trophyIllustration(trophy.art);heading.textContent=trophy.collection?'Collection complete!':'You earned a trophy!';description.textContent=trophy.name+' — '+trophy.description;
  const actions=document.createElement('div');
  actions.className='trophy-notice-actions';
