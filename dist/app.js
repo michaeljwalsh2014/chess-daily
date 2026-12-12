@@ -3384,7 +3384,6 @@ openReleaseNotes(true);
 if(puzzles.status==='rejected')toast('Puzzles could not load. You can still play a bot. Reload to retry puzzles.');
 
 document.addEventListener('pointerdown',e=>{
- if(e.button===2&&dragGesture){e.preventDefault();cancelPieceDrag();return}
  if(dragGesture||e.isPrimary===false||e.button!==0)return;
  const square=e.target.closest('.square[data-square]');
  handledTouchBoard=null;
@@ -3414,6 +3413,13 @@ document.addEventListener('pointerdown',e=>{
   hideDragSource(gesture);
  },()=>{});
 });
+// A second mouse button can emit mousedown without another pointerdown.
+document.addEventListener('mousedown',event=>{
+ if(event.button!==2||!dragGesture)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ cancelPieceDrag();
+},true);
 document.addEventListener('pointermove',e=>{
  const d=dragGesture;
  if(!d||d.pointer!==e.pointerId)return;
@@ -3429,7 +3435,11 @@ document.addEventListener('pointermove',e=>{
  e.preventDefault();
 },{passive:false});
 function cancelPieceDrag(){touchPress=null;clearDrag();gameSelection=null;selectedSquare=null;suppressBoardClick=true;setTimeout(()=>suppressBoardClick=false,0);if(view==='game'&&state.match){clearPremoves(state.match);save()}if(view==='game'&&!state.match&&$('#game-level'))updateGameSetupPreview($('#game-level').value);else render()}
-document.addEventListener('contextmenu',event=>{if(event.target.closest?.('.review-arrow-board')||computerAnnotationsEnabled()&&event.target.closest?.('[data-board-annotations]')){event.preventDefault();return}if(dragGesture||event.target.closest?.('.board')){event.preventDefault();cancelPieceDrag()}},true);
+document.addEventListener('contextmenu',event=>{
+ if(dragGesture){event.preventDefault();cancelPieceDrag();return}
+ if(event.target.closest?.('.review-arrow-board')||computerAnnotationsEnabled()&&event.target.closest?.('[data-board-annotations]')){event.preventDefault();return}
+ if(event.target.closest?.('.board')){event.preventDefault();cancelPieceDrag()}
+},true);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dragGesture){event.preventDefault();cancelPieceDrag()}});
 function hideDragSource(d){
  if(!d.ghost||!d.previewReady)return;
@@ -3499,6 +3509,10 @@ function dragDestination(d,event){
  return squareAt(x,y)||squareAt(event.clientX,event.clientY);
 }
 document.addEventListener('pointerup',e=>{
+ if(e.button!==0){
+  if(dragGesture?.pointer===e.pointerId){e.preventDefault();cancelPieceDrag()}
+  return;
+ }
  const press=e.pointerType==='touch'&&touchPress?.pointer===e.pointerId?touchPress:null;
  if(press)touchPress=null;
  const d=dragGesture?.pointer===e.pointerId?clearDrag():null;
