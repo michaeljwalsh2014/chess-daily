@@ -1,11 +1,12 @@
 {
   "date": "2026-12-12",
-  "revision": 3,
+  "revision": 4,
   "items": [
     "The Bot Tournament now runs up to five rounds. Earn coins for every win and keep them even if a later round ends your run.",
     "The illustrated Hourglass clock flips once a second. Custom time is available with Pro or a coin unlock.",
     "Meet Gambit Jack and Iron Shell in the Coin Store, each with a themed board and piece set.",
     "On iPad, Play Computer gives the board more room and puts the setup controls below it.",
-    "Play Computer shows whether the selected clock counts toward your daily Rapid win goal. Pick 10 minutes to play Rapid."
+    "Play Computer shows whether the selected clock counts toward your daily Rapid win goal. Pick 10 minutes to play Rapid.",
+    "Dune Scout plays stronger at 700 Elo. Aurora is now listed at 1250 and The Librarian at 1650."
   ]
 }

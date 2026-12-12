@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261212-gambit-jack-iron-shell';
+import { LEVELS } from './game-core.js?v=20261212-dune-calibration';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -291,10 +291,14 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
   if (level === 1) {
     pool = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 80).slice(0, 3);
   }
-  if ([9, 33].includes(level)) {
+  if (level === 9) {
     pool = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 180).slice(0, 8);
   }
-  let selected = [1, 9, 33].includes(level) ? pool[Math.floor(Math.random() * pool.length)] : candidateRoots[0];
+  let selected = [1, 9].includes(level) ? pool[Math.floor(Math.random() * pool.length)] : candidateRoots[0];
+  if (level === 33 && best.score < mateScore - 64 && seededFraction(seed, fen) < 0.50) {
+    const alternative = candidateRoots.find((root, index) => index > 0 && best.score - root.score <= 35);
+    if (alternative) selected = alternative;
+  }
   // Big Fish occasionally overlooks a tactic after leaving its opening book.
   if (level === 3 && best.score < mateScore - 64) {
     const oversightChance = 0.25;
@@ -309,14 +313,14 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     const nearBest = candidateRoots.filter(root => candidateRoots[0].score - root.score <= (easier ? 110 : 35)).slice(0, easier ? 4 : 2);
     if (nearBest.length > 1) selected = nearBest[Math.floor(seededFraction(seed, fen) * nearBest.length)];
   }
-  if (variety && level !== 3 && historyMoves.length < 16) {
+  if (variety && level !== 3 && level !== 33 && historyMoves.length < 16) {
     const tolerance = ({ 1: 120, 2: 35, 3: 70, 4: 45, 5: 30, 6: 20, 7: 20, 9: 180, 10: 45 })[level] || 50;
     const openingChoices = candidateRoots.filter(root => candidateRoots[0].score - root.score <= tolerance).slice(0, 5);
     if (openingChoices.length > 1) {
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
   }
-  if ([25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 39, 40].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
+  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
     const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
     const likesMove = {
       25: root => root.san.includes('x') || /^R[a-h]/.test(root.san),
@@ -326,7 +330,6 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       29: root => /[x+]/.test(root.san),
       31: root => /[+#]/.test(root.san),
       32: root => /^[QR].*x/.test(root.san),
-      33: root => /^[abgh][3-6]$/.test(root.san),
       34: root => historyMoves.length < 20 && /^[NB]/.test(root.san),
       35: root => /^R/.test(root.san),
       39: root => root.san.endsWith('+'),

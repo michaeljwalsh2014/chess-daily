@@ -1,5 +1,5 @@
 import {Chess} from './vendor/chess.js';
-import {stockfishMove} from './strong-engine.js?v=20261211-mystery-tactics';
+import {stockfishMove} from './strong-engine.js?v=20261212-dune-calibration';
 
 export function adaptAuto(previous, loss, autoAdvantage = 0) {
   const strength = Math.max(0, Math.min(1, Number(previous?.strength ?? 0.15)));
