@@ -58,8 +58,6 @@ export function gamePerformance(samples) {
   const winChance = score => (1 + Math.tanh(score / 350)) / 2;
   let totalLoss = 0;
   let ratingMoves = 0;
-  let estimatedCentipawnLoss = 0;
-  let estimatedMoves = 0;
   let mistakes = 0;
   let blunders = 0;
   for (const {before, after, played} of samples) {
@@ -70,10 +68,6 @@ export function gamePerformance(samples) {
     const cpLoss = before.mate == null && after.mate == null
       && Math.abs(before.score) < 10000 && Math.abs(after.score) < 10000
       ? Math.max(0, before.score + after.score) : 0;
-    if (before.mate == null && after.mate == null && Math.abs(before.score) < 10000 && Math.abs(after.score) < 10000) {
-      estimatedCentipawnLoss += bestCode === played ? 0 : Math.min(cpLoss, 400);
-      estimatedMoves++;
-    }
     // A large position loss still matters when both win chances are near zero.
     const allowsMate = before.mate == null && after.mate != null && after.score > 0;
     const loss = bestCode === played ? 0 : Math.max(
@@ -93,7 +87,7 @@ export function gamePerformance(samples) {
   // include every analyzed move so long, one-sided games still get an estimate.
   const movesUsed = ratingMoves >= 8 ? ratingMoves : samples.length;
   const mean = totalLoss / movesUsed;
-  const elo = estimatedMoves < 5 ? null : Math.max(400, Math.min(2600, Math.round((2600 - 250 * Math.sqrt(estimatedCentipawnLoss / estimatedMoves)) / 100) * 100));
+  const elo = Math.max(400, Math.min(2600, Math.round((2600 - 4800 * Math.sqrt(mean)) / 100) * 100));
   const label = mean <= 0.015 ? 'Very precise' : mean <= 0.05 ? 'Solid game'
     : mean < 0.10 ? 'Some inaccuracies' : 'Several costly moves';
   return {elo, label, mistakes, blunders, ratingMoves: movesUsed};
