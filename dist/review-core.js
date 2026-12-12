@@ -76,7 +76,7 @@ export function gamePerformance(samples) {
     // Routine moves in a decided position should not dilute earlier mistakes.
     // A move that gives away a decisive advantage still counts.
     if ((start > 0.05 && start < 0.95) || loss >= 0.1) {
-      totalLoss += loss;
+      totalLoss += bestCode === played ? 0 : Math.max(0, start - end);
       ratingMoves++;
     }
     if (loss >= 0.25) blunders++;
