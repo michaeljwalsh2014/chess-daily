@@ -1123,10 +1123,10 @@ function trophiesPage() {
   <header class="trophy-room-header">${trophyIllustration('collection')}<div><div class="eyebrow">YOUR NEXT CHALLENGE</div><h1>Trophies</h1><p>Earn trophies with new wins, puzzle solves, and reviews. Finished trophies leave this list.</p><strong>${total-remaining} of ${total} earned</strong></div></header>
   ${collections.map(([id,collection])=>{
    const open=collection.trophies.filter(t=>!trophyIsEarned(id,t,wallet));
-   const claimed=wallet.entries.some(e=>e.kind==='trophy-collection'&&e.id===id);
+   const claimed=wallet.entries.find(e=>e.kind==='trophy-collection'&&e.id===id);
    const reward=collection.reward+(hasPlan()?3:0);
    if(!open.length&&claimed)return '';
-   return `<section class="trophy-collection"><div class="trophy-collection-heading"><h2>${collection.name}</h2><p>${collection.trophies.length-open.length}/${collection.trophies.length} earned · ${claimed?'Coin reward already claimed':reward+' coins for completing the collection'}</p></div>
+   return `<section class="trophy-collection"><div class="trophy-collection-heading"><h2>${collection.name}</h2><p>${collection.trophies.length-open.length}/${collection.trophies.length} earned · ${claimed ? `${Number.isFinite(claimed.coins) ? fmt(claimed.coins)+' coins' : 'Coin reward'} claimed previously` : reward+' coins for completing the collection'}</p></div>
    ${open.length?`<div class="trophy-grid">${open.map(trophy=>`<article class="panel trophy-card">${trophyIllustration(trophy.art)}<h3>${trophy.name}</h3><p>${trophy.description}</p><div class="trophy-actions">${trophy.action==='bots'?[2,3,4].filter(level=>!trophyWonBot(wallet,level)).map(level=>`<button class="button secondary" data-trophy-action="bot:${level}">Play ${LEVELS[level].name}</button>`).join(''):`<button class="button secondary" data-trophy-action="${trophy.action}">Start</button>`}</div></article>`).join('')}</div>`:`<button class="button primary" data-collection-claim="${id}">Claim ${reward} coins</button>`}
    </section>`;
   }).join('')}
