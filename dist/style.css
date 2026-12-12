@@ -1980,3 +1980,13 @@ body.reviewing-game .review-room .review-performance {
     max-height: calc(100dvh - 112px);
   }
 }
+
+@media (max-width: 1100px) {
+  body:is(.layout-ipad,.layout-iphone) .game-room .premove-button {
+    min-height: 50px;
+    padding: 10px 16px;
+    max-width: 100%;
+    white-space: normal;
+    touch-action: manipulation;
+  }
+}
