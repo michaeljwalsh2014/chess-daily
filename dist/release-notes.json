@@ -1,10 +1,11 @@
 {
   "date": "2026-12-11",
-  "revision": 7,
+  "revision": 8,
   "items": [
     "Your streak reward celebrates each week with a trumpet, 15 coins, and a shortcut to the Store.",
     "Store and Your Plan are together under the new Buy tab.",
     "Dune Scout is now tuned to about 700 Elo, and The Librarian has stronger 1,850-Elo Stockfish play.",
-    "The Home Feedback button now has a larger, clearly visible envelope icon without growing wider."
+    "The Home Feedback button now has a larger, clearly visible envelope icon without growing wider.",
+    "On iPhone, Start game sits above the time and opponent pickers in a smaller setup card."
   ]
 }

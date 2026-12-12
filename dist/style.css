@@ -1990,3 +1990,11 @@ body.reviewing-game .review-room .review-performance {
     touch-action: manipulation;
   }
 }
+
+/* Keep the board and the essential setup controls close together on iPhone. */
+body.layout-iphone .game-setup .setup-board-heading { margin-bottom: 6px; }
+body.layout-iphone .game-setup .game-setup-preview { margin-bottom: 0; }
+body.layout-iphone .game-setup > .quick-game-panel { margin-top: 0; padding: 12px; }
+body.layout-iphone .quick-game-panel :is(.game-setup-title, .quick-times, .setup-more) { display: none; }
+body.layout-iphone .quick-game-panel #start-game { min-height: 44px; margin-bottom: 10px; font-size: 16px; }
+body.layout-iphone .quick-game-panel .form-grid { gap: 8px; margin: 0; }
