@@ -1998,3 +1998,7 @@ body.layout-iphone .game-setup > .quick-game-panel { margin-top: 0; padding: 12p
 body.layout-iphone .quick-game-panel :is(.game-setup-title, .quick-times, .setup-more) { display: none; }
 body.layout-iphone .quick-game-panel #start-game { min-height: 44px; margin-bottom: 10px; font-size: 16px; }
 body.layout-iphone .quick-game-panel .form-grid { gap: 8px; margin: 0; }
+
+/* Keep the computer setup focused on starting a game. */
+body.layout-computer .game-setup .setup-more,
+body.layout-computer .game-setup > .coach-note { display: none; }
