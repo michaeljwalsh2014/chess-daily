@@ -2002,3 +2002,20 @@ body.layout-iphone .quick-game-panel .form-grid { gap: 8px; margin: 0; }
 /* Keep the computer setup focused on starting a game. */
 body.layout-computer .game-setup .setup-more,
 body.layout-computer .game-setup > .coach-note { display: none; }
+
+/* Trophy Room */
+.trophy-room { max-width: 1120px; }
+.trophy-room-header { display: flex; align-items: center; gap: clamp(12px, 4vw, 32px); margin-bottom: 24px; }
+.trophy-room-header h1 { margin: 4px 0 8px; }
+.trophy-room-header p { margin: 0 0 8px; }
+.trophy-illustration { display: block; width: min(30vw, 108px); height: auto; aspect-ratio: 1; flex: 0 0 auto; margin-inline: auto; }
+.trophy-room-header .trophy-illustration { margin: 0; }
+.trophy-collection { padding: 18px 0 22px; border-top: 1px solid var(--line, #5b7667); }
+.trophy-collection-heading h2 { margin: 0 0 4px; }
+.trophy-collection-heading p { margin: 0 0 14px; }
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.trophy-card { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; padding: 16px; }
+.trophy-card h3, .trophy-card p { margin: 0; }
+.trophy-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.trophy-all-done { padding: 16px; }
+.trophy-notice .trophy-illustration { width: 132px; }

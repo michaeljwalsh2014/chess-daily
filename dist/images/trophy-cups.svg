@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="metal-auto" x2="100%" y2="68%"><stop stop-color="#34517c"/><stop offset=".3" stop-color="#68b9d8"/><stop offset=".44" stop-color="#ceedff"/><stop offset=".65" stop-color="#68b9d8"/><stop offset="1" stop-color="#34517c"/></linearGradient><radialGradient id="halo-auto"><stop stop-color="#34517c"/><stop offset="1" stop-color="#161f48"/></radialGradient>
+<linearGradient id="metal-puzzle" x2="100%" y2="68%"><stop stop-color="#176753"/><stop offset=".3" stop-color="#6ee2a0"/><stop offset=".44" stop-color="#d5ffdc"/><stop offset=".65" stop-color="#6ee2a0"/><stop offset="1" stop-color="#176753"/></linearGradient><radialGradient id="halo-puzzle"><stop stop-color="#176753"/><stop offset="1" stop-color="#142f33"/></radialGradient>
+<linearGradient id="metal-review" x2="100%" y2="68%"><stop stop-color="#97544b"/><stop offset=".3" stop-color="#f6ac62"/><stop offset=".44" stop-color="#ffe5ba"/><stop offset=".65" stop-color="#f6ac62"/><stop offset="1" stop-color="#97544b"/></linearGradient><radialGradient id="halo-review"><stop stop-color="#97544b"/><stop offset="1" stop-color="#421d39"/></radialGradient>
+<linearGradient id="metal-bots" x2="100%" y2="68%"><stop stop-color="#a74839"/><stop offset=".3" stop-color="#e89a4a"/><stop offset=".44" stop-color="#ffe6a0"/><stop offset=".65" stop-color="#e89a4a"/><stop offset="1" stop-color="#a74839"/></linearGradient><radialGradient id="halo-bots"><stop stop-color="#a74839"/><stop offset="1" stop-color="#3a2432"/></radialGradient>
+<linearGradient id="metal-five" x2="100%" y2="68%"><stop stop-color="#b43954"/><stop offset=".3" stop-color="#ff8660"/><stop offset=".44" stop-color="#ffe3bb"/><stop offset=".65" stop-color="#ff8660"/><stop offset="1" stop-color="#b43954"/></linearGradient><radialGradient id="halo-five"><stop stop-color="#b43954"/><stop offset="1" stop-color="#461943"/></radialGradient>
+<linearGradient id="metal-rook" x2="100%" y2="68%"><stop stop-color="#4b6793"/><stop offset=".3" stop-color="#b3c9de"/><stop offset=".44" stop-color="#ecf7fa"/><stop offset=".65" stop-color="#b3c9de"/><stop offset="1" stop-color="#4b6793"/></linearGradient><radialGradient id="halo-rook"><stop stop-color="#4b6793"/><stop offset="1" stop-color="#202748"/></radialGradient>
+<linearGradient id="metal-fork" x2="100%" y2="68%"><stop stop-color="#197b8c"/><stop offset=".3" stop-color="#6fded2"/><stop offset=".44" stop-color="#cffff8"/><stop offset=".65" stop-color="#6fded2"/><stop offset="1" stop-color="#197b8c"/></linearGradient><radialGradient id="halo-fork"><stop stop-color="#197b8c"/><stop offset="1" stop-color="#123345"/></radialGradient>
+<linearGradient id="metal-pin" x2="100%" y2="68%"><stop stop-color="#6941ae"/><stop offset=".3" stop-color="#c78af5"/><stop offset=".44" stop-color="#f0d1ff"/><stop offset=".65" stop-color="#c78af5"/><stop offset="1" stop-color="#6941ae"/></linearGradient><radialGradient id="halo-pin"><stop stop-color="#6941ae"/><stop offset="1" stop-color="#2d2051"/></radialGradient>
+<linearGradient id="metal-mate" x2="100%" y2="68%"><stop stop-color="#a77737"/><stop offset=".3" stop-color="#ffd05c"/><stop offset=".44" stop-color="#fff6ae"/><stop offset=".65" stop-color="#ffd05c"/><stop offset="1" stop-color="#a77737"/></linearGradient><radialGradient id="halo-mate"><stop stop-color="#a77737"/><stop offset="1" stop-color="#3a2746"/></radialGradient>
+<linearGradient id="metal-queen" x2="100%" y2="68%"><stop stop-color="#8e3876"/><stop offset=".3" stop-color="#eb86bd"/><stop offset=".44" stop-color="#ffdbef"/><stop offset=".65" stop-color="#eb86bd"/><stop offset="1" stop-color="#8e3876"/></linearGradient><radialGradient id="halo-queen"><stop stop-color="#8e3876"/><stop offset="1" stop-color="#401d51"/></radialGradient>
+<linearGradient id="metal-pawn" x2="100%" y2="68%"><stop stop-color="#3d7b43"/><stop offset=".3" stop-color="#a3d961"/><stop offset=".44" stop-color="#e7ffc2"/><stop offset=".65" stop-color="#a3d961"/><stop offset="1" stop-color="#3d7b43"/></linearGradient><radialGradient id="halo-pawn"><stop stop-color="#3d7b43"/><stop offset="1" stop-color="#213545"/></radialGradient>
+<linearGradient id="metal-rookpawn" x2="100%" y2="68%"><stop stop-color="#4150a1"/><stop offset=".3" stop-color="#8da9ff"/><stop offset=".44" stop-color="#d6e9ff"/><stop offset=".65" stop-color="#8da9ff"/><stop offset="1" stop-color="#4150a1"/></linearGradient><radialGradient id="halo-rookpawn"><stop stop-color="#4150a1"/><stop offset="1" stop-color="#21254a"/></radialGradient>
+<linearGradient id="metal-collection" x2="100%" y2="68%"><stop stop-color="#a76432"/><stop offset=".3" stop-color="#f8be53"/><stop offset=".44" stop-color="#fff2b3"/><stop offset=".65" stop-color="#f8be53"/><stop offset="1" stop-color="#a76432"/></linearGradient><radialGradient id="halo-collection"><stop stop-color="#a76432"/><stop offset="1" stop-color="#2d2948"/></radialGradient>
+</defs>
+<symbol id="auto" viewBox="0 0 160 160">
+ <path d="M80 9l51 20 10 53-24 49-37 16-37-16-24-49 10-53z" fill="url(#halo-auto)" stroke="#68b9d8" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#ceedff" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#ceedff" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 54H33q-5 22 23 27m53-27h18q5 22-23 27" fill="none" stroke="#68b9d8" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-auto)" stroke="#161f48" stroke-width="2"/>
+ <path d="M47 42h66l-4 30-16 22H67L51 72z" fill="url(#metal-auto)" stroke="#ceedff" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 54l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z" fill="#34517c" stroke="#ceedff" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-auto)" stroke="#ceedff" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#ceedff" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="puzzle" viewBox="0 0 160 160">
+ <path d="M80 10l54 30v67l-54 39-54-39V40z" fill="url(#halo-puzzle)" stroke="#6ee2a0" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#d5ffdc" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#d5ffdc" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 52 32 47l2 23 25 15m50-33 19-5-2 23-25 15" fill="none" stroke="#6ee2a0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-puzzle)" stroke="#142f33" stroke-width="2"/>
+ <path d="M47 46q33-15 66 0L105 76q-6 12-25 20-19-8-25-20z" fill="url(#metal-puzzle)" stroke="#d5ffdc" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 53l12 15-12 14-12-14z" fill="#176753" stroke="#d5ffdc" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-puzzle)" stroke="#d5ffdc" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#d5ffdc" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="review" viewBox="0 0 160 160">
+ <path d="M80 8q68 0 68 71t-68 72Q12 151 12 79T80 8z" fill="url(#halo-review)" stroke="#f6ac62" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#ffe5ba" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#ffe5ba" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M52 54q-25-15-17 14 3 8 26 16m47-30q25-15 17 14-3 8-26 16" fill="none" stroke="#f6ac62" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-review)" stroke="#421d39" stroke-width="2"/>
+ <path d="M44 47h72l-11 31-25 18-25-18z" fill="url(#metal-review)" stroke="#ffe5ba" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M71 70q9-9 18 0-9 9-18 0z" fill="#97544b" stroke="#ffe5ba" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-review)" stroke="#ffe5ba" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#ffe5ba" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="bots" viewBox="0 0 160 160">
+ <path d="M80 9l51 20 10 53-24 49-37 16-37-16-24-49 10-53z" fill="url(#halo-bots)" stroke="#e89a4a" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#ffe6a0" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#ffe6a0" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 54H33q-5 22 23 27m53-27h18q5 22-23 27" fill="none" stroke="#e89a4a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-bots)" stroke="#3a2432" stroke-width="2"/>
+ <path d="M46 36h68l-7 37-9 14-18 10-18-10-9-14z" fill="url(#metal-bots)" stroke="#ffe6a0" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M71 61l9 5 9-5-4 13-5 4-5-4z" fill="#a74839" stroke="#ffe6a0" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-bots)" stroke="#ffe6a0" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#ffe6a0" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="five" viewBox="0 0 160 160">
+ <path d="M80 10l54 30v67l-54 39-54-39V40z" fill="url(#halo-five)" stroke="#ff8660" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#ffe3bb" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#ffe3bb" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 52 32 47l2 23 25 15m50-33 19-5-2 23-25 15" fill="none" stroke="#ff8660" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-five)" stroke="#461943" stroke-width="2"/>
+ <path d="M43 48q22 7 37-12 15 19 37 12l-12 33-25 15-25-15z" fill="url(#metal-five)" stroke="#ffe3bb" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 54l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z" fill="#b43954" stroke="#ffe3bb" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-five)" stroke="#ffe3bb" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#ffe3bb" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="rook" viewBox="0 0 160 160">
+ <path d="M80 8q68 0 68 71t-68 72Q12 151 12 79T80 8z" fill="url(#halo-rook)" stroke="#b3c9de" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#ecf7fa" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#ecf7fa" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M52 54q-25-15-17 14 3 8 26 16m47-30q25-15 17 14-3 8-26 16" fill="none" stroke="#b3c9de" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-rook)" stroke="#202748" stroke-width="2"/>
+ <path d="M44 40h16v7h12v-7h16v7h12v-7h16l-8 39-18 18H70L52 79z" fill="url(#metal-rook)" stroke="#ecf7fa" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 53l12 15-12 14-12-14z" fill="#4b6793" stroke="#ecf7fa" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-rook)" stroke="#ecf7fa" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#ecf7fa" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="fork" viewBox="0 0 160 160">
+ <path d="M80 9l51 20 10 53-24 49-37 16-37-16-24-49 10-53z" fill="url(#halo-fork)" stroke="#6fded2" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#cffff8" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#cffff8" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 54H33q-5 22 23 27m53-27h18q5 22-23 27" fill="none" stroke="#6fded2" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-fork)" stroke="#123345" stroke-width="2"/>
+ <path d="M42 42h76l-13 30-17 10v14H72V82L55 72z" fill="url(#metal-fork)" stroke="#cffff8" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M71 70q9-9 18 0-9 9-18 0z" fill="#197b8c" stroke="#cffff8" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-fork)" stroke="#cffff8" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#cffff8" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="pin" viewBox="0 0 160 160">
+ <path d="M80 10l54 30v67l-54 39-54-39V40z" fill="url(#halo-pin)" stroke="#c78af5" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#f0d1ff" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#f0d1ff" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 52 32 47l2 23 25 15m50-33 19-5-2 23-25 15" fill="none" stroke="#c78af5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-pin)" stroke="#2d2051" stroke-width="2"/>
+ <path d="M48 37h64l-2 27-10 21-20 14-20-14-10-21z" fill="url(#metal-pin)" stroke="#f0d1ff" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M71 61l9 5 9-5-4 13-5 4-5-4z" fill="#6941ae" stroke="#f0d1ff" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-pin)" stroke="#f0d1ff" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#f0d1ff" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="mate" viewBox="0 0 160 160">
+ <path d="M80 8q68 0 68 71t-68 72Q12 151 12 79T80 8z" fill="url(#halo-mate)" stroke="#ffd05c" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#fff6ae" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#fff6ae" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M52 54q-25-15-17 14 3 8 26 16m47-30q25-15 17 14-3 8-26 16" fill="none" stroke="#ffd05c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-mate)" stroke="#3a2746" stroke-width="2"/>
+ <path d="M44 45l9-9 27 10 27-10 9 9-13 33-23 19-23-19z" fill="url(#metal-mate)" stroke="#fff6ae" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 54l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z" fill="#a77737" stroke="#fff6ae" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-mate)" stroke="#fff6ae" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#fff6ae" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="queen" viewBox="0 0 160 160">
+ <path d="M80 9l51 20 10 53-24 49-37 16-37-16-24-49 10-53z" fill="url(#halo-queen)" stroke="#eb86bd" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#ffdbef" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#ffdbef" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 54H33q-5 22 23 27m53-27h18q5 22-23 27" fill="none" stroke="#eb86bd" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-queen)" stroke="#401d51" stroke-width="2"/>
+ <path d="M46 49l5-14 17 14 12-16 12 16 17-14 5 14-10 30-24 19-24-19z" fill="url(#metal-queen)" stroke="#ffdbef" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 53l12 15-12 14-12-14z" fill="#8e3876" stroke="#ffdbef" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-queen)" stroke="#ffdbef" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#ffdbef" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="pawn" viewBox="0 0 160 160">
+ <path d="M80 10l54 30v67l-54 39-54-39V40z" fill="url(#halo-pawn)" stroke="#a3d961" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#e7ffc2" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#e7ffc2" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 52 32 47l2 23 25 15m50-33 19-5-2 23-25 15" fill="none" stroke="#a3d961" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-pawn)" stroke="#213545" stroke-width="2"/>
+ <path d="M55 40h50l10 15-13 27-22 16-22-16-13-27z" fill="url(#metal-pawn)" stroke="#e7ffc2" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M71 70q9-9 18 0-9 9-18 0z" fill="#3d7b43" stroke="#e7ffc2" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-pawn)" stroke="#e7ffc2" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#e7ffc2" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="rookpawn" viewBox="0 0 160 160">
+ <path d="M80 8q68 0 68 71t-68 72Q12 151 12 79T80 8z" fill="url(#halo-rookpawn)" stroke="#8da9ff" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#d6e9ff" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#d6e9ff" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M52 54q-25-15-17 14 3 8 26 16m47-30q25-15 17 14-3 8-26 16" fill="none" stroke="#8da9ff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-rookpawn)" stroke="#21254a" stroke-width="2"/>
+ <path d="M48 44l10-9 22 9 22-9 10 9-6 30-11 15-15 9-15-9-11-15z" fill="url(#metal-rookpawn)" stroke="#d6e9ff" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M71 61l9 5 9-5-4 13-5 4-5-4z" fill="#4150a1" stroke="#d6e9ff" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-rookpawn)" stroke="#d6e9ff" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#d6e9ff" stroke-width="2" opacity=".8"/>
+ </symbol>
+<symbol id="collection" viewBox="0 0 160 160">
+ <path d="M80 9l51 20 10 53-24 49-37 16-37-16-24-49 10-53z" fill="url(#halo-collection)" stroke="#f8be53" stroke-width="2"/>
+ <circle cx="80" cy="76" r="54" fill="none" stroke="#fff2b3" stroke-opacity=".24" stroke-dasharray="2 6"/>
+ <path d="M29 92l-5 7 5 7 5-7zm102 0-5 7 5 7 5-7zM42 28l-2 4 2 4 2-4zm76 0-2 4 2 4 2-4z" fill="#fff2b3" opacity=".68"/>
+ <ellipse cx="80" cy="129" rx="39" ry="7" fill="#0c1023" opacity=".38"/>
+ <path d="M51 54H33q-5 22 23 27m53-27h18q5 22-23 27" fill="none" stroke="#f8be53" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M73 88h14v21l10 6H63l10-6z" fill="url(#metal-collection)" stroke="#2d2948" stroke-width="2"/>
+ <path d="M40 41h80l-8 33-12 14-20 11-20-11-12-14z" fill="url(#metal-collection)" stroke="#fff2b3" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="M80 54l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z" fill="#a76432" stroke="#fff2b3" stroke-width="1.1" opacity=".8"/>
+ <path d="M56 114h48l6 10v5H50v-5z" fill="url(#metal-collection)" stroke="#fff2b3" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M66 120h28" stroke="#fff2b3" stroke-width="2" opacity=".8"/>
+ </symbol>
+</svg>
