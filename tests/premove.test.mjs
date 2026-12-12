@@ -42,25 +42,25 @@ test('a quick drop uses the release square even without a pointermove',()=>{
   const dragGesture={pointer:1,board,square:origin,from:'g1',x:0,y:0,centerX:0,centerY:0};
   let onRelease,move;
   const ctx=vm.createContext({
-    MONTHLY_GAME:'monthly-bot', document:{addEventListener(_,handler){onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
+    MONTHLY_GAME:'monthly-bot', document:{addEventListener(type,handler){if(type==='pointerup')onRelease=handler},elementFromPoint:()=>({closest:()=>drop})},
     dragGesture,clearDrag:()=>dragGesture,view:'game',suppressBoardClick:false,dragDropInProgress:false,
     state:{match:{}},gameSelection:null,selectedSquare:null,dynamiteArmed:false,setTimeout(){},
     handleGameSquare(to){move={from:ctx.gameSelection,to}},
     handleOpeningSquare(to){move={from:ctx.selectedSquare,to}},
   });
   vm.runInContext(source.slice(start,end),ctx);
-  onRelease({pointerId:1,clientX:10,clientY:12});
+  onRelease({button:0,preventDefault(){},pointerId:1,clientX:10,clientY:12});
   assert.deepEqual(move,{from:'g1',to:'f3'});
   assert.equal(ctx.suppressBoardClick,true);
 
   ctx.state.match=null;
   move=null;
-  onRelease({pointerId:1,clientX:10,clientY:12});
+  onRelease({button:0,preventDefault(){},pointerId:1,clientX:10,clientY:12});
   assert.deepEqual(move,{from:'g1',to:'f3'});
 
   ctx.view='monthly-bot';
   move=null;
-  onRelease({pointerId:1,clientX:10,clientY:12});
+  onRelease({button:0,preventDefault(){},pointerId:1,clientX:10,clientY:12});
   assert.deepEqual(move,{from:'g1',to:'f3'});
 });
 
@@ -87,14 +87,14 @@ test('fast practice drops use the piece center and the correct move handler',()=
     let onRelease,move;
     const ctx=vm.createContext({
       MONTHLY_GAME:'monthly-bot', document:{
-        addEventListener(_,callback){onRelease=callback},
+        addEventListener(type,callback){if(type==='pointerup')onRelease=callback},
         elementFromPoint(x){return {closest:()=>x<40?intended:neighbor}},
       },
       dragGesture,clearDrag:()=>dragGesture,view,suppressBoardClick:false,dragDropInProgress:false,
       selectedSquare:null,setTimeout(){},[handler](to){move={from:ctx.selectedSquare,to}},
     });
     vm.runInContext(source.slice(start,end),ctx);
-    onRelease({pointerId:1,clientX:48,clientY:80});
+    onRelease({button:0,preventDefault(){},pointerId:1,clientX:48,clientY:80});
     assert.deepEqual(move,{from:'g1',to:'f3'},view);
   }
 });
@@ -108,7 +108,7 @@ test('a touch release selects a board square without a browser click',()=>{
   let onRelease, selected;
   const ctx=vm.createContext({
     MONTHLY_GAME:'monthly-bot', document:{
-      addEventListener(_,handler){onRelease=handler},
+      addEventListener(type,handler){if(type==='pointerup')onRelease=handler},
       elementFromPoint:()=>({closest:()=>square}),
     },
     touchPress:{pointer:1,square,x:20,y:30},
@@ -117,7 +117,7 @@ test('a touch release selects a board square without a browser click',()=>{
     trySquare(to){selected=to},
   });
   vm.runInContext(source.slice(start,end),ctx);
-  onRelease({pointerType:'touch',pointerId:1,clientX:20,clientY:30});
+  onRelease({button:0,preventDefault(){},pointerType:'touch',pointerId:1,clientX:20,clientY:30});
   assert.equal(selected,'e4');
   assert.equal(ctx.touchPress,null);
   assert.equal(ctx.handledTouchBoard,board);
