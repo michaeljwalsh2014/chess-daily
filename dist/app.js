@@ -499,7 +499,7 @@ function activeGame(){const p=state.active?.puzzle;if(!p)return null;const data=
 const uci=m=>({from:m.slice(0,2),to:m.slice(2,4),...(m[4]?{promotion:m[4]}:{})});
 function boardHTML(game,{interactive=false,black=false,last=null,hint=null,staticBoard=false,premoves=[],pieceImage}={}){if(!pieceImage){const theme=effectivePieceTheme();pieceImage=(color,type)=>pieceURL(theme,color,type)}let files=black?'hgfedcba':'abcdefgh',ranks=black?'12345678':'87654321',legals=interactive&&selectedSquare?game.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];return `<div class="board" data-fen="${esc(game.fen())}" data-before="${esc(last?.before||'')}" data-from="${esc(last?.from||'')}" data-to="${esc(last?.to||'')}" data-flags="${esc(last?.flags||'')}" role="group" aria-label="Chessboard. ${game.turn()==='w'?'White':'Black'} to move.">${[...ranks].flatMap((r,ri)=>[...files].map((f,fi)=>{let sq=f+r,p=game.get(sq),dark=game.squareColor(sq)==='dark',isLast=last&&(sq===last.from||sq===last.to),isQueuedDestination=premoves.some(move=>move.to===sq),label=`${sq}${p?', '+(p.color==='w'?'White':'Black')+' '+names[p.type]:', empty'}${isQueuedDestination?', premove destination':''}${selectedSquare===sq?', selected':''}`;return `<button class="square ${dark?'dark':''} ${isLast?'last':''} ${premoves.some(move=>[move.from,move.to].includes(sq))?'premove':''} ${isQueuedDestination?'premove-destination':''} ${selectedSquare===sq&&interactive?'selected':''} ${hint&&(hint===sq||hint.slice(0,2)===sq||hint.slice(2,4)===sq)?'hint':''}" ${interactive?`data-square="${sq}"`:''} aria-label="${label}" ${staticBoard?'tabindex="-1"':''}>${p?`<img class="piece-img" src="${pieceImage(p.color,p.type)}" alt="" draggable="false">`:''}${legals.includes(sq)?'<span class="legal-dot" aria-hidden="true"></span>':''}${fi===0||ri===7?`<span class="coord" aria-hidden="true">${fi===0?r:''}${ri===7?f:''}</span>`:''}</button>`})).join('')}</div>`}
 function sessionHeader(d){return `<div class="row session-top"><div><div class="eyebrow">${SKILLS[d.skill].name.toUpperCase()} · FOCUSED PRACTICE</div><h1>${d.stage==='notes'?'Keep the useful part.':esc(d.lessonTitle)}</h1><div class="session-steps" aria-label="${d.results.length} of 3 puzzles complete">${[0,1,2].map(i=>`<span class="step ${i<d.results.length?'done':i===d.results.length?'current':''}"></span>`).join('')}</div></div><div class="session-clock"><div class="clock"><small>SESSION TIME</small><span id="session-time">${duration(d.seconds)}</span></div>${d.stage==='puzzles'?`<button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button>`:'<span class="badge">Ready to log</span>'}</div></div>`}
-function activePage(){const d=state.active;if(d.stage==='notes')return notesPage(d);const a=d.puzzle,p=puzzleMap.get(a.id),game=activeGame(),browsing=!a.done&&replayStep!=null,canExplain=!a.done&&!a.preview&&a.cursor>0&&a.cursor%2===0,black=(new Chess(p.fen).turn()==='b')!==flipped,turn=new Chess(p.fen).turn()==='w'?'White':'Black',last=game.history({verbose:true}).at(-1),done=a.done,goalComplete=puzzleGoalChoicePending(),moveCount=a.moves.filter((_,i)=>i%2===0).length,total=Math.ceil((a.solution||p.moves).length/2);return `<section class="focus-room"><div class="focus-toolbar"><button class="button secondary small" data-goto="dashboard">Save & exit</button><b>${SKILLS[d.skill].name} · Puzzle ${d.results.length+(done?0:1)}</b><div class="focus-clock"><button class="button secondary small" id="puzzle-settings" aria-label="Puzzle settings">⚙ Settings</button><span id="session-time">${duration(d.seconds)}</span><button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button></div></div><div class="focus-status" role="status" aria-live="polite">${goalComplete?'<div><strong>✓ Goal complete!</strong><span class="auto-next">You solved three puzzles today. Keep playing or try something else?</span></div>':done?`<div><strong>${a.revealed?'Solution reviewed':'✓ Puzzle completed!'}</strong><span class="auto-next">${puzzleReplayInProgress(a)?'Browsing the solution.':puzzleDelaySeconds===0?'Going to the next puzzle…':'Going to the next puzzle in '+puzzleAdvanceCount+'…'}</span></div>`:`<span><b>${turn} to move</b> · Winning moves: ${moveCount} / ${total}</span><span class="fine">Difficulty ${p.rating}</span>`}</div><div class="focus-challenge"><span><b>Puzzle challenge</b><small>Auto · target ${fmt(trainingCoach().target)}</small></span><div class="puzzle-challenge-actions"><button class="button secondary small" data-adjust="-100" aria-label="Make puzzles easier">↓ Easier</button><button class="button secondary small" data-adjust="100" aria-label="Make puzzles harder">↑ Harder</button></div></div><div class="focus-board board-wrap">${boardHTML(game,{interactive:!done&&!paused&&!a.preview&&!browsing,black,last,hint:!browsing&&a.hints&&!done&&!a.preview?(a.solution||p.moves)[a.cursor]:null})}${paused?'<div class="paused-overlay"><h2>Paused</h2><button class="button primary" id="resume-board">Resume puzzle</button></div>':''}</div><div class="focus-message" role="status">${browsing?`Reviewing move ${replayStep} of ${a.cursor}. Use Right Arrow to return to the puzzle.`:done?'Result saved. Target '+trainingCoach().target+'. '+trainingCoach().reason:feedback?esc(feedback.title)+' '+esc(feedback.text):a.hints?'Hint: '+p.moves[a.cursor].slice(0,2)+' → '+p.moves[a.cursor].slice(2,4):'Select a piece, then its destination.'}</div><div class="focus-controls">${goalComplete?`<div class="puzzle-goal-actions" role="group" aria-label="After completing the puzzle goal">${practiceBotAction()}<button class="button primary" id="continue-after-puzzle-goal">Continue puzzles</button><button class="button secondary" id="leave-after-puzzle-goal">Try something else</button></div>`:''}${!done?'<button class="button secondary small" id="review-current-puzzle">Review puzzle</button>':''}${browsing?'<button class="button primary" id="puzzle-live">Return to current move</button>':!done?`${a.preview?'<button class="button primary" id="try-again">Try again</button>':''}${canExplain?'<button class="button secondary" id="explain-reply" '+(paused?'disabled':'')+'>Explain reply</button>':''}<button class="button secondary" id="hint" ${paused?'disabled':''}>Hint: show next move</button><button class="button quiet" id="reveal" ${paused?'disabled':''}>Show solution</button>`:`<button class="button secondary" id="review-current-puzzle">Review puzzle</button><span class="fine muted">${a.moves.filter((_,i)=>i%2===0).length} player moves · ${relativeTime(a.seconds)}${a.hints?' · assisted':''}</span>`}</div></section>`}
+function activePage(){const d=state.active;if(d.stage==='notes')return notesPage(d);const a=d.puzzle,p=puzzleMap.get(a.id),game=activeGame(),browsing=!a.done&&replayStep!=null,canExplain=!a.done&&!a.preview&&a.cursor>0&&a.cursor%2===0,black=(new Chess(p.fen).turn()==='b')!==flipped,turn=new Chess(p.fen).turn()==='w'?'White':'Black',last=game.history({verbose:true}).at(-1),done=a.done,goalComplete=puzzleGoalChoicePending(),moveCount=a.moves.filter((_,i)=>i%2===0).length,total=Math.ceil((a.solution||p.moves).length/2);return `<section class="focus-room"><div class="focus-toolbar"><button class="button secondary small" data-goto="dashboard">Save & exit</button><b>${SKILLS[d.skill].name} · Puzzle ${d.results.length+(done?0:1)}</b><div class="focus-clock"><button class="button secondary small" id="puzzle-settings" aria-label="Puzzle settings">⚙ Settings</button><span id="session-time">${duration(d.seconds)}</span><button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button></div></div><div class="focus-status" role="status" aria-live="polite">${goalComplete?'<div><strong>✓ Goal complete!</strong><span class="auto-next">You solved three puzzles today. Keep playing or try something else?</span></div>':done?`<div><strong>${a.revealed?'Solution reviewed':'✓ Puzzle completed!'}</strong><span class="auto-next">${puzzleReplayInProgress(a)?'Browsing the solution.':puzzleDelaySeconds===0?'Going to the next puzzle…':'Going to the next puzzle in '+puzzleAdvanceCount+'…'}</span></div>`:`<span><b>${turn} to move</b> · Winning moves: ${moveCount} / ${total}</span><span class="fine">Difficulty ${p.rating}</span>`}</div><div class="focus-challenge">${d.trophyRun?.valid?`<span><b>Trophy run · ${d.trophyRun.streak}/5</b><small>Automatic difficulty · revealing resets the streak</small></span>`:''}<span><b>Puzzle challenge</b><small>Auto · target ${fmt(trainingCoach().target)}</small></span><div class="puzzle-challenge-actions"><button class="button secondary small" data-adjust="-100" aria-label="Make puzzles easier">↓ Easier</button><button class="button secondary small" data-adjust="100" aria-label="Make puzzles harder">↑ Harder</button></div></div><div class="focus-board board-wrap">${boardHTML(game,{interactive:!done&&!paused&&!a.preview&&!browsing,black,last,hint:!browsing&&a.hints&&!done&&!a.preview?(a.solution||p.moves)[a.cursor]:null})}${paused?'<div class="paused-overlay"><h2>Paused</h2><button class="button primary" id="resume-board">Resume puzzle</button></div>':''}</div><div class="focus-message" role="status">${browsing?`Reviewing move ${replayStep} of ${a.cursor}. Use Right Arrow to return to the puzzle.`:done?'Result saved. Target '+trainingCoach().target+'. '+trainingCoach().reason:feedback?esc(feedback.title)+' '+esc(feedback.text):a.hints?'Hint: '+p.moves[a.cursor].slice(0,2)+' → '+p.moves[a.cursor].slice(2,4):'Select a piece, then its destination.'}</div><div class="focus-controls">${goalComplete?`<div class="puzzle-goal-actions" role="group" aria-label="After completing the puzzle goal">${practiceBotAction()}<button class="button primary" id="continue-after-puzzle-goal">Continue puzzles</button><button class="button secondary" id="leave-after-puzzle-goal">Try something else</button></div>`:''}${!done?'<button class="button secondary small" id="review-current-puzzle">Review puzzle</button>':''}${browsing?'<button class="button primary" id="puzzle-live">Return to current move</button>':!done?`${a.preview?'<button class="button primary" id="try-again">Try again</button>':''}${canExplain?'<button class="button secondary" id="explain-reply" '+(paused?'disabled':'')+'>Explain reply</button>':''}<button class="button secondary" id="hint" ${paused?'disabled':''}>Hint: show next move</button><button class="button quiet" id="reveal" ${paused?'disabled':''}>Show solution</button>`:`<button class="button secondary" id="review-current-puzzle">Review puzzle</button><span class="fine muted">${a.moves.filter((_,i)=>i%2===0).length} player moves · ${relativeTime(a.seconds)}${a.hints?' · assisted':''}</span>`}</div></section>`}
 function hintText(skill,game,p){if(game.inCheck())return 'Your king is in check. First look for a legal way to escape, block, or capture the checking piece.';return {forks:'Look for a move that attacks two targets. A check can make the first threat forcing.',pins:'Trace the lines of bishops, rooks, and queens. Which defender has a valuable piece behind it?',checkmates:'Start with checks. For each one, count the king’s safe squares, captures, and possible blocks.',calculation:'Compare checks and captures. Picture the opponent’s strongest reply, then your next move.'}[skill]}
 function flushTime(){const now=Date.now(),delta=Math.min(3,Math.floor((now-lastTick)/1000));if(delta>0){lastTick+=delta*1000;const d=state.active;if(d&&d.stage==='puzzles'&&view==='training'&&!paused&&!document.hidden){let before=d.seconds;d.seconds+=delta;if(d.puzzle&&!d.puzzle.done)d.puzzle.seconds+=delta;if(before<600&&d.seconds>=600)toast('Ten minutes reached. Finish your current puzzles, then save your takeaway.');scheduleSave()}}}
 function trySquare(sq){if(replayStep!=null)return;const a=state.active?.puzzle;if(!a||a.done||paused)return;if(a.preview){feedback={error:true,title:'Try again from the puzzle position.',text:'Use Try again or Hint to continue.'};render();return}const game=activeGame(),piece=game.get(sq),solver=new Chess(puzzleMap.get(a.id).fen).turn();if(piece?.color===solver){selectedSquare=selectedSquare===sq?null:sq;if(selectedSquare&&!game.moves({square:sq}).length)feedback={title:'This '+names[piece.type]+' cannot move yet.',text:game.inCheck()?'Your king is in check: your next move must stop it.':'It is blocked or pinned. A move cannot leave your king in check.'};else feedback=null;render();return}if(!selectedSquare)return toast('Select one of your pieces first.');let from=selectedSquare;let candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===sq);if(!candidates.length){feedback={error:true,title:'That move isn’t legal.',text:game.inCheck()?'Your king is in check. Choose a move that makes it safe.':'Choose a highlighted destination. Remember that your king must stay safe.'};selectedSquare=null;render();return}if(candidates.some(m=>m.promotion)){pendingPromotion={from,to:sq};$('#promotion .promotion-options').innerHTML=['q','r','b','n'].filter(t=>candidates.some(m=>m.promotion===t)).map(t=>`<button data-promote="${t}" aria-label="Promote to ${names[t]}">${glyph[t]}<small>${names[t]}</small></button>`).join('');$$('[data-promote]').forEach(b=>b.onclick=()=>{const move={...pendingPromotion,promotion:b.dataset.promote};pendingPromotion=null;$('#promotion').close();submitMove(move)});$('#promotion').showModal();return}submitMove({from,to:sq})}
@@ -537,13 +537,13 @@ function submitMove(move){
  save();render();
 }
 function learnPuzzleData(p,a,revealed){try{const solution=new Chess(p.fen),moves=revealed?(a.solution||p.moves):a.moves.map(m=>m.uci);for(const code of moves){const fen=solution.fen(),move=solution.move(uci(code));if(!move)break;state.megalodonLearning=learnMoveChoice(state.megalodonLearning,fen,move.from+move.to+(move.promotion||''),1)}for(const mistake of a.mistakes||[]){const before=new Chess(p.fen);for(const code of (a.solution||p.moves).slice(0,mistake.ply))before.move(uci(code));const chosen=before.move(mistake.move);if(chosen)state.megalodonLearning=learnMoveChoice(state.megalodonLearning,before.fen(),chosen.from+chosen.to+(chosen.promotion||''),-1)}}catch{}}
-function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);if(!revealed)recordPackSolve(result).catch(()=>toast('Could not save challenge pack progress.'));if(!revealed){
+function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);if(d.trophyRun?.valid){d.trophyRun.streak=revealed?0:d.trophyRun.streak+1;if(d.trophyRun.streak>=5){state.trophyFivePuzzles=true;d.trophyRun.valid=false}}if(!revealed)recordPackSolve(result).catch(()=>toast('Could not save challenge pack progress.'));if(!revealed){
   const day=dailyChecklistKey();
   if(countPuzzle(state,day,p.id)){
     if(state.dailyActivity.solved.length===3)a.goalCompletedOn=day;
     completeDailyGoal('puzzles');
   }
-}replayStep=(a.solution||p.moves).length;feedback=null;save();render()}
+}replayStep=(a.solution||p.moves).length;feedback=null;save();checkTrophies().catch(()=>{});render()}
 function describeMove(m){return `${names[m.piece]} ${m.from} to ${m.to}${m.captured?', capturing a '+names[m.captured]:''}${m.promotion?', promoting to a '+names[m.promotion]:''}${m.san.endsWith('#')?', checkmate':m.san.endsWith('+')?', giving check':''}`}
 function explainPuzzleReply(reply){
  const before=new Chess(reply.before),after=new Chess(reply.after);
@@ -949,21 +949,79 @@ const challengePacks = {
   checkmates: {name:'Checkmate Hunt', skill:'checkmates', price:5, reward:8},
   pins: {name:'Pin Master', skill:'pins', price:5, reward:8}
 };
-const trophyCollections = {
-  explorer: {name:'Chess Explorer', reward:8, trophies:[
-    ['First victory', () => (state.games || []).some(g => g.result === 'win')],
-    ['Puzzle solver', () => puzzleAttempts().some(p => !p.revealed)],
-    ['Game reviewer', w => w.entries.some(e => e.kind === 'review')]
-  ]},
-  dedication: {name:'Dedication', reward:12, trophies:[
-    ['Three wins', () => (state.games || []).filter(g => g.result === 'win').length >= 3],
-    ['Five puzzles', () => puzzleAttempts().filter(p => !p.revealed).length >= 5],
-    ['Endgame winner', () => (state.games || []).some(g => g.kind === 'endgame' && g.result === 'win')]
-  ]}
+
+const trophyWonBot = level => (state.games || []).some(g=>Number(g.level)===level && g.kind!=='endgame' && g.result==='win');
+const trophyWonEndgame = id => (state.games||[]).some(g=>g.kind==='endgame' && g.exercise===id && g.result==='win') || (state.endgamesDone||[]).includes(id);
+const trophySolved = skill => puzzleAttempts().some(p=>!p.revealed && (!skill||p.skill===skill));
+const trophyCollections={
+ explorer:{name:'Chess Explorer',reward:5,trophies:[
+  {id:'auto',name:'Auto Challenger',icon:'♟️',description:'Beat Auto in a game.',done:()=>trophyWonBot(8),action:'bot:8'},
+  {id:'puzzle',name:'Puzzle Solver',icon:'🧩',description:'Solve a puzzle without revealing the solution.',done:()=>trophySolved(),action:'puzzle'},
+  {id:'review',name:'Game Reviewer',icon:'🔍',description:'Complete a qualifying review for coins.',done:w=>w.entries.some(e=>e.kind==='review'),action:'review'}]},
+ dedication:{name:'Dedication',reward:12,trophies:[
+  {id:'bots',name:'Three Challengers',icon:'⚔️',description:'Beat Little Fish, Big Fish, and Razor Teeth once each.',done:()=>[2,3,4].every(trophyWonBot),action:'bots'},
+  {id:'five',name:'Puzzle Streak',icon:'🔥',description:'Solve five puzzles in a row without revealing a solution, using automatic difficulty.',done:()=>!!state.trophyFivePuzzles,action:'five'},
+  {id:'rook',name:'Rook Endgame',icon:'🏰',description:'Win the King & rook endgame.',done:()=>trophyWonEndgame('rook-box'),action:'endgame:rook-box'}]},
+ tactics:{name:'Tactical Trio',reward:10,trophies:[
+  {id:'fork',name:'Fork Finder',icon:'🔱',description:'Solve a fork puzzle.',done:()=>trophySolved('forks'),action:'skill:forks'},
+  {id:'pin',name:'Pin Master',icon:'📌',description:'Solve a pin puzzle.',done:()=>trophySolved('pins'),action:'skill:pins'},
+  {id:'mate',name:'Mate Hunter',icon:'👑',description:'Solve a checkmate puzzle.',done:()=>trophySolved('checkmates'),action:'skill:checkmates'}]},
+ endgames:{name:'Endgame Journey',reward:15,trophies:[
+  {id:'queen',name:'Queen Conductor',icon:'💎',description:'Win the King & queen endgame.',done:()=>trophyWonEndgame('queen-box'),action:'endgame:queen-box'},
+  {id:'pawn',name:'Pawn Promoter',icon:'🌟',description:'Win the Promote a pawn endgame.',done:()=>trophyWonEndgame('pawn-race'),action:'endgame:pawn-race'},
+  {id:'rookpawn',name:'Rook and Pawn',icon:'🛡️',description:'Win the Rook and passed pawn endgame.',done:()=>trophyWonEndgame('rook-and-pawn'),action:'endgame:rook-and-pawn'}]}
 };
+let trophyNotices=[],trophyNoticeOpen=false;
+function trophyIsEarned(id,trophy,wallet){return wallet.entries.some(e=>e.kind==='trophy-earned'&&e.id===id+':'+trophy.id)||trophy.done(wallet)}
+function showTrophyNotice(){
+ if(trophyNoticeOpen||!trophyNotices.length)return;
+ const trophy=trophyNotices.shift(),dialog=document.createElement('dialog');
+ dialog.setAttribute('aria-label','Trophy earned');
+ dialog.style.cssText='border:1px solid #cad8bb;border-radius:20px;padding:30px;text-align:center;max-width:400px;box-shadow:0 15px 45px #0004';
+ const icon=document.createElement('div'),heading=document.createElement('h2'),description=document.createElement('p'),button=document.createElement('button');
+ icon.style.fontSize='64px';icon.textContent=trophy.icon;heading.textContent=trophy.collection?'Collection complete!':'You earned a trophy!';description.textContent=trophy.name+' — '+trophy.description;
+ button.className='button primary';button.textContent='Continue';button.onclick=()=>dialog.close();
+ dialog.append(icon,heading,description,button);document.body.append(dialog);trophyNoticeOpen=true;
+ dialog.onclose=()=>{dialog.remove();trophyNoticeOpen=false;showTrophyNotice()};dialog.showModal();
+}
+async function checkTrophies(){
+ const earned=await updateWallet(wallet=>{const found=[];
+  for(const [id,collection] of Object.entries(trophyCollections))for(const trophy of collection.trophies){
+   const key=id+':'+trophy.id;
+   if(!wallet.entries.some(e=>e.kind==='trophy-earned'&&e.id===key)&&trophy.done(wallet)){
+    wallet.entries.push({kind:'trophy-earned',id:key,date:rewardDate(),coins:0});found.push({name:trophy.name,icon:trophy.icon,description:trophy.description});
+   }
+  }
+  for(const [id,collection] of Object.entries(trophyCollections)){
+   const key='complete:'+id;
+   if(collectionComplete(collection,wallet)&&!wallet.entries.some(e=>e.kind==='trophy-celebration'&&e.id===key)){
+    wallet.entries.push({kind:'trophy-celebration',id:key,date:rewardDate(),coins:0});found.push({name:collection.name,icon:'🏆',description:'All trophies collected! Visit the store to claim your reward.',collection:true});
+   }
+  }
+  return found.length?found:false;
+ });
+ if(earned){trophyNotices.push(...earned);showTrophyNotice()}
+}
+function startTrophyAction(action){
+ if(action==='review')return go('games');
+ if(action==='five'){
+  if(state.active){go('training');return toast('Finish your current puzzle session before starting the trophy run.')}
+  if(!bank.length)return go('training');
+  state.challengeDirection=null;selectedSkill=recommendSkill(state);go('training');beginSession();
+  if(state.active){state.active.trophyRun={streak:0,valid:true};save();render()}return;
+ }
+ if(action==='puzzle'||action.startsWith('skill:')){
+  if(state.active){go('training');return toast('Finish your current puzzle session first.')}
+  selectedSkill=action==='puzzle'?recommendSkill(state):action.split(':')[1];return go('training');
+ }
+ if(state.match&&!state.match.result)return toast('Finish or resign from your current game first.');
+ if(action.startsWith('endgame:')){const exercise=ENDGAMES.find(e=>e.id===action.split(':')[1]);if(exercise)startMatch(exercise);return}
+ if(action.startsWith('bot:')){const level=Number(action.split(':')[1]);if(!playableBot(level))return upgradeNudge();beginMatch(makeMatch(level,'10'))}
+}
 const tournamentLevels = [2, 3, 4];
 function collectionComplete(collection, wallet) {
-  return collection.trophies.every(([,earned]) => earned(wallet));
+  const id=Object.keys(trophyCollections).find(key=>trophyCollections[key]===collection);
+  return collection.trophies.every(trophy=>trophyIsEarned(id,trophy,wallet));
 }
 function activityStoreHTML(wallet, tab) {
   if (tab === 'packs') {
@@ -986,12 +1044,11 @@ function activityStoreHTML(wallet, tab) {
     return `<section class="panel section-space"><h2>Three Bot Challenge</h2><p>Beat Little Fish, Big Fish, and Razor Teeth in order. Entry costs 5 coins. Win all three games to earn 12 coins. A draw or loss ends the run.</p><p>${entry ? `Wins: ${won}/3${lost?' · Run ended':won===3?' · Champion':''}` : 'Ready to enter'}</p>${active ? `<button class="button primary" data-tournament-play>Play round ${won+1} · ${LEVELS[tournamentLevels[won]].name}</button>` : `<button class="button primary" data-tournament-enter ${balance(wallet)<5?'disabled':''}>Enter for 5 coins</button>`}</section>`;
   }
   return Object.entries(trophyCollections).map(([id,collection]) => {
-    const complete = collectionComplete(collection,wallet);
-    const claimed = wallet.entries.some(e => e.kind === 'trophy-collection' && e.id === id);
-    const reward = collection.reward + (hasPlan() ? 3 : 0);
-    return `<section class="panel section-space"><h2>${collection.name}</h2><p>Collect all three trophies to earn ${collection.reward} coins. Pro adds 3 coins when claiming.</p><ul>${collection.trophies.map(([name,earned])=>`<li>${earned(wallet)?'✓':'○'} ${name}</li>`).join('')}</ul>${claimed ? '<strong>Reward claimed</strong>' : `<button class="button primary" data-collection-claim="${id}" ${complete?'':'disabled'}>Claim ${reward} coins</button>`}</section>`;
-  }).join('');
+ const complete=collectionComplete(collection,wallet),claimed=wallet.entries.some(e=>e.kind==='trophy-collection'&&e.id===id),reward=collection.reward+(hasPlan()?3:0);
+ return `<section class="panel section-space"><h2>${collection.name}</h2><p>Collect all three trophies to earn ${collection.reward} coins. Pro adds 3 coins when claiming.</p><div class="pro-store-grid">${collection.trophies.map(trophy=>{const earned=trophyIsEarned(id,trophy,wallet);return `<article class="panel"><div style="font-size:2.5rem" aria-hidden="true">${trophy.icon}</div><h3>${trophy.name} ${earned?'✓':''}</h3><p>${trophy.description}</p>${earned?'<strong>Earned</strong>':trophy.action==='bots'?[2,3,4].map(level=>`<button class="button secondary" data-trophy-action="bot:${level}">${trophyWonBot(level)?'✓ ':''}Play ${LEVELS[level].name}</button>`).join(''):`<button class="button secondary" data-trophy-action="${trophy.action}">Start</button>`}</article>`}).join('')}</div>${claimed?'<strong>Reward claimed</strong>':`<button class="button primary" data-collection-claim="${id}" ${complete?'':'disabled'}>Claim ${reward} coins</button>`}</section>`;
+ }).join('');
 }
+
 async function buyChallengePack(id) {
   const pack=challengePacks[id];
   if (!hasPlan() || !pack) return;
@@ -1145,6 +1202,7 @@ function storeBotPreviewHTML(level) {
 
 function storePage() {
   const wallet = readWallet();
+  if(storeTab==='trophies')checkTrophies().catch(()=>{});
   const coins = balance(wallet);
   const redeems = streakRedeemCount(wallet);
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
@@ -1450,13 +1508,14 @@ $$('[data-store-tab]').forEach(button=>button.onclick=()=>{
   render();
   $(`[data-store-tab="${storeTab}"]`)?.focus();
 });
-$('[data-pack-buy]').forEach(b=>b.onclick=()=>buyChallengePack(b.dataset.packBuy));
-$('[data-pack-claim]').forEach(b=>b.onclick=()=>claimActivityReward('pack',b.dataset.packClaim));
-$('[data-collection-claim]').forEach(b=>b.onclick=()=>claimActivityReward('collection',b.dataset.collectionClaim));
-$('[data-pack-play]').forEach(b=>b.onclick=()=>{if(!hasPlan())return upgradeNudge();selectedSkill=challengePacks[b.dataset.packPlay].skill;go('training')});
+$$('[data-trophy-action]').forEach(b=>b.onclick=()=>startTrophyAction(b.dataset.trophyAction));
+$$('[data-pack-buy]').forEach(b=>b.onclick=()=>buyChallengePack(b.dataset.packBuy));
+$$('[data-pack-claim]').forEach(b=>b.onclick=()=>claimActivityReward('pack',b.dataset.packClaim));
+$$('[data-collection-claim]').forEach(b=>b.onclick=()=>claimActivityReward('collection',b.dataset.collectionClaim));
+$$('[data-pack-play]').forEach(b=>b.onclick=()=>{if(!hasPlan())return upgradeNudge();selectedSkill=challengePacks[b.dataset.packPlay].skill;go('training')});
 if ($('[data-tournament-enter]')) $('[data-tournament-enter]').onclick=enterTournament;
 if ($('[data-tournament-play]')) $('[data-tournament-play]').onclick=playTournamentRound;
-$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
+$$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
 $$('[data-preview-extra]').forEach(button=>button.onclick=()=>previewStoreExtra(button.dataset.previewExtra,button));
 $$('[data-site-feedback]').forEach(button => { button.onclick = openSiteFeedback; });
 const boardFocusToggle = $('[data-board-focus]');
@@ -1601,6 +1660,7 @@ function recordGame(c=match(),ended=false){
     completeDailyGoal('rapid');
   }
   save();
+  checkTrophies().catch(()=>{});
 
   if(m.kind===MONTHLY_GAME){
     if (!ended && result === 'win' && Number(m.level) === SANTA_LEVEL) {
@@ -2689,6 +2749,7 @@ async function completeGameReview({ finish = false } = {}) {
     const coins = qualified ? await updateWallet(wallet => awardReview(wallet, details)) : 0;
     if (coins || finish) {
       game.reviewed = true;
+      checkTrophies().catch(()=>{});
       game.reviewedOn = localDate();
       completeDailyGoal('review');
       save();
@@ -2941,7 +3002,7 @@ function bindReview(){updateReviewRewardStatus();if($('#review-alternative'))$('
   if(view==='games'&&reviewGameIndex!=null)queueReviewAnalysis(reviewGameIndex);
 }
 function trainingCoach(){if(!state.trainingCoach){const coaches=Object.values(state.coach||newCoach(currentRating()));state.trainingCoach={...coaches[0],target:Math.round(coaches.reduce((n,c)=>n+c.target,0)/coaches.length),fast:0,struggles:0,total:0,solved:0};state.trainingBaseline=state.trainingCoach.target}return state.trainingCoach}
-function adjustChallenge(delta){const c=trainingCoach();const previous=state.active?.puzzle?puzzleMap.get(state.active.puzzle.id)?.rating:null;c.target=clamp((delta>0?Math.max(c.target,previous||0):Math.min(c.target,previous||c.target))+delta,400,2500);c.fast=0;c.struggles=0;c.reason='You adjusted the challenge. Automatic adjustment is still on.';state.challengeDirection=delta>0?'up':'down';if(state.active?.puzzle&&!state.active.puzzle.done&&!state.active.puzzle.moves.length&&!state.active.puzzle.mistakes.length&&!state.active.puzzle.hints){newPuzzle();}save();render();toast('Next fresh puzzle targets '+c.target+'. Automatic adjustment stays on.')}
+function adjustChallenge(delta){if(state.active?.trophyRun?.valid){state.active.trophyRun.valid=false;save();toast('Difficulty changed. This trophy run no longer counts.');}const c=trainingCoach();const previous=state.active?.puzzle?puzzleMap.get(state.active.puzzle.id)?.rating:null;c.target=clamp((delta>0?Math.max(c.target,previous||0):Math.min(c.target,previous||c.target))+delta,400,2500);c.fast=0;c.struggles=0;c.reason='You adjusted the challenge. Automatic adjustment is still on.';state.challengeDirection=delta>0?'up':'down';if(state.active?.puzzle&&!state.active.puzzle.done&&!state.active.puzzle.moves.length&&!state.active.puzzle.mistakes.length&&!state.active.puzzle.hints){newPuzzle();}save();render();toast('Next fresh puzzle targets '+c.target+'. Automatic adjustment stays on.')}
 function chooseTrainingPuzzle(skill){const c=trainingCoach(),seen=new Set(state.seen),positions=new Set(state.seenPositions),fresh=bank.filter(p=>p.skill===skill&&!seen.has(p.id)&&!positions.has(positionKey(p.fen)));const directed=state.challengeDirection==='up'?fresh.filter(p=>p.rating>=c.target):state.challengeDirection==='down'?fresh.filter(p=>p.rating<=c.target):fresh;return pickPuzzle(directed.length?directed:fresh,skill,c.target,[],[])}
 function improvementHTML(){const c=trainingCoach(),results=state.sessions.filter(s=>s.version===2).flatMap(s=>s.results).concat(state.active?.results||[]),last=results.slice(-10),previous=results.slice(-20,-10),rate=a=>a.length?Math.round(a.filter(r=>r.clean).length/a.length*100):0;const rating=currentRating(),start=state.profile?.startRating,goal=state.profile?.goal||1500;return `<div class="panel section-space"><div class="row wrap"><h2>Your progress</h2><span class="badge">Automatic difficulty on</span></div><p><b>Puzzle target ${fmt(c.target)}</b> · ${c.target-(state.trainingBaseline||c.target)>=0?'+':''}${c.target-(state.trainingBaseline||c.target)} since tracking began</p><p class="fine">${last.length?`${rate(last)}% clean solves in your last ${last.length} puzzle${last.length===1?'':'s'}${previous.length?` · ${rate(last)-rate(previous)>=0?'+':''}${rate(last)-rate(previous)} percentage points versus the previous ${previous.length}`:''}.`:'Solve a few puzzles to start your trend.'} ${esc(c.reason)}</p>${rating!=null?`<div class="progress-track"><span style="width:${progressPercent()}%"></span></div><p class="fine">Game rating ${fmt(rating)} → goal ${fmt(goal)} · ${Math.max(0,goal-rating)} points to go${start!=null?` · ${rating-start>=0?'+':''}${rating-start} from your starting rating`:''}.</p>`:`<p class="fine">Goal: ${fmt(goal)} game rating. Add a game rating when you have one.</p>`}<p class="fine muted">Puzzle progress and computer results do not automatically change your game rating.</p></div>`}
 if($('#global-settings'))$('#global-settings').onclick=openGameSettings;$$('nav button').forEach(b=>b.onclick=b.dataset.view?()=>go(b.dataset.view):null);$('#section-nav').addEventListener('click',event=>{const button=event.target.closest('button[data-view]');if(button)go(button.dataset.view)});$$('.primary-nav [data-nav-group]').forEach(b=>b.onclick=()=>go(NAV_GROUPS[b.dataset.navGroup].defaultView));$('.brand').onclick=e=>{e.preventDefault();go('dashboard')};$('#export').onclick=exportData;$('#import').onchange=importData;$('#cancel-promotion').onclick=()=>{pendingPromotion=null;$('#promotion').close()};document.addEventListener('pointerdown',()=>{lastRatingInteraction=Date.now()},{passive:true,capture:true});
