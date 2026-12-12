@@ -1175,6 +1175,20 @@ const storeBotTiers = [
   {id:'master', label:'Master', maxElo:Infinity}
 ];
 
+function recommendedStoreOffers(offers, rating, now = Date.now()) {
+  if (!Number.isFinite(rating)) return [];
+  const target = rating + 150;
+  return offers.map(offer => {
+    const [level] = offer;
+    return {offer, rating: recommendationRatings[level] ?? LEVELS[level]?.elo,
+      newUntil: botNewBadgeUntil(level, now) ?? 0};
+  }).filter(bot => bot.rating >= rating && bot.rating <= rating + 400)
+    .sort((a, b) => Number(b.newUntil > 0) - Number(a.newUntil > 0) ||
+      Math.abs(a.rating - target) - Math.abs(b.rating - target) || b.newUntil - a.newUntil)
+    .slice(0, 5)
+    .map(bot => bot.offer);
+}
+
 function storeTierForBot(level) {
   const rating = recommendationRatings[level] ?? LEVELS[level]?.elo;
   return storeBotTiers.find(tier => rating <= tier.maxElo)?.id ?? 'intermediate';
@@ -1276,7 +1290,11 @@ function storePage() {
   const botTier = storeBotTier ?? storeBotTiers.find(tier => botsByTier[tier.id].length)?.id ?? 'easy';
   const mysteryBotIncluded = pro || ownsUnlock(wallet, 'mystery_elo');
   const mysteryOffer = [38, STORE_UNLOCKS.mystery_elo.price];
-  const visibleBotOffers = tab==='bots' ? [...botsByTier[botTier], mysteryOffer] : [];
+  const recommendationTab = botTier === 'recommended';
+  const playerRating = tab==='bots' && recommendationTab ? currentRating() : null;
+  const visibleBotOffers = tab!=='bots' ? [] : recommendationTab
+    ? recommendedStoreOffers(botOffers, playerRating)
+    : [...botsByTier[botTier], mysteryOffer];
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     <div class="store-tabs" role="group" aria-label="Store sections">
       ${Object.entries(storeTabs).map(([key,label])=>
@@ -1297,8 +1315,14 @@ function storePage() {
       `<h2 class="section-space">${label}</h2>${grid(available.filter(([,offer])=>offer.extra===kind))}`).join('') : ''}
     ` : ''}
     ${tab==='bots' ? `<div class="store-tabs store-bot-tiers" role="group" aria-label="Bot difficulty">
+      <button type="button" class="button secondary" data-store-bot-tier="recommended" aria-pressed="${recommendationTab}">Recommended</button>
       ${storeBotTiers.map(tier => `<button type="button" class="button secondary" data-store-bot-tier="${tier.id}" aria-pressed="${tier.id===botTier}">${tier.label} (${botsByTier[tier.id].length + 1})</button>`).join('')}
     </div>` : ''}
+    ${tab==='bots' && recommendationTab ? `<p class="fine">${!Number.isFinite(playerRating)
+      ? 'Play a few games or set your current Elo in Settings to get recommendations.'
+      : visibleBotOffers.length
+        ? `Based on your ${fmt(playerRating)} Elo. New bots near your level appear first.`
+        : 'No available offers are close to your Elo right now. Browse the difficulty tabs for more bots.'}</p>` : ''}
     ${visibleBotOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
