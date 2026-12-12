@@ -1365,7 +1365,8 @@ function storePage() {
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
   const pro = hasPlan();
-  const tab = storeTab;
+  const tabs = Object.entries(storeTabs).filter(([key]) => key !== 'bots' || !pro);
+  const tab = tabs.some(([key]) => key === storeTab) ? storeTab : 'boards';
   const available = Object.entries(STORE_UNLOCKS)
     .filter(([id, offer]) => !offer.bot && (pro || !offer.proOnly) && (offer.extra || !ownsUnlock(wallet,id)));
   const grid = offers => offers.length
@@ -1385,7 +1386,7 @@ function storePage() {
     : [...botsByTier[botTier], mysteryOffer];
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     <div class="store-tabs" role="group" aria-label="Store sections">
-      ${Object.entries(storeTabs).map(([key,label])=>
+      ${tabs.map(([key,label])=>
         `<button class="button secondary" data-store-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}
     </div>
     ${['packs','tournaments'].includes(tab) ? activityStoreHTML(wallet, tab) : ''}

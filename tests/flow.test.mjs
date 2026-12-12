@@ -542,10 +542,10 @@ test('the Store removes purchased bots, clock unlocks, and themes without removi
   assert.deepEqual([...r.freeBoards.matchAll(/data-buy-unlock="([^"]+)"/g)].map(match=>match[1]).sort(),
     ['christmas','crab-reef','ink-cloud','kelp-forest','riptide','storm-tide']);
   assert.doesNotMatch(r.proBoards,/Haunted Reef/);
-  assert.match(r.proBoards,/data-store-tab="bots"/);
-  assert.match(r.proBots,new RegExp('data-practice-bot="'+r.level+'"'));
-  assert.match(r.proBots,/data-practice-bot="38"/);
-  assert.doesNotMatch(r.proBots,/data-buy-bot=|data-buy-unlock="mystery_elo"/);
+  assert.match(r.freeBots,/data-store-tab="bots"/);
+  assert.doesNotMatch(r.proBoards,/data-store-tab="bots"/);
+  assert.match(r.proBots,/data-store-tab="boards" aria-pressed="true"/);
+  assert.doesNotMatch(r.proBots,/data-store-tab="bots"|data-practice-bot=/);
   assert.match(r.proBoards,/Puffer Fort/);
   for(const name of ['Move Sounds','Clock Skins','Checkmate Effects','Bot Banter']){
     assert.ok(r.proExtras.includes(name));
