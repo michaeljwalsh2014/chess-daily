@@ -2779,6 +2779,24 @@ function currentReviewAnalysis(game) {
   return result?.reviewVersion === 3 ? result : null;
 }
 
+function reviewBoardEvaluation(game, board, analysis) {
+  const scoredSide = board.turn() === 'w' ? 'b' : 'w';
+  const hasScore = result => result?.reviewVersion === 3 && Number.isFinite(result.actualScore);
+  if (hasScore(analysis)) return evaluation(analysis, scoredSide);
+
+  // Keep the closest analyzed position in this line visible while Stockfish works.
+  for (let length = reviewVariation.length - 1; length >= 0; length--) {
+    const key = [reviewGameIndex, gameStep, ...reviewVariation.slice(0, length)].join(':');
+    const previous = length ? variationAnalysis.get(key) : gameAnalysisAt(game, gameStep);
+    if (!hasScore(previous)) continue;
+    const sameTurn = (reviewVariation.length - length) % 2 === 0;
+    const previousSide = sameTurn ? scoredSide : board.turn();
+    const held = evaluation(previous, previousSide);
+    return {...held, description: 'Previous evaluation while analyzing. ' + held.description};
+  }
+  return evaluation(null, scoredSide);
+}
+
 function playReviewMove(move) {
   cancelReviewAnalysis(true);
   reviewVariation.push(move.from + move.to + (move.promotion || ''));
@@ -2935,7 +2953,7 @@ function gamesPage(){
   const ev = c.isCheckmate()
     ? { text: 'Mate', white: c.turn() === 'w' ? 0 : 100, description: c.turn() === 'w' ? 'Black wins by checkmate' : 'White wins by checkmate' }
     : c.isDraw() ? { text: 'Draw', white: 50, description: 'Draw' }
-    : evaluation(currentAnalysis, c.turn() === 'w' ? 'b' : 'w');
+    : reviewBoardEvaluation(g, c, currentAnalysis);
   return `<div class="review-room" data-review-game="${reviewGameIndex}"><div class="row wrap review-header"><button class="button secondary" id="all-games">All games</button>${g.kind===MONTHLY_GAME?'':`<p class="fine review-reward-status" id="review-reward-status" role="status"></p>${canClaimSavedRapidWin(g)?'<button class="button secondary" id="claim-rapid-win">Count today’s rapid win</button>':''}<button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button>`}</div>${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board" data-board-annotations="review" data-annotation-key="${esc(reviewDrawingKey())}">${boardHTML(c,{interactive:!c.isGameOver(),last:r})}${reviewArrowsHTML(suggestion)}${userArrowsHTML('review',reviewDrawingKey())}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':reviewIdleKey===reviewDrawingKey()?'Analysis unavailable':'Finding the best move…'}</p><div class="row wrap review-arrow-tools">${suggestion?'<button class="button secondary small" id="review-play-best">Play best move</button>':''}${exploring?'<button class="button secondary small" id="review-return">Return to game</button>':''}${!exploring&&gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw or remove an arrow. Right-click a square to mark it. Move either side to explore a line.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${!exploring&&gameStep===0?'disabled':''}>${exploring?'Undo variation move':'Previous move'}</button><button class="button primary" id="game-next" ${exploring||gameStep===g.moves.length?'disabled':''}>Next move</button></div></div></div></div>`
 }
 function cancelReviewAnalysis(keepBackground = false) {
