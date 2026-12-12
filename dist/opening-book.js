@@ -1,6 +1,7 @@
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 // Only exact, replayed standard starting-position histories enter this book.
 export const OPENING_LINES=[
+'e4 e5 d4 exd4 Qxd4 Nc6 Qe3 Nf6 Nc3 Bb4',
 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7',
 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6',
 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 O-O d6',
