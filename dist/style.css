@@ -2047,3 +2047,19 @@ body.layout-computer .game-setup > .coach-note { display: none; }
 .trophy-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
 .trophy-all-done { padding: 16px; }
 .trophy-notice .trophy-illustration { width: 132px; }
+
+[data-bot-board=gambit-parlor], [data-store-theme=gambit-parlor] {
+  --bot-light: #e8c591;
+  --bot-dark: #86404d;
+  --board-finish: radial-gradient(ellipse at 28% 22%, #ffd99e34, transparent 75%);
+}
+[data-bot-board=iron-bastion], [data-store-theme=iron-bastion] {
+  --bot-light: #cbd7d3;
+  --bot-dark: #536f71;
+  --board-finish: repeating-linear-gradient(135deg, #fff1 0 1px, transparent 1px 5px);
+}
+body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=gambit-parlor],[data-bot-board=iron-bastion]) .square {
+  background-image: var(--board-finish);
+}
+:is([data-bot-board=gambit-parlor],[data-bot-board=iron-bastion]) .square:not(.dark) .coord { color: #253538; }
+:is([data-bot-board=gambit-parlor],[data-bot-board=iron-bastion]) .square.dark .coord { color: #fff7ea; }
