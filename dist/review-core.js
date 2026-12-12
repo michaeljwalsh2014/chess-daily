@@ -76,7 +76,7 @@ export function gamePerformance(samples) {
     // Routine moves in a decided position should not dilute earlier mistakes.
     // A move that gives away a decisive advantage still counts.
     if ((start > 0.05 && start < 0.95) || loss >= 0.1) {
-      totalLoss += bestCode === played ? 0 : Math.max(0, start - end);
+      totalLoss += loss;
       ratingMoves++;
     }
     if (loss >= 0.25) blunders++;
@@ -87,7 +87,7 @@ export function gamePerformance(samples) {
   // include every analyzed move so long, one-sided games still get an estimate.
   const movesUsed = ratingMoves >= 8 ? ratingMoves : samples.length;
   const mean = totalLoss / movesUsed;
-  const elo = Math.max(400, Math.min(2600, Math.round((2600 - 4800 * Math.sqrt(mean)) / 100) * 100));
+  const elo = Math.max(400, Math.min(2600, Math.round((2600 - 3800 * Math.sqrt(mean)) / 100) * 100));
   const label = mean <= 0.015 ? 'Very precise' : mean <= 0.05 ? 'Solid game'
     : mean < 0.10 ? 'Some inaccuracies' : 'Several costly moves';
   return {elo, label, mistakes, blunders, ratingMoves: movesUsed};
