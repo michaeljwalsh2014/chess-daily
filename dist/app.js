@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_RATINGS,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-ratings';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261209-free-bots';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin} from './coins.js?v=20261211-four-goals';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin} from './coins.js?v=20261212-mystery-card';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261211-bot-rebalance-v3';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261209-elite-badges';
@@ -24,7 +24,7 @@ let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demo
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261212-game-elo-balanced';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
-import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261211-bot-rebalance-v3';
+import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261212-mystery-card';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261208-streak-practice';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1274,8 +1274,9 @@ function storePage() {
   const botsByTier = Object.fromEntries(storeBotTiers.map(tier => [tier.id, []]));
   for (const offer of botOffers) botsByTier[storeTierForBot(offer[0])].push(offer);
   const botTier = storeBotTier ?? storeBotTiers.find(tier => botsByTier[tier.id].length)?.id ?? 'easy';
-  const visibleBotOffers = botsByTier[botTier];
   const mysteryBotIncluded = pro || ownsUnlock(wallet, 'mystery_elo');
+  const mysteryOffer = [38, STORE_UNLOCKS.mystery_elo.price];
+  const visibleBotOffers = tab==='bots' ? [...botsByTier[botTier], mysteryOffer] : [];
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     <div class="store-tabs" role="group" aria-label="Store sections">
       ${Object.entries(storeTabs).map(([key,label])=>
@@ -1296,20 +1297,23 @@ function storePage() {
       `<h2 class="section-space">${label}</h2>${grid(available.filter(([,offer])=>offer.extra===kind))}`).join('') : ''}
     ` : ''}
     ${tab==='bots' ? `<div class="store-tabs" role="group" aria-label="Bot difficulty">
-      ${storeBotTiers.map(tier => `<button type="button" class="button secondary" data-store-bot-tier="${tier.id}" aria-pressed="${tier.id===botTier}">${tier.label} (${botsByTier[tier.id].length})</button>`).join('')}
+      ${storeBotTiers.map(tier => `<button type="button" class="button secondary" data-store-bot-tier="${tier.id}" aria-pressed="${tier.id===botTier}">${tier.label} (${botsByTier[tier.id].length + 1})</button>`).join('')}
     </div>` : ''}
-    ${tab==='bots' && !visibleBotOffers.length ? '<p class="fine">No bots are listed at this difficulty right now.</p>' : ''}
     ${visibleBotOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
       const preview = storeBotPreviewHTML(level);
-      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${pro ? 'Included with Pro' : price+' coins'}${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
+      const mystery = level === mysteryOffer[0];
+      const canPlay = pro || (mystery && mysteryBotIncluded);
+      const priceLabel = pro ? 'Included with Pro' : canPlay ? 'Unlocked' : price+' coins';
+      const purchaseAttributes = mystery ? 'data-buy-unlock="mystery_elo"' : `data-buy-bot="${level}" data-offer-date="${date}"`;
+      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${priceLabel}${!mystery && recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
         ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board${LEVELS[level].pieceTheme ? ' and themed pieces appear' : ' appears'} during matches against this bot.</p>` : ''}
+        ${mystery ? `<p class="fine">${esc(STORE_UNLOCKS.mystery_elo.description)}</p>` : ''}
         ${LEVELS[level].playStyle ? `<p class="fine">${LEVELS[level].playStyle}</p>` : ''}
         ${!pro && daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
-        ${pro ? `<button class="button primary" data-practice-bot="${level}">Play ${LEVELS[level].name}</button>` : `<button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button>`}</section>`;
+        ${canPlay ? `<button class="button primary" data-practice-bot="${level}">Play ${LEVELS[level].name}</button>` : `<button class="button primary" ${purchaseAttributes} ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button>`}</section>`;
     }).join('')}
-    ${tab==='bots' ? `<details class="panel section-space"><summary>Mystery Elo · matches your level</summary>${mysteryBotIncluded ? `<p>${esc(STORE_UNLOCKS.mystery_elo.description)}</p><button class="button primary" data-practice-bot="38">Play Mystery Elo</button>` : storeUnlockHTML('mystery_elo', STORE_UNLOCKS.mystery_elo, coins, wallet)}</details>` : ''}
     </div>`;
 }
 

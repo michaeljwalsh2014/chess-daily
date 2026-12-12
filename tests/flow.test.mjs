@@ -526,6 +526,11 @@ test('the Store removes purchased bots, clock unlocks, and themes without removi
   const r=storeOwnershipFlow();
   const offersByTier=r.firstBotPages.map(page=>[...page.matchAll(/data-buy-bot="(\d+)"/g)].map(match=>match[1]));
   assert.equal(offersByTier.length,4);
+  for(const page of r.firstBotPages){
+    assert.match(page,/data-buy-unlock="mystery_elo"/);
+    assert.match(page,/class="store-bot-preview" data-store-theme="mystery-vault"/);
+    assert.doesNotMatch(page,/matches your level|matched to your playing level/i);
+  }
   assert.equal(offersByTier.filter(offers=>offers.includes(String(r.level))).length,1);
   assert.ok(r.boughtBot&&r.boughtClock&&r.boughtTheme);
   assert.match(r.firstBots,new RegExp('data-buy-bot="'+r.level+'"'));

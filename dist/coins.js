@@ -186,7 +186,7 @@ export function buyBot(wallet, { level, date }) {
 export const STORE_UNLOCKS = {
   mystery_elo: {
     name: 'Mystery Elo',
-    description: 'A hidden-strength bot that matches your current playing level. Its strength stays fixed for the whole game. Your first win each day earns 3 coins.',
+    description: 'Your first win each day earns 3 coins.',
     bot: true,
     proOnly: false,
     price: 10,
