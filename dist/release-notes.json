@@ -1,8 +1,10 @@
 {
   "date": "2026-12-12",
-  "revision": 1,
+  "revision": 2,
   "items": [
-    "Play Computer now shows whether your clock counts toward the daily Rapid win goal. Pick 10 minutes to play Rapid.",
-    "Coin Store bots are grouped by difficulty so you can find the level you want."
+    "Meet Gambit Jack and Iron Shell in the Coin Store. Each has its own board and piece set.",
+    "On iPad, Play Computer has a larger board with the setup controls below it.",
+    "Find Coin Store bots by difficulty or use Recommended to see bots near your Elo.",
+    "Play Computer shows whether your clock counts toward the daily Rapid win goal. Pick 10 minutes to play Rapid."
   ]
 }
