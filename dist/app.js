@@ -1126,7 +1126,7 @@ function trophiesPage() {
    const claimed=wallet.entries.find(e=>e.kind==='trophy-collection'&&e.id===id);
    const reward=collection.reward+(hasPlan()?3:0);
    if(!open.length&&claimed)return '';
-   return `<section class="trophy-collection"><div class="trophy-collection-heading"><h2>${collection.name}</h2><p>${collection.trophies.length-open.length}/${collection.trophies.length} earned · ${claimed ? `${Number.isFinite(claimed.coins) ? fmt(claimed.coins)+' coins' : 'Coin reward'} claimed previously` : reward+' coins for completing the collection'}</p></div>
+   return `<section class="trophy-collection"><div class="trophy-collection-heading"><h2>${collection.name}</h2><p>${collection.trophies.length-open.length}/${collection.trophies.length} earned · ${claimed ? `Coin reward already claimed${Number.isFinite(claimed.coins) ? ` (${claimed.coins} coins paid)` : ''}` : reward+' coins for completing the collection'}</p></div>
    ${open.length?`<div class="trophy-grid">${open.map(trophy=>`<article class="panel trophy-card">${trophyIllustration(trophy.art)}<h3>${trophy.name}</h3><p>${trophy.description}</p><div class="trophy-actions">${trophy.action==='bots'?[2,3,4].filter(level=>!trophyWonBot(wallet,level)).map(level=>`<button class="button secondary" data-trophy-action="bot:${level}">Play ${LEVELS[level].name}</button>`).join(''):`<button class="button secondary" data-trophy-action="${trophy.action}">Start</button>`}</div></article>`).join('')}</div>`:`<button class="button primary" data-collection-claim="${id}">Claim ${reward} coins</button>`}
    </section>`;
   }).join('')}
