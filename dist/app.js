@@ -269,8 +269,8 @@ function requestReviewExit(target){
   $('#review-exit-message').textContent=`You’re ${missing.join(' and ')} away from earning 2 review coins. Leave now and you can return to this game review later.`;
   reviewExitTarget=target;
   $('#review-exit-stay').onclick=()=>{reviewExitTarget=null;dialog.close()};
-  $('#review-exit-leave').onclick=()=>{const next=reviewExitTarget;reviewExitTarget=null;dialog.close();reviewActivity=null;if(next==='games-list'){cancelReviewAnalysis();resetReviewVariation();reviewGameIndex=null;go('games')}else{reviewSkipExitPrompt=true;go(next)}};
-  $('#review-exit-leave').textContent=target==='dashboard'?'Go home':target==='games-list'?'All games':'Leave review';
+  $('#review-exit-leave').onclick=()=>{const next=reviewExitTarget;reviewExitTarget=null;dialog.close();if(next==='finish-review'){void completeGameReview({finish:true, skipExitPrompt:true});return}reviewActivity=null;if(next==='games-list'){cancelReviewAnalysis();resetReviewVariation();reviewGameIndex=null;go('games')}else{reviewSkipExitPrompt=true;go(next)}};
+  $('#review-exit-leave').textContent=target==='finish-review'?'Finish review':target==='dashboard'?'Go home':target==='games-list'?'All games':'Leave review';
   dialog.oncancel=()=>{reviewExitTarget=null};
   if(!dialog.open)dialog.showModal();
   return true;
@@ -3017,7 +3017,7 @@ function updateReviewRewardStatus() {
   finish.title = rewardReady ? 'Finish this review to save your progress and claim 2 coins.' : 'Inspect three analyzed moves to finish. Review coins also need 30 active seconds and activity on two positions, or an arrow.';
 }
 
-async function completeGameReview({ finish = false } = {}) {
+async function completeGameReview({ finish = false, skipExitPrompt = false } = {}) {
   const activity = reviewActivity;
   if (!activity || activity.saving || activity.game.kind === MONTHLY_GAME) return;
   tickReviewActivity();
@@ -3025,6 +3025,7 @@ async function completeGameReview({ finish = false } = {}) {
   const details = reviewRewardDetails(activity);
   const qualified = reviewQualifies(details);
   if (!qualified && !(finish && reviewGoalReady(game))) return;
+  if (finish && !skipExitPrompt && requestReviewExit('finish-review')) return;
   activity.saving = true;
   updateReviewRewardStatus();
   try {
