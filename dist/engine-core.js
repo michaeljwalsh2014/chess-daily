@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261211-bot-rebalance-v3';
+import { LEVELS } from './game-core.js?v=20261212-gambit-jack-iron-shell';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -19,7 +19,7 @@ function squareTerms(piece, square, endgame) {
   return endgame ? center * 12 : -center * 5;
 }
 
-function evaluate(chess) {
+function evaluate(chess, styleLevel = 0, botColor = null) {
   if (chess.isCheckmate()) return -mateScore;
   if (chess.isDraw()) return 0;
 
@@ -46,6 +46,22 @@ function evaluate(chess) {
       if (!piece) continue;
       const sign = piece.color === 'w' ? 1 : -1;
       whiteScore += sign * (pieceValue[piece.type] + squareTerms(piece, piece.square, endgame));
+    }
+  }
+  if (!endgame && botColor && (styleLevel === 39 || styleLevel === 40)) {
+    const backRank = botColor === 'w' ? '1' : '8';
+    const sign = botColor === 'w' ? 1 : -1;
+    const ownPieces = board.flat().filter(piece => piece?.color === botColor);
+    if (styleLevel === 39) {
+      const developed = ownPieces.filter(piece => ['n','b'].includes(piece.type) && piece.square[1] !== backRank).length;
+      whiteScore += sign * developed * 16;
+    } else {
+      const kingFile = ownPieces.find(piece => piece.type === 'k')?.square[0];
+      const shieldRank = botColor === 'w' ? '2' : '7';
+      const shieldFiles = kingFile === 'g' ? 'fgh' : kingFile === 'c' ? 'abc' : '';
+      const shield = ownPieces.filter(piece => piece.type === 'p' && piece.square[1] === shieldRank &&
+        shieldFiles.includes(piece.square[0])).length;
+      whiteScore += sign * (shield ? 18 + 12 * shield : 0);
     }
   }
   if (whiteBishops > 1) whiteScore += 28;
@@ -85,6 +101,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       if (withHistory.fen() === fen) chess = withHistory;
     } catch { /* Keep the supplied FEN if the move history cannot be restored. */ }
   }
+  const botColor = chess.turn();
   const config = LEVELS[level] || LEVELS[2];
   const santaDifficulty = level === SANTA_LEVEL ? options.santaDifficulty : undefined;
   const maxDepth = santaDifficulty === 'easier' ? 1 : santaDifficulty === 'harder' ? 4 : config.depth;
@@ -135,12 +152,12 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     const inCheck = chess.isCheck();
     let standPat = -Infinity;
     if (!inCheck) {
-      standPat = evaluate(chess);
+      standPat = evaluate(chess, level, botColor);
       if (standPat >= beta) return beta;
       alpha = Math.max(alpha, standPat);
       if (qDepth >= 8) return alpha;
     } else if (qDepth >= 10) {
-      return evaluate(chess);
+      return evaluate(chess, level, botColor);
     }
 
     let moves = chess.moves({ verbose: true });
@@ -299,7 +316,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
   }
-  if ([25, 26, 27, 28, 29, 31, 32, 33, 34, 35].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
+  if ([25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 39, 40].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
     const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
     const likesMove = {
       25: root => root.san.includes('x') || /^R[a-h]/.test(root.san),
@@ -312,6 +329,8 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       33: root => /^[abgh][3-6]$/.test(root.san),
       34: root => historyMoves.length < 20 && /^[NB]/.test(root.san),
       35: root => /^R/.test(root.san),
+      39: root => root.san.endsWith('+'),
+      40: root => /^O-O/.test(root.san),
     }[level];
     const preferred = close.find(likesMove);
     if (preferred) selected = preferred;

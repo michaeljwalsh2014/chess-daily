@@ -67,6 +67,14 @@ const INKSTRIKE_LINES=OPENING_LINES.filter(line=>/^(e4 c5|e4 e5 Nf3 Nc6 d4) /.te
 const TIDEBREAKER_LINES=OPENING_LINES.filter(line=>/^(e4 c6|d4 d5|e4 e6) /.test(line.join(' ')));
 const DUNE_SCOUT_LINES=OPENING_LINES.filter(line=>/^(e4 c5|c4 Nf6) /.test(line.join(' ')));
 const AURORA_LINES=OPENING_LINES.filter(line=>/^(e4 e5|d4 Nf6|Nf3 Nf6) /.test(line.join(' ')));
+const GAMBIT_JACK_LINES = [
+  'e4 e5 Nf3 d5 exd5 e4 Qe2 Nf6',
+  'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 Nc6',
+  'c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5',
+  'd4 d5 c4 e6 Nc3 Nf6 cxd5 exd5',
+].map(line => line.split(' '));
+const IRON_SHELL_LINES = MEGALODON_LINES.filter(line =>
+  /^(e4 c6|d4 d5 c4 e6|Nf3 d5|c4 Nf6) /.test(line.join(' ')));
 const IRONWOOD_LINES=OPENING_LINES.filter(line=>/^(e4 c6|d4 d5|Nf3 d5) /.test(line.join(' ')));
 // Challenge White's center in the two-knight line, including saved games
 // where Megalodon has already played ...a5.
@@ -89,7 +97,7 @@ export function standardOpening(data){
  // Other bots occasionally leave book to keep their play varied.
  if(!megalodon&&![3,11].includes(level)&&(hash>>>0)%12===0)return null;
  const continuations=line=>line.length>history.length&&history.every((san,i)=>san===line[i]);
- const repertoire={18:CHROMEJAW_LINES,19:IRONFIN_LINES,20:GHOSTFIN_LINES,21:INKSTRIKE_LINES,22:TIDEBREAKER_LINES,33:DUNE_SCOUT_LINES,34:AURORA_LINES,35:IRONWOOD_LINES}[data.level];
+ const repertoire={18:CHROMEJAW_LINES,19:IRONFIN_LINES,20:GHOSTFIN_LINES,21:INKSTRIKE_LINES,22:TIDEBREAKER_LINES,33:DUNE_SCOUT_LINES,34:AURORA_LINES,35:IRONWOOD_LINES,39:GAMBIT_JACK_LINES,40:IRON_SHELL_LINES}[data.level];
  const preferred=repertoire?.filter(continuations)??[];
  const choices=megalodonReply?[megalodonReply]:[...new Set((preferred.length?preferred:OPENING_LINES.filter(continuations)).map(line=>line[history.length]))];
  if(!choices.length)return null;

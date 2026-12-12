@@ -1,10 +1,10 @@
-import {standardOpening} from './opening-book.js?v=20261212-ghostfin-center';
+import {standardOpening} from './opening-book.js?v=20261212-gambit-jack-iron-shell';
 import {Chess} from './vendor/chess.js';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261211-mystery-tactics';
-import { LEVELS } from './game-core.js?v=20261212-ghostfin';
+import { LEVELS } from './game-core.js?v=20261212-gambit-jack-iron-shell';
 import { stockfishMove } from './strong-engine.js?v=20261212-ghostfin';
-import { chooseMove } from './engine-core.js?v=20261211-bot-rebalance-v3';
+import { chooseMove } from './engine-core.js?v=20261212-gambit-jack-iron-shell';
 import { SANTA_LEVEL } from './monthly-bot.js';
 
 function shouldUseConversionSearch(fen) {

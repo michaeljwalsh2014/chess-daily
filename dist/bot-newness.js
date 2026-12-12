@@ -3,6 +3,8 @@ const NEW_BADGE_MS = 48 * 60 * 60 * 1000;
 // First successful public release, in UTC. These times only control the badge,
 // not the Store offer, the bot's availability, or the player's ownership.
 const botReleasedAt = new Map([
+  ['39', '2026-12-12T16:53:24.464Z'],
+  ['40', '2026-12-12T16:53:24.475Z'],
   ['20', '2026-12-05T16:35:44Z'],
   ['21', '2026-12-05T16:35:44Z'],
   ['22', '2026-12-05T16:35:44Z'],
