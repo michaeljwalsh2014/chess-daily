@@ -274,7 +274,7 @@ export const STORE_UNLOCKS = {
   soft_chimes: { name: 'Soft Chimes', extra: 'sound', proOnly: true, price: 4, description: 'A quiet pair of bell tones on each move.' },
   retro_led: { name: 'Retro LED', extra: 'clock', proOnly: true, price: 4, description: 'A dark clock with red digital numbers.' },
   brass_clock: { name: 'Brass Tournament', extra: 'clock', proOnly: true, price: 5, description: 'A brass-rimmed analogue-inspired clock face.' },
-  sand_timer: { name: 'Hourglass', extra: 'clock', proOnly: true, price: 5, description: 'A drawn hourglass flips once every second.' },
+  sand_timer: { name: 'Hourglass', extra: 'clock', proOnly: true, price: 5, description: 'The hourglass flips on the active player’s clock.' },
   lightning_mate: { name: 'Lightning Strike', extra: 'mate', proOnly: true, price: 6, description: 'A lightning bolt cuts across the board on a checkmate win.' },
   spotlight_mate: { name: 'Spotlight', extra: 'mate', proOnly: true, price: 5, description: 'A golden spotlight sweeps the board on a checkmate win.' },
   ripple_mate: { name: 'Water Ripple', extra: 'mate', proOnly: true, price: 6, description: 'Ripples spread across the board on a checkmate win.' },
