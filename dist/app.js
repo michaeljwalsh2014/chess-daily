@@ -3,7 +3,7 @@ import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_RATINGS,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-ratings';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261212-gambit-jack-iron-shell';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin} from './coins.js?v=20261212-benchmark-ratings';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261212-tournaments';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261212-benchmark-ratings';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
 import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261212-gambit-jack-iron-shell';
@@ -1086,7 +1086,6 @@ function startTrophyAction(action){
  if(action.startsWith('endgame:')){const exercise=ENDGAMES.find(e=>e.id===action.split(':')[1]);if(exercise)startMatch(exercise);return}
  if(action.startsWith('bot:')){const level=Number(action.split(':')[1]);if(!playableBot(level))return upgradeNudge();beginMatch(makeMatch(level,'10'))}
 }
-const tournamentLevels = [2, 3, 4];
 function collectionComplete(collection, wallet) {
   const id=Object.keys(trophyCollections).find(key=>trophyCollections[key]===collection);
   return collection.trophies.every(trophy=>trophyIsEarned(id,trophy,wallet));
@@ -1103,13 +1102,20 @@ function activityStoreHTML(wallet, tab) {
   }
   if (tab === 'tournaments') {
     if (!hasPlan()) return '<section class="panel section-space"><h2>Tournaments</h2><p>Tournaments are included with Pro.</p><button class="button secondary" data-goto="membership">Your Plan</button></section>';
-    const entries = wallet.entries.filter(e => e.kind === 'tournament-entry');
-    const entry = entries.at(-1);
-    const rounds = entry ? wallet.entries.filter(e => e.kind === 'tournament-round' && e.id === entry.id) : [];
-    const lost = rounds.some(e => e.result !== 'win');
-    const won = rounds.filter(e => e.result === 'win').length;
-    const active = entry && !lost && won < tournamentLevels.length;
-    return `<section class="panel section-space"><h2>Three Bot Challenge</h2><p>Beat Little Fish, Big Fish, and Razor Teeth in order. Entry costs 5 coins. Win all three games to earn 12 coins. A draw or loss ends the run.</p><p>${entry ? `Wins: ${won}/3${lost?' · Run ended':won===3?' · Champion':''}` : 'Ready to enter'}</p>${active ? `<button class="button primary" data-tournament-play>Play round ${won+1} · ${LEVELS[tournamentLevels[won]].name}</button>` : `<button class="button primary" data-tournament-enter ${balance(wallet)<5?'disabled':''}>Enter for 5 coins</button>`}</section>`;
+    const run = tournamentStatus(wallet);
+    const legacy = run?.next && !run.entry.opponents;
+    const inProgress = run?.next && state.match?.kind === 'tournament' &&
+      state.match.tournamentId === run.entry.id && !state.match.result;
+    const summary = run ? `<p><strong>${run.wins} of ${run.opponents.length} bots beaten · ${tournamentCoins(run.coins)} earned</strong></p>` : '';
+    const result = run?.result ? `<p>${tournamentEndMessage(run)}</p>` : '';
+    const next = run?.next ? `<p>Round ${run.wins + 1} · ${esc(LEVELS[run.next.level].name)}${legacy ? '' : ` · ${tournamentCoins(run.next.coins)} for a win`}</p>` : '';
+    const action = run?.next
+      ? `<button class="button primary" data-tournament-play>${inProgress ? 'Resume round' : `Play round ${run.wins + 1}`}</button>`
+      : `<button class="button primary" data-tournament-enter ${balance(wallet) < TOURNAMENT_ENTRY_COST ? 'disabled' : ''}>${run ? 'Enter again' : 'Enter'} for ${TOURNAMENT_ENTRY_COST} coins</button>`;
+    return `<section class="panel section-space"><h2>${legacy ? 'Three Bot Challenge' : 'Bot Tournament'}</h2>
+      <p>${legacy ? 'Win all three games in your existing run to earn 12 coins. A loss or draw ends the run.'
+        : `We pick your opponents for up to ${TOURNAMENT_ROUNDS} rounds, starting near your rating. Each win earns coins, with stronger bots paying more. Your first loss or draw ends the tournament, and you keep the coins you earned.`}</p>
+      ${summary}${result}${next}${action}</section>`;
   }
   return '';
 }
@@ -1174,35 +1180,76 @@ async function recordPackSolve(result) {
   });
 }
 async function enterTournament() {
-  if (!hasPlan()) return;
-  const entered=await updateWallet(wallet=>{
-    const entry=wallet.entries.filter(e=>e.kind==='tournament-entry').at(-1);
-    const rounds=entry ? wallet.entries.filter(e=>e.kind==='tournament-round'&&e.id===entry.id) : [];
-    if (entry && rounds.length<3 && !rounds.some(e=>e.result!=='win') || balance(wallet)<5) return false;
-    wallet.entries.push({kind:'tournament-entry',id:crypto.randomUUID(),date:rewardDate(),coins:-5}); return true;
-  });
-  toast(entered?'Tournament entered.':'Could not enter the tournament.'); render();
+  if (!hasPlan()) return upgradeNudge();
+  try {
+    await recoverTournamentResults();
+    const tournamentBots = allBotKeys.filter(level => !['6', '7'].includes(level));
+    const opponents = tournamentLineup(tournamentBots, currentRating() ?? ratingStartingPoint());
+    const entered = await updateWallet(wallet => enterTournamentRun(wallet, crypto.randomUUID(), rewardDate(), opponents));
+    toast(entered ? 'Tournament entered.' : 'Could not enter the tournament.');
+    if (view === 'store') render();
+  } catch {
+    toast('Your browser could not save the tournament entry.');
+  }
 }
-function playTournamentRound() {
+async function playTournamentRound() {
   if (!hasPlan()) return upgradeNudge();
   settleMatch();
-  if (state.match && !state.match.result) return toast('Finish or resign from your current game first.');
-  const wallet=readWallet(),entry=wallet.entries.filter(e=>e.kind==='tournament-entry').at(-1);
-  const rounds=entry ? wallet.entries.filter(e=>e.kind==='tournament-round'&&e.id===entry.id) : [];
-  if (!entry || rounds.some(e=>e.result!=='win') || rounds.length>=tournamentLevels.length) return render();
-  beginMatch(makeMatch(tournamentLevels[rounds.length],'10',{kind:'tournament',tournamentId:entry.id,tournamentRound:rounds.length}));
+  try {
+    await recoverTournamentResults();
+  } catch {
+    return toast('Your browser could not save tournament progress.');
+  }
+  if (view !== 'store') return;
+  const run = tournamentStatus(readWallet());
+  if (!run?.next) return render();
+  const game = state.match;
+  if (game && !game.result) {
+    if (game.kind === 'tournament' && game.tournamentId === run.entry.id && game.tournamentRound === run.wins) return go('game');
+    return toast('Finish or resign from your current game first.');
+  }
+  beginMatch(makeMatch(run.next.level, '10', {kind: 'tournament', tournamentId: run.entry.id, tournamentRound: run.wins}));
+}
+function recoverTournamentResults() {
+  const run = tournamentStatus(readWallet());
+  if (!run?.next) return;
+  const pending = (state.games || []).filter(game => game.kind === 'tournament' &&
+    game.tournamentId === run.entry.id && game.tournamentRound >= run.rounds.length);
+  if (!pending.length) return;
+  return updateWallet(wallet => {
+    let changed = false;
+    for (const game of pending) {
+      if (settleTournamentRound(wallet, game, rewardDate())) changed = true;
+    }
+    return changed;
+  });
 }
 async function recordTournamentResult(game) {
-  await updateWallet(wallet=>{
-    const entry=wallet.entries.find(e=>e.kind==='tournament-entry'&&e.id===game.tournamentId);
-    const rounds=wallet.entries.filter(e=>e.kind==='tournament-round'&&e.id===game.tournamentId);
-    if (!entry || rounds.some(e=>e.round===game.tournamentRound) || rounds.length!==game.tournamentRound || rounds.some(e=>e.result!=='win')) return false;
-    wallet.entries.push({kind:'tournament-round',id:game.tournamentId,round:game.tournamentRound,result:game.result,date:rewardDate(),coins:0});
-    if (game.result==='win' && game.tournamentRound===tournamentLevels.length-1) {
-      wallet.entries.push({kind:'tournament-reward',id:game.tournamentId,date:rewardDate(),coins:12});
-    }
-    return true;
-  });
+  const round = await updateWallet(wallet => settleTournamentRound(wallet, game, rewardDate()));
+  if (!round) return;
+  if (view === 'store' || view === 'coins' || (view === 'game' && game.result === 'win' && state.match?.id === game.id)) render();
+}
+function tournamentCoins(coins) {
+  return `${coins} ${coins === 1 ? 'coin' : 'coins'}`;
+}
+function tournamentEndMessage(run) {
+  if (run.result === 'complete') return `Tournament complete! You beat all ${run.opponents.length} bots.`;
+  return run.result === 'draw' ? 'Tournament over. The round ended in a draw.' : 'Tournament over. You lost this round.';
+}
+function tournamentResultHTML(game) {
+  if (game.kind !== 'tournament') return '';
+  const run = tournamentStatus(readWallet(), game.tournamentId);
+  const round = run?.rounds[game.tournamentRound];
+  if (!round) return game.result === 'win' ? '' : `<p><strong>${tournamentEndMessage({result: game.result})}</strong></p>`;
+  if (round.gameId != null && round.gameId !== game.id) return '<p>This tournament round is already recorded.</p>';
+  const result = round.result !== 'win' ? round.result : game.tournamentRound === run.opponents.length - 1 ? 'complete' : null;
+  const reward = run.entry.opponents ? round.coins : result === 'complete' ? run.coins : 0;
+  return `${result ? `<p><strong>${tournamentEndMessage({...run, result})}</strong></p>` : ''}
+    ${reward ? `<p>+${tournamentCoins(reward)} earned</p>` : ''}`;
+}
+function openTournament() {
+  storeTab = 'tournaments';
+  go('store');
 }
 
 const storeExtraGroups = {sound:'Move Sounds',clock:'Clock Skins',mate:'Checkmate Effects',banter:'Bot Banter'};
@@ -2283,7 +2330,7 @@ function bindDynamite() {
 }
 
 function gamePage(){settleMatch();const m=state.match;const setup=lastGameSetup(),custom=!!setup.customDraft||!!customClockInfo(setup.control);if(!m)return `<div class="simple-home game-setup"><div class="game-setup-intro"><div class="setup-board-heading"><span>Ready to play</span><button class="text-button" data-goto="dashboard">Your checklist →</button></div><div class="game-setup-preview" ${botBoardTheme(setup.level) ? `data-bot-board="${botBoardTheme(setup.level)}"` : ''} aria-label="Preview of your selected board and pieces">${gameSetupPreviewBoard(setup.level)}</div></div><div class="panel quick-game-panel"><h1 class="game-setup-title">Play computer</h1><div class="form-grid">${botPicker('game-level','Choose your computer',setup.control,setup.level)}<div class="form-field"><span>Time control</span><div class="bot-picker"><select id="time-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${!custom&&k===setup.control?'selected':''}>${t.name}${k==='10'?' · Rapid':''}</option>`).join('')}${hasPlan('custom_clocks')?`<option value="custom" ${custom?'selected':''}>Custom time…</option>`:''}</select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('game',setup.control,setup.customDraft)}</div><div class="quick-times" role="group" aria-label="Quick time controls">${['1','5','10'].map(key=>`<button class="button secondary" data-quick-time="${key}" aria-pressed="${!custom&&setup.control===key}">${key==='10'?'10 min · Rapid':key+' min'}</button>`).join('')}</div><p class="fine" id="rapid-clock-hint" role="status"></p><button class="button primary" id="start-game" aria-describedby="rapid-clock-hint">Start game</button><div class="setup-more"><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" data-goto="arena">Bot Arena</button><button class="button secondary" data-goto="games">Game review</button></div></div>${gameReport()}</div>`;
-const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):gameBoardPosition(m,c);const annotationKey=JSON.stringify([m.id,browsing?liveHistoryStep:null,displayed.fen()]);if(liveDrawing?.key!==annotationKey)liveDrawing=null;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{pieceImage:(color,type)=>matchPieceImage(m.level,color,type),interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:(browsing?displayed:c).history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise),monthly=m.kind===MONTHLY_GAME;return `<section class="game-room" data-timed="${!!m.clock}"><div class="row wrap game-toolbar"><button class="button secondary" data-goto="${monthly?MONTHLY_GAME:'dashboard'}">${monthly?'Bot of the Month':'Checklist'}</button><b>${monthly?esc(LEVELS[m.level].name)+' · '+(m.level===SANTA_LEVEL&&m.santaDifficulty&&m.santaDifficulty!=='normal'?challengeDifficultyLabels[m.santaDifficulty]:monthlyBot(m.monthlyDate).rating+' Elo'):m.kind==='daily-challenge'?(m.challengeRound==='rematch'?'Rematch · ':'Beat the Bot · ')+LEVELS[m.level].name:end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button>${boardFocusButton()}</div>${clockHTML(m)}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}${storeBanterHTML(m)}${m.result||m.paused?`<span class="fine">${m.result?esc(resultMessage(m).explanation):'Both clocks are stopped.'}</span>`:''}</div><div class="game-board board-wrap" data-board-annotations="live" data-annotation-key="${esc(annotationKey)}" ${botBoardTheme(m.level) ? `data-bot-board="${botBoardTheme(m.level)}"` : ''}>${board}${userArrowsHTML('live',annotationKey)}${santaCelebration?.game===m?santaCelebrationHTML():m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${m.santaGiftCoins?santaGiftReceiptHTML(m.santaGiftCoins):''}${challengeRewardHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button secondary" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':monthly?'Back to Bot of the Month':'New game'}</button></div></div>`:''}${m.paused&&!browsing?'<div class="paused-overlay"><button class="button primary" id="resume-game">Resume game</button></div>':''}</div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c,'You','Computer',m.level))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary premove-button" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${monthly?'':dynamiteButton(m)}${m.result?'':`<button class="button secondary" id="resign-game">Resign</button>${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
+const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):gameBoardPosition(m,c);const annotationKey=JSON.stringify([m.id,browsing?liveHistoryStep:null,displayed.fen()]);if(liveDrawing?.key!==annotationKey)liveDrawing=null;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{pieceImage:(color,type)=>matchPieceImage(m.level,color,type),interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:(browsing?displayed:c).history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise),monthly=m.kind===MONTHLY_GAME;return `<section class="game-room" data-timed="${!!m.clock}"><div class="row wrap game-toolbar"><button class="button secondary" data-goto="${monthly?MONTHLY_GAME:'dashboard'}">${monthly?'Bot of the Month':'Checklist'}</button><b>${monthly?esc(LEVELS[m.level].name)+' · '+(m.level===SANTA_LEVEL&&m.santaDifficulty&&m.santaDifficulty!=='normal'?challengeDifficultyLabels[m.santaDifficulty]:monthlyBot(m.monthlyDate).rating+' Elo'):m.kind==='daily-challenge'?(m.challengeRound==='rematch'?'Rematch · ':'Beat the Bot · ')+LEVELS[m.level].name:m.kind==='tournament'?'Round '+(m.tournamentRound+1)+' · '+esc(LEVELS[m.level].name):end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button>${boardFocusButton()}</div>${clockHTML(m)}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}${storeBanterHTML(m)}${m.result||m.paused?`<span class="fine">${m.result?esc(resultMessage(m).explanation):'Both clocks are stopped.'}</span>`:''}</div><div class="game-board board-wrap" data-board-annotations="live" data-annotation-key="${esc(annotationKey)}" ${botBoardTheme(m.level) ? `data-bot-board="${botBoardTheme(m.level)}"` : ''}>${board}${userArrowsHTML('live',annotationKey)}${santaCelebration?.game===m?santaCelebrationHTML():m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${m.santaGiftCoins?santaGiftReceiptHTML(m.santaGiftCoins):''}${challengeRewardHTML(m)}${tournamentResultHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='tournament'||(m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate()))?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button ${m.kind==='tournament'?'primary':'secondary'}" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':monthly?'Back to Bot of the Month':m.kind==='tournament'?'Back to tournament':'New game'}</button></div></div>`:''}${m.paused&&!browsing?'<div class="paused-overlay"><button class="button primary" id="resume-game">Resume game</button></div>':''}</div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c,'You','Computer',m.level))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary premove-button" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${monthly?'':dynamiteButton(m)}${m.result?'':`<button class="button secondary" id="resign-game">Resign</button>${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
 function arenaPage(){return `<div class="simple-home arena-setup"><div class="eyebrow">LET THE BOTS PLAY</div><h1>Bot Arena.</h1><p>Choose two opponents and a clock, then watch the game unfold.</p><div class="panel"><div class="form-grid">${botPicker('arena-white','White bot','30s',botListMode==='master'?'4':botListMode==='easy'?'2':['advanced','recommended'].includes(botListMode)?'3':'9')}${botPicker('arena-black','Black bot','30s',botListMode==='master'?'5':botListMode==='easy'?'3':'4')}<div class="form-field full"><span>Time control</span><div class="bot-picker"><select id="arena-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${k==='30s'?'selected':''}>${t.name}</option>`).join('')}<option value="custom">Custom time…</option></select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('arena')}</div><p class="fine">Arena games run locally and do not affect your rating.</p><button class="button primary" id="start-arena">Start arena game</button></div></div>`}
 function arenaPosition(){const c=new Chess();for(const san of arenaMatch.moves)c.move(san);return c}
 function arenaLivePage(){const m=arenaMatch;if(!m)return arenaPage();const c=arenaPosition(),status=m.result?m.result==='finished'?(m.winner?`${m.winner==='w'?'White':'Black'} wins`:'Draw'):m.result==='timeout'?`${m.winner==='w'?'White':'Black'} wins on time`:'Bot engine stopped':m.paused?'Paused':`${m.turn==='w'?LEVELS[m.whiteLevel].name:LEVELS[m.blackLevel].name} is thinking`,outcome=m.result==='finished'?(m.winner?`${m.winner==='w'?'White':'Black'} wins`:'Draw'):m.result==='timeout'?`${m.winner==='w'?'White':'Black'} wins on time`:'Bot engine stopped',reason=m.reason||(m.result==='timeout'?'Time expired':m.result==='error'?'The bot engine stopped unexpectedly':'The game has ended.');return `<section class="arena-room"><div class="row wrap arena-heading"><button class="button secondary" id="arena-exit">Bot Arena</button><b>${controlInfo(m.control).name}</b><button class="button secondary" id="arena-pause" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button></div><div class="arena-status"><h2>${esc(status)}</h2><p class="fine">White: ${esc(LEVELS[m.whiteLevel].name)} · Black: ${esc(LEVELS[m.blackLevel].name)}</p></div><div class="arena-clocks"><div class="game-clock ${m.turn==='w'&&!m.paused&&!m.result?'running':''}"><span>White · ${esc(LEVELS[m.whiteLevel].name)}${botBadges(m.whiteLevel)}</span><b id="arena-white-clock">${m.clock?clockDisplay(m.clock.w):'Untimed'}</b></div><div class="game-clock ${m.turn==='b'&&!m.paused&&!m.result?'running':''}"><span>Black · ${esc(LEVELS[m.blackLevel].name)}${botBadges(m.blackLevel)}</span><b id="arena-black-clock">${m.clock?clockDisplay(m.clock.b):'Untimed'}</b></div></div><div class="game-board board-wrap">${boardHTML(c,{staticBoard:true,last:c.history({verbose:true}).at(-1)})}${m.result?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">ARENA GAME OVER</div><h1>${esc(outcome)}</h1><p>${esc(reason)}</p><button class="button primary" id="arena-result-new">New arena game</button></div></div>`:''}</div>${liveMovesHTML(c,'',materialHTML(c,'White','Black'))}<div class="arena-controls"><button class="button primary" id="arena-new">${m.result?'New arena game':'Stop game'}</button></div></section>`}
@@ -2500,7 +2547,7 @@ function handleGameSquare(square) {
   if (candidates[0].promotion) return chooseGamePromotion(game, move);
   playGameMove(move);
 }
-function bindGame(){bindDynamite();if($('#retry-daily-challenge'))$('#retry-daily-challenge').onclick=startDailyChallenge;bindReview();bindEndgameDemo();if($('#cancel-premove'))$('#cancel-premove').onclick=()=>{clearPremoves(state.match);gameSelection=null;save();render()};$$('[data-endgame]').forEach(b=>b.onclick=()=>{if(state.match&&!state.match.result)return toast('Finish or resign from your current game first.');startEndgameDemo(ENDGAMES.find(e=>e.id===b.dataset.endgame))});if(view!=='game')return;if($('#live-history-back'))$('#live-history-back').onclick=()=>browseLiveHistory(-1);if($('#live-history-next'))$('#live-history-next').onclick=()=>browseLiveHistory(1);if($('#live-history-latest'))$('#live-history-latest').onclick=()=>{liveHistoryStep=null;gameSelection=null;render()};if($('#resign-game'))$('#resign-game').onclick=resignGame;if($('#start-game'))$('#start-game').onclick=()=>startMatch();if($('#pause-game'))$('#pause-game').onclick=toggleGamePause;if($('#resume-game'))$('#resume-game').onclick=toggleGamePause;if($('#retry-computer'))$('#retry-computer').onclick=()=>{state.match.error=false;requestReply();render()};if($('#new-game'))$('#new-game').onclick=()=>{const m=state.match,end=m.kind==='endgame',next=end&&m.result==='win'?ENDGAMES[ENDGAMES.findIndex(e=>e.id===m.exercise)+1]:null;stopEngine();state.match=null;save();if(next)startEndgameDemo(next);else go(m.kind===MONTHLY_GAME?MONTHLY_GAME:end?'endgames':m.kind==='daily-challenge'?'challenge':'game')};if(state.match){const moveScroll=$('.live-moves-scroll');if(moveScroll)moveScroll.scrollTop=moveScroll.scrollHeight;requestReply()}}
+function bindGame(){bindDynamite();if($('#retry-daily-challenge'))$('#retry-daily-challenge').onclick=startDailyChallenge;bindReview();bindEndgameDemo();if($('#cancel-premove'))$('#cancel-premove').onclick=()=>{clearPremoves(state.match);gameSelection=null;save();render()};$$('[data-endgame]').forEach(b=>b.onclick=()=>{if(state.match&&!state.match.result)return toast('Finish or resign from your current game first.');startEndgameDemo(ENDGAMES.find(e=>e.id===b.dataset.endgame))});if(view!=='game')return;if($('#live-history-back'))$('#live-history-back').onclick=()=>browseLiveHistory(-1);if($('#live-history-next'))$('#live-history-next').onclick=()=>browseLiveHistory(1);if($('#live-history-latest'))$('#live-history-latest').onclick=()=>{liveHistoryStep=null;gameSelection=null;render()};if($('#resign-game'))$('#resign-game').onclick=resignGame;if($('#start-game'))$('#start-game').onclick=()=>startMatch();if($('#pause-game'))$('#pause-game').onclick=toggleGamePause;if($('#resume-game'))$('#resume-game').onclick=toggleGamePause;if($('#retry-computer'))$('#retry-computer').onclick=()=>{state.match.error=false;requestReply();render()};if($('#new-game'))$('#new-game').onclick=()=>{const m=state.match,end=m.kind==='endgame',next=end&&m.result==='win'?ENDGAMES[ENDGAMES.findIndex(e=>e.id===m.exercise)+1]:null;stopEngine();state.match=null;save();if(next)startEndgameDemo(next);else if(m.kind==='tournament')openTournament();else go(m.kind===MONTHLY_GAME?MONTHLY_GAME:end?'endgames':m.kind==='daily-challenge'?'challenge':'game')};if(state.match){const moveScroll=$('.live-moves-scroll');if(moveScroll)moveScroll.scrollTop=moveScroll.scrollHeight;requestReply()}}
 let lessonWorker=null;
 const lessonReviewIntervals=[2,4,7,14,30],lessonDayMs=86400000;
 function lessonReviewFor(id){return state.skillLessonReviews?.[id]||null}
@@ -3324,6 +3371,7 @@ if(state.match){
   state.match=null;
  }
 }
+try { await recoverTournamentResults(); } catch { toast('Your browser could not save tournament progress.'); }
 restoreChecklist();
 render();
 openReleaseNotes(true);

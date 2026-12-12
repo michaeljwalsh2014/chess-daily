@@ -16,6 +16,62 @@ export function newWallet() {
 }
 
 export const balance = wallet => wallet.entries.reduce((sum, entry) => sum + entry.coins, 0);
+
+export const TOURNAMENT_ENTRY_COST = 5;
+const tournamentRatingOffsets = [-100, 0, 125, 250, 400];
+export const TOURNAMENT_ROUNDS = tournamentRatingOffsets.length;
+const legacyTournamentOpponents = [2, 3, 4].map(level => ({level, coins: 0}));
+
+export function tournamentLineup(levels, rating, random = Math.random) {
+  const remaining = [...new Set(levels.map(Number))].filter(level => recommendationRatings[level]);
+  const start = Number.isFinite(rating) && rating > 0 ? rating : 700;
+  const opponents = [];
+  for (const offset of tournamentRatingOffsets) {
+    if (!remaining.length) break;
+    const distance = level => Math.abs(recommendationRatings[level] - (start + offset));
+    remaining.sort((a, b) => distance(a) - distance(b));
+    const choices = remaining.slice(0, 3).filter(level => distance(level) <= distance(remaining[0]) + 100);
+    const level = choices[Math.floor(random() * choices.length)];
+    remaining.splice(remaining.indexOf(level), 1);
+    const difficulty = recommendationRatings[level] - start;
+    opponents.push({level, coins: Math.max(1, Math.min(8, 3 + Math.floor(difficulty / 150)))});
+  }
+  return opponents.sort((a, b) => recommendationRatings[a.level] - recommendationRatings[b.level]);
+}
+
+export function tournamentStatus(wallet, id) {
+  const entry = wallet.entries.findLast(item => item.kind === 'tournament-entry' && (id == null || item.id === id));
+  if (!entry) return null;
+  const opponents = entry.opponents ?? legacyTournamentOpponents;
+  const rounds = wallet.entries.filter(item => item.kind === 'tournament-round' && item.id === entry.id);
+  const wins = rounds.filter(round => round.result === 'win').length;
+  const lastResult = rounds.at(-1)?.result;
+  const result = lastResult && lastResult !== 'win' ? lastResult : wins === opponents.length ? 'complete' : null;
+  const finalReward = wallet.entries.find(item => item.kind === 'tournament-reward' && item.id === entry.id)?.coins ?? 0;
+  const coins = rounds.reduce((sum, round) => sum + round.coins, finalReward);
+  return {entry, opponents, rounds, wins, result, coins, next: result ? null : opponents[wins]};
+}
+
+export function enterTournamentRun(wallet, id, date, opponents) {
+  const run = tournamentStatus(wallet);
+  if ((run && !run.result) || balance(wallet) < TOURNAMENT_ENTRY_COST || opponents.length !== TOURNAMENT_ROUNDS) return false;
+  wallet.entries.push({kind: 'tournament-entry', id, date, coins: -TOURNAMENT_ENTRY_COST, opponents});
+  return true;
+}
+
+export function settleTournamentRound(wallet, game, date) {
+  const run = game.tournamentId && tournamentStatus(wallet, game.tournamentId);
+  if (!run?.next || game.tournamentRound !== run.rounds.length ||
+      Number(game.level) !== run.next.level || !['win', 'loss', 'draw'].includes(game.result)) return false;
+  const round = {kind: 'tournament-round', id: run.entry.id, date, round: game.tournamentRound,
+    gameId: game.id, result: game.result, coins: game.result === 'win' ? run.next.coins : 0};
+  wallet.entries.push(round);
+  if (!run.entry.opponents && game.result === 'win' && run.wins + 1 === run.opponents.length) {
+    wallet.entries.push({kind: 'tournament-reward', id: run.entry.id, date, coins: 12});
+  }
+  return round;
+}
+
 export const reviewCount = (wallet, date) => wallet.entries.filter(entry => entry.kind === 'review' && entry.date === date).length;
 export const reviewedForCoins = (wallet, id) => wallet.entries.some(entry => entry.kind === 'review' && entry.id === id);
 
