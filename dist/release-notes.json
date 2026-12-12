@@ -1,12 +1,10 @@
 {
   "date": "2026-12-11",
-  "revision": 9,
+  "revision": 10,
   "items": [
-    "Your streak reward celebrates each week with a trumpet, 15 coins, and a shortcut to the Store.",
-    "Store and Your Plan are together under the new Buy tab.",
-    "Dune Scout is now tuned to about 700 Elo, and The Librarian has stronger 1,850-Elo Stockfish play.",
-    "The Home Feedback button now has a larger, clearly visible envelope icon without growing wider.",
-    "On iPhone, Start game sits above the time and opponent pickers in a smaller setup card.",
-    "The computer game setup has a cleaner, shorter layout."
+    "Try themed puzzle packs or take on three bots in a row under Buy with Pro.",
+    "Play Computer has a simpler setup, with Start game easier to reach on iPhone.",
+    "Game Review fits better on iPad, with the controls closer to the board.",
+    "Preview matching board and piece designs in the Store."
   ]
 }
