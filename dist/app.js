@@ -317,7 +317,7 @@ function completeDailyGoal(goal) {
   const undoHost = $('#daily-goal-undo');
   if (!undoHost) return;
   showGoalUndo(undoHost, day, goal);
-  if (milestone === 1) celebrateGoal(1, dailyStreak(state.checks).current);
+  if (milestone === 1) celebrateGoal(1, dailyStreakStatus().current);
 }
 function showGoalUndo(host, day, goal) {
   const notice = document.createElement('div');
@@ -343,9 +343,14 @@ function checklistStatus(goal, checks) {
   return `<span class="daily-goal-status ${checks[goal] ? 'earned' : ''}" role="img" aria-label="${checks[goal] ? 'Complete' : 'Incomplete'}">${checks[goal] ? '✓' : ''}</span>`;
 }
 
+function dailyStreakStatus(now = new Date()) {
+  const protectedDays = redeemedStreakDays(readWallet(), state.streakRedemptions);
+  return dailyStreak(state.checks, now, protectedDays);
+}
+
 function streakHTML({ navigable = true } = {}) {
   todayGoals(state, dailyChecklistKey());
-  const { current, best, completedToday } = dailyStreak(state.checks, new Date(), redeemedStreakDays(readWallet(), state.streakRedemptions));
+  const { current, best, completedToday } = dailyStreakStatus();
   const message = completedToday ? 'Today’s goal is complete.' : 'Complete any daily goal to count today.';
   const card = navigable
     ? '<button type="button" class="panel daily-streak" data-goto="streak" aria-label="View streak history: ' + current + '-day streak">'
@@ -1479,7 +1484,7 @@ function checkChecklistReward() {
   updateWallet(wallet => awardChecklist(wallet, date, todayGoals(state, day)))
     .then(coins => {
       if (!coins) return;
-      celebrateGoal(5, dailyStreak(state.checks).current, coins);
+      celebrateGoal(5, dailyStreakStatus().current, coins);
       if (view === 'coins' || view === 'store') render();
     })
     .catch(() => toast('Your browser could not save the daily checklist reward.'))
