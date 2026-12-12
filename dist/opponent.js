@@ -1,8 +1,8 @@
-import {standardOpening} from './opening-book.js?v=20261209-dune-aurora-ironwood';
+import {standardOpening} from './opening-book.js?v=20261212-ghostfin-center';
 import {Chess} from './vendor/chess.js';
 import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1';
 import {autoMove} from './auto-engine.js?v=20261211-mystery-tactics';
-import { LEVELS } from './game-core.js?v=20261211-bot-rebalance-v3';
+import { LEVELS } from './game-core.js?v=20261212-ghostfin';
 import { stockfishMove } from './strong-engine.js?v=20261211-bot-rebalance-v3';
 import { chooseMove } from './engine-core.js?v=20261211-bot-rebalance-v3';
 import { SANTA_LEVEL } from './monthly-bot.js';
