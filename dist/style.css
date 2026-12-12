@@ -1522,6 +1522,22 @@ body.board-focus #content .game-board .result-overlay {
 }
 
 .store-tabs, .store-card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.store-tabs.store-bot-tiers {
+  margin-block: 20px 16px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+  gap: 10px 12px;
+}
+.store-bot-tiers .button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.layout-iphone .store-bot-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 480px) {
+  .store-tabs.store-bot-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .store-tabs .button[aria-pressed=true], .store-card-actions .button[aria-pressed=true] {
   background: var(--sage);
   color: #253b22;

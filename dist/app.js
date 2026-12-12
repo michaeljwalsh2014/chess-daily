@@ -1296,7 +1296,7 @@ function storePage() {
     ${pro ? Object.entries(storeExtraGroups).map(([kind,label])=>
       `<h2 class="section-space">${label}</h2>${grid(available.filter(([,offer])=>offer.extra===kind))}`).join('') : ''}
     ` : ''}
-    ${tab==='bots' ? `<div class="store-tabs" role="group" aria-label="Bot difficulty">
+    ${tab==='bots' ? `<div class="store-tabs store-bot-tiers" role="group" aria-label="Bot difficulty">
       ${storeBotTiers.map(tier => `<button type="button" class="button secondary" data-store-bot-tier="${tier.id}" aria-pressed="${tier.id===botTier}">${tier.label} (${botsByTier[tier.id].length + 1})</button>`).join('')}
     </div>` : ''}
     ${visibleBotOffers.map(([level, price]) => {
