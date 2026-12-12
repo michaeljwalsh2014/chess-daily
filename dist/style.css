@@ -2075,3 +2075,10 @@ body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=g
 }
 :is([data-bot-board=gambit-parlor],[data-bot-board=iron-bastion]) .square:not(.dark) .coord { color: #253538; }
 :is([data-bot-board=gambit-parlor],[data-bot-board=iron-bastion]) .square.dark .coord { color: #fff7ea; }
+
+.tournament-rounds{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.tournament-rounds ol{margin:6px 0 0;padding-inline-start:1.5em;font-size:.85rem}
+.tournament-rounds li{padding-block:2px}
+.tournament-rounds li[aria-current="step"]{font-weight:700}
+.tournament-rounds li small{display:block;color:var(--muted)}
+.game-room .tournament-rounds{flex-shrink:0;max-height:44%;overflow:auto}

@@ -45,11 +45,10 @@ export function tournamentStatus(wallet, id) {
   const opponents = entry.opponents ?? legacyTournamentOpponents;
   const rounds = wallet.entries.filter(item => item.kind === 'tournament-round' && item.id === entry.id);
   const wins = rounds.filter(round => round.result === 'win').length;
-  const lastResult = rounds.at(-1)?.result;
-  const result = lastResult && lastResult !== 'win' ? lastResult : wins === opponents.length ? 'complete' : null;
+  const result = rounds.length >= opponents.length ? 'complete' : null;
   const finalReward = wallet.entries.find(item => item.kind === 'tournament-reward' && item.id === entry.id)?.coins ?? 0;
   const coins = rounds.reduce((sum, round) => sum + round.coins, finalReward);
-  return {entry, opponents, rounds, wins, result, coins, next: result ? null : opponents[wins]};
+  return {entry, opponents, rounds, wins, result, coins, next: result ? null : opponents[rounds.length]};
 }
 
 export function enterTournamentRun(wallet, id, date, opponents) {
@@ -59,12 +58,13 @@ export function enterTournamentRun(wallet, id, date, opponents) {
   return true;
 }
 
-export function settleTournamentRound(wallet, game, date) {
+export function settleTournamentRound(wallet, game, date, pressureBonus = 0) {
   const run = game.tournamentId && tournamentStatus(wallet, game.tournamentId);
   if (!run?.next || game.tournamentRound !== run.rounds.length ||
       Number(game.level) !== run.next.level || !['win', 'loss', 'draw'].includes(game.result)) return false;
   const round = {kind: 'tournament-round', id: run.entry.id, date, round: game.tournamentRound,
-    gameId: game.id, result: game.result, coins: game.result === 'win' ? run.next.coins : 0};
+    gameId: game.id, result: game.result, reason: game.reason,
+    coins: game.result === 'win' && run.entry.opponents ? Math.min(8, run.next.coins + Math.max(0, Math.min(2, Math.trunc(pressureBonus) || 0))) : 0};
   wallet.entries.push(round);
   if (!run.entry.opponents && game.result === 'win' && run.wins + 1 === run.opponents.length) {
     wallet.entries.push({kind: 'tournament-reward', id: run.entry.id, date, coins: 12});

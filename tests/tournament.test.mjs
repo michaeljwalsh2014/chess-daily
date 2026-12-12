@@ -37,21 +37,32 @@ test('a tournament chooses five distinct, increasingly strong bots around the pl
   assert.notDeepEqual(beginner, tournamentLineup(levels, 500, () => 0.99));
 });
 
-test('each win is paid once and a loss or draw ends the run with earlier coins intact', () => {
-  for (const outcome of ['loss', 'draw']) {
-    const wallet = walletWithCoins();
-    assert.equal(enterTournamentRun(newWallet(), 'run', date, lineup), false);
-    assert.equal(enterTournamentRun(wallet, 'run', date, lineup), true);
-    assert.equal(enterTournamentRun(wallet, 'duplicate', date, lineup), false);
-    assert.equal(result(wallet, 1), false);
-    assert.equal(result(wallet, 0).coins, lineup[0].coins);
-    assert.equal(result(wallet, 0), false);
-    assert.equal(result(wallet, 1, outcome).coins, 0);
-    assert.equal(result(wallet, 2), false);
-    assert.equal(tournamentStatus(wallet).result, outcome);
-    assert.equal(tournamentStatus(wallet).next, null);
-    assert.equal(balance(wallet), 25 - TOURNAMENT_ENTRY_COST + lineup[0].coins);
-    assert.equal(enterTournamentRun(wallet, 'next-run', date, lineup), true);
+test('wins pay once, losses and draws advance, and finished runs can be retried', () => {
+  const wallet = walletWithCoins();
+  assert.equal(enterTournamentRun(newWallet(), 'run', date, lineup), false);
+  assert.equal(enterTournamentRun(wallet, 'run', date, lineup), true);
+  assert.equal(enterTournamentRun(wallet, 'duplicate', date, lineup), false);
+  assert.equal(result(wallet, 1), false);
+  assert.equal(result(wallet, 0).coins, lineup[0].coins);
+  assert.equal(result(wallet, 0), false);
+  assert.equal(result(wallet, 1, 'loss').coins, 0);
+  assert.equal(tournamentStatus(wallet).next.level, lineup[2].level);
+  assert.equal(result(wallet, 2, 'draw').coins, 0);
+  assert.equal(result(wallet, 3, 'loss').coins, 0);
+  assert.equal(result(wallet, 4, 'loss').coins, 0);
+  assert.equal(tournamentStatus(wallet).result, 'complete');
+  assert.equal(tournamentStatus(wallet).wins, 1);
+  assert.equal(balance(wallet), 25 - TOURNAMENT_ENTRY_COST + lineup[0].coins);
+  assert.equal(enterTournamentRun(wallet, 'next-run', date, lineup), true);
+});
+
+test('a pressured win adds up to two coins within the eight-coin cap', () => {
+  const wallet = walletWithCoins();
+  enterTournamentRun(wallet, 'run', date, lineup);
+  for (const [round, bot] of lineup.entries()) {
+    const game = {id: round, tournamentId: 'run', tournamentRound: round, level: bot.level, result: 'win'};
+    assert.equal(settleTournamentRound(wallet, game, date, 5).coins, Math.min(8, bot.coins + 2));
+    assert.equal(settleTournamentRound(wallet, game, date, 5), false);
   }
 });
 
