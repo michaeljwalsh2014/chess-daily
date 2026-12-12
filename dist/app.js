@@ -543,7 +543,7 @@ function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return
     if(state.dailyActivity.solved.length===3)a.goalCompletedOn=day;
     completeDailyGoal('puzzles');
   }
-}replayStep=(a.solution||p.moves).length;feedback=null;save();checkTrophies().catch(()=>{});render()}
+}replayStep=(a.solution||p.moves).length;feedback=null;save();if(typeof checkTrophies==='function')checkTrophies().catch(()=>{});render()}
 function describeMove(m){return `${names[m.piece]} ${m.from} to ${m.to}${m.captured?', capturing a '+names[m.captured]:''}${m.promotion?', promoting to a '+names[m.promotion]:''}${m.san.endsWith('#')?', checkmate':m.san.endsWith('+')?', giving check':''}`}
 function explainPuzzleReply(reply){
  const before=new Chess(reply.before),after=new Chess(reply.after);
@@ -1202,7 +1202,7 @@ function storeBotPreviewHTML(level) {
 
 function storePage() {
   const wallet = readWallet();
-  if(storeTab==='trophies')checkTrophies().catch(()=>{});
+  if(storeTab==='trophies')if(typeof checkTrophies==='function')checkTrophies().catch(()=>{});
   const coins = balance(wallet);
   const redeems = streakRedeemCount(wallet);
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
@@ -1660,7 +1660,7 @@ function recordGame(c=match(),ended=false){
     completeDailyGoal('rapid');
   }
   save();
-  checkTrophies().catch(()=>{});
+  if(typeof checkTrophies==='function')checkTrophies().catch(()=>{});
 
   if(m.kind===MONTHLY_GAME){
     if (!ended && result === 'win' && Number(m.level) === SANTA_LEVEL) {
@@ -2749,7 +2749,7 @@ async function completeGameReview({ finish = false } = {}) {
     const coins = qualified ? await updateWallet(wallet => awardReview(wallet, details)) : 0;
     if (coins || finish) {
       game.reviewed = true;
-      checkTrophies().catch(()=>{});
+      if(typeof checkTrophies==='function')checkTrophies().catch(()=>{});
       game.reviewedOn = localDate();
       completeDailyGoal('review');
       save();
