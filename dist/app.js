@@ -1029,12 +1029,23 @@ function showTrophyNotice(){
  const trophy=trophyNotices.shift(),dialog=document.createElement('dialog');
  dialog.setAttribute('aria-label','Trophy earned');
  dialog.classList.add('trophy-notice');
- dialog.style.cssText='border:1px solid #cad8bb;border-radius:20px;padding:30px;text-align:center;max-width:400px;box-shadow:0 15px 45px #0004';
- const icon=document.createElement('div'),heading=document.createElement('h2'),description=document.createElement('p'),button=document.createElement('button');
+ dialog.style.cssText='border:1px solid #cad8bb;border-radius:20px;padding:30px;text-align:center;max-width:min(400px, calc(100% - 24px));box-shadow:0 15px 45px #0004';
+ const icon=document.createElement('div'),heading=document.createElement('h2'),description=document.createElement('p');
  icon.innerHTML=trophyIllustration(trophy.art);heading.textContent=trophy.collection?'Collection complete!':'You earned a trophy!';description.textContent=trophy.name+' — '+trophy.description;
- button.className='button primary';button.textContent='Continue';button.onclick=()=>dialog.close();
- dialog.append(icon,heading,description,button);document.body.append(dialog);trophyNoticeOpen=true;
- dialog.onclose=()=>{dialog.remove();trophyNoticeOpen=false;showTrophyNotice()};dialog.showModal();
+ const actions=document.createElement('div');
+ actions.className='trophy-notice-actions';
+ const continueButton=document.createElement('button'),trophiesButton=document.createElement('button');
+ continueButton.className='button primary';continueButton.textContent='Continue';continueButton.onclick=()=>dialog.close();
+ trophiesButton.className='button secondary';trophiesButton.textContent='View trophies';trophiesButton.onclick=()=>dialog.close('trophies');
+ actions.append(continueButton,trophiesButton);
+ dialog.append(icon,heading,description,actions);document.body.append(dialog);trophyNoticeOpen=true;
+ dialog.onclose=()=>{
+  dialog.remove();
+  trophyNoticeOpen=false;
+  if(dialog.returnValue==='trophies')go('trophies');
+  showTrophyNotice();
+ };
+ dialog.showModal();
 }
 async function checkTrophies(event){
  const facts=trophyFactsFor(event);

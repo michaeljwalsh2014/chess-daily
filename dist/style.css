@@ -2047,6 +2047,7 @@ body.layout-computer .game-setup > .coach-note { display: none; }
 .trophy-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
 .trophy-all-done { padding: 16px; }
 .trophy-notice .trophy-illustration { width: 132px; }
+.trophy-notice-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 
 [data-bot-board=gambit-parlor], [data-store-theme=gambit-parlor] {
   --bot-light: #e8c591;
