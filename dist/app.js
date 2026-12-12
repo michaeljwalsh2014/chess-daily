@@ -1263,22 +1263,22 @@ function storePage() {
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
   const pro = hasPlan();
-  const tab = pro && storeTab==='bots' ? 'boards' : storeTab;
+  const tab = storeTab;
   const available = Object.entries(STORE_UNLOCKS)
     .filter(([id, offer]) => !offer.bot && (pro || !offer.proOnly) && (offer.extra || !ownsUnlock(wallet,id)));
   const grid = offers => offers.length
     ? `<div class="pro-store-grid">${offers.map(([id,offer])=>storeUnlockHTML(id,offer,coins,wallet)).join('')}</div>`
     : '<p class="fine">You’ve unlocked everything in this section.</p>';
-  const botOffers = pro || tab!=='bots' ? [] : lineup(date).offers.filter(([level]) =>
-    !wallet.owned.includes(level) && !FREE_BOTS.includes(level));
+  const botOffers = tab!=='bots' ? [] : lineup(date).offers.filter(([level]) =>
+    pro || (!wallet.owned.includes(level) && !FREE_BOTS.includes(level)));
   const botsByTier = Object.fromEntries(storeBotTiers.map(tier => [tier.id, []]));
   for (const offer of botOffers) botsByTier[storeTierForBot(offer[0])].push(offer);
   const botTier = storeBotTier ?? storeBotTiers.find(tier => botsByTier[tier.id].length)?.id ?? 'easy';
   const visibleBotOffers = botsByTier[botTier];
-  const mysteryBotOffer = !pro && tab==='bots' && !ownsUnlock(wallet, 'mystery_elo');
+  const mysteryBotIncluded = pro || ownsUnlock(wallet, 'mystery_elo');
   return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
     <div class="store-tabs" role="group" aria-label="Store sections">
-      ${Object.entries(storeTabs).filter(([key])=>!pro||key!=='bots').map(([key,label])=>
+      ${Object.entries(storeTabs).map(([key,label])=>
         `<button class="button secondary" data-store-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}
     </div>
     ${['packs','tournaments'].includes(tab) ? activityStoreHTML(wallet, tab) : ''}
@@ -1298,18 +1298,18 @@ function storePage() {
     ${tab==='bots' ? `<div class="store-tabs" role="group" aria-label="Bot difficulty">
       ${storeBotTiers.map(tier => `<button type="button" class="button secondary" data-store-bot-tier="${tier.id}" aria-pressed="${tier.id===botTier}">${tier.label} (${botsByTier[tier.id].length})</button>`).join('')}
     </div>` : ''}
-    ${tab==='bots' && !visibleBotOffers.length ? '<p class="fine">No bots to unlock at this difficulty right now.</p>' : ''}
+    ${tab==='bots' && !visibleBotOffers.length ? '<p class="fine">No bots are listed at this difficulty right now.</p>' : ''}
     ${visibleBotOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
       const preview = storeBotPreviewHTML(level);
-      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${price} coins${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
+      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${pro ? 'Included with Pro' : price+' coins'}${recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
         ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board${LEVELS[level].pieceTheme ? ' and themed pieces appear' : ' appears'} during matches against this bot.</p>` : ''}
         ${LEVELS[level].playStyle ? `<p class="fine">${LEVELS[level].playStyle}</p>` : ''}
-        ${daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
-        <button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button></section>`;
+        ${!pro && daysLeft > 0 ? `<p class="fine">Offer expires in ${daysLeft === 1 ? '1 day' : `${daysLeft} days`}</p>` : ''}</div>
+        ${pro ? `<button class="button primary" data-practice-bot="${level}">Play ${LEVELS[level].name}</button>` : `<button class="button primary" data-buy-bot="${level}" data-offer-date="${date}" ${coins < price ? 'disabled' : ''}>${coins < price ? 'Not enough coins' : 'Unlock bot'}</button>`}</section>`;
     }).join('')}
-    ${mysteryBotOffer ? `<details class="panel section-space"><summary>Mystery Elo · matches your level</summary>${storeUnlockHTML('mystery_elo', STORE_UNLOCKS.mystery_elo, coins, wallet)}</details>` : ''}
+    ${tab==='bots' ? `<details class="panel section-space"><summary>Mystery Elo · matches your level</summary>${mysteryBotIncluded ? `<p>${esc(STORE_UNLOCKS.mystery_elo.description)}</p><button class="button primary" data-practice-bot="38">Play Mystery Elo</button>` : storeUnlockHTML('mystery_elo', STORE_UNLOCKS.mystery_elo, coins, wallet)}</details>` : ''}
     </div>`;
 }
 

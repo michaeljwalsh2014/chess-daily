@@ -186,9 +186,11 @@ export function storeOwnershipFlow(){
     inviteMembership=true;
     const boughtTheme=buyUnlock(wallet,{id:'haunted_reef',date,membership:true});
     const proBoards=storePage(),themeUsable=allowedThemes(pieceThemes,FREE_PIECES)['ghost-reef'];
+    storeTab='bots';
+    const proBots=allBotPages().join('');
     storeTab='extras';
     const proExtras=storePage();
-    return {firstBotPages,firstBots,firstExtras,freeBots,freeExtras,freeBoards,proBoards,proExtras,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable,boughtFreeTheme,freeThemeUsable};
+    return {firstBotPages,firstBots,firstExtras,freeBots,freeExtras,freeBoards,proBoards,proBots,proExtras,level,other,boughtBot,boughtClock,boughtTheme,botUsable,themeUsable,boughtFreeTheme,freeThemeUsable};
   } finally {
     readWallet=read;inviteMembership=previousPlan;storeTab=previousTab;storeBotTier=previousTier;
   }
@@ -534,7 +536,11 @@ test('the Store removes purchased bots, clock unlocks, and themes without removi
   assert.match(r.freeExtras,/data-buy-streak-redeem/);
   assert.deepEqual([...r.freeBoards.matchAll(/data-buy-unlock="([^"]+)"/g)].map(match=>match[1]).sort(),
     ['christmas','crab-reef','ink-cloud','kelp-forest','riptide','storm-tide']);
-  assert.doesNotMatch(r.proBoards,/Haunted Reef|data-store-tab="bots"/);
+  assert.doesNotMatch(r.proBoards,/Haunted Reef/);
+  assert.match(r.proBoards,/data-store-tab="bots"/);
+  assert.match(r.proBots,new RegExp('data-practice-bot="'+r.level+'"'));
+  assert.match(r.proBots,/data-practice-bot="38"/);
+  assert.doesNotMatch(r.proBots,/data-buy-bot=|data-buy-unlock="mystery_elo"/);
   assert.match(r.proBoards,/Puffer Fort/);
   for(const name of ['Move Sounds','Clock Skins','Checkmate Effects','Bot Banter']){
     assert.ok(r.proExtras.includes(name));
