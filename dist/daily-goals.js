@@ -48,11 +48,24 @@ export function countPuzzle(state, day, id) {
   return solved.length >= 3;
 }
 
+export function isRapidClock(timeControl) {
+  const estimatedSeconds = timeControl ? timeControl.seconds + 40 * timeControl.increment : 0;
+  return estimatedSeconds >= 600 && estimatedSeconds < 3600;
+}
+
+export function rapidClockHint(control, timeControl) {
+  if (isRapidClock(timeControl)) return 'Rapid clock selected. A win counts toward today’s rapid goal.';
+  if (control === '5') return '5 min is Blitz, not Rapid. Choose 10 min for the rapid goal.';
+  if (control === '1' || control === '30s') return 'This is a Bullet clock, not Rapid. Choose 10 min for the rapid goal.';
+  if (control === '0') return 'Untimed games don’t count. Choose 10 min for the rapid goal.';
+  if (!timeControl) return 'Choose a valid time control, or use 10 min for the rapid goal.';
+  return 'This clock isn’t Rapid. Choose 10 min for the rapid goal.';
+}
+
 export function rapidGameWon(match, timeControl) {
   const kind = match.kind ?? 'game';
-  if ((kind !== 'game' && kind !== MONTHLY_GAME && kind !== 'daily-challenge') || match.exercise || !timeControl || match.result !== 'win') return false;
-  const estimatedSeconds = timeControl.seconds + 40 * timeControl.increment;
-  return estimatedSeconds >= 600 && estimatedSeconds < 3600 && match.moves?.length > 0;
+  if ((kind !== 'game' && kind !== MONTHLY_GAME && kind !== 'daily-challenge') || match.exercise || match.result !== 'win') return false;
+  return isRapidClock(timeControl) && match.moves?.length > 0;
 }
 
 export function awardGoal(state, day, goal, now = Date.now()) {

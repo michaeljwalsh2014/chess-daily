@@ -1,11 +1,8 @@
 {
-  "date": "2026-12-11",
-  "revision": 11,
+  "date": "2026-12-12",
+  "revision": 1,
   "items": [
-    "Trophies has its own tab with illustrated cups. Earn them with new challenges, not old results.",
-    "Try themed puzzle packs or take on three bots in a row under Buy with Pro.",
-    "Play Computer has a simpler setup, with Start game easier to reach on iPhone.",
-    "Game Review fits better on iPad, with the controls closer to the board.",
-    "Preview matching board and piece designs in the Store."
+    "Play Computer now shows whether your clock counts toward the daily Rapid win goal. Pick 10 minutes to play Rapid.",
+    "Coin Store bots are grouped by difficulty so you can find the level you want."
   ]
 }

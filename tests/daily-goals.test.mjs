@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rapidGameWon, todayGoals, countPuzzle, restorePuzzleSolves, recoverDailyGoals, awardGoal, undoGoal } from '../dist/daily-goals.js';
+import { rapidGameWon, rapidClockHint, todayGoals, countPuzzle, restorePuzzleSolves, recoverDailyGoals, awardGoal, undoGoal } from '../dist/daily-goals.js';
 import { CONTROLS } from '../dist/game-core.js';
 
 test('the rapid checklist goal requires a win in a qualifying game', () => {
@@ -25,6 +25,18 @@ test('the rapid checklist goal requires a win in a qualifying game', () => {
   assert.equal(rapidGameWon({ ...win, reason: 'Time expired', moves: [] }, CONTROLS['10']), false);
   assert.equal(rapidGameWon({ ...win, kind: undefined }, CONTROLS['10']), true);
   assert.equal(rapidGameWon({ ...win, kind: 'power-up' }, CONTROLS['10']), false);
+});
+
+test('clock guidance matches rapid credit for presets and custom increments', () => {
+  const win = { kind: 'game', result: 'win', moves: ['e4'] };
+  for (const [control, clock] of [...Object.entries(CONTROLS),
+    ['custom', {seconds: 300, increment: 10}], ['custom', {seconds: 3600, increment: 0}],
+    ['custom', {seconds: 599, increment: 0}], ['custom', null]]) {
+    assert.equal(rapidClockHint(control, clock).startsWith('Rapid clock selected'), rapidGameWon(win, clock), control);
+  }
+  assert.match(rapidClockHint('5', CONTROLS['5']), /5 min is Blitz, not Rapid/);
+  assert.match(rapidClockHint('1', CONTROLS['1']), /Bullet clock, not Rapid/);
+  assert.match(rapidClockHint('0', CONTROLS['0']), /Untimed games don’t count/);
 });
 
 test('reload and new activity retain saved checkmarks when activity metadata is missing', () => {
