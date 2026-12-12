@@ -537,7 +537,7 @@ function submitMove(move){
  save();render();
 }
 function learnPuzzleData(p,a,revealed){try{const solution=new Chess(p.fen),moves=revealed?(a.solution||p.moves):a.moves.map(m=>m.uci);for(const code of moves){const fen=solution.fen(),move=solution.move(uci(code));if(!move)break;state.megalodonLearning=learnMoveChoice(state.megalodonLearning,fen,move.from+move.to+(move.promotion||''),1)}for(const mistake of a.mistakes||[]){const before=new Chess(p.fen);for(const code of (a.solution||p.moves).slice(0,mistake.ply))before.move(uci(code));const chosen=before.move(mistake.move);if(chosen)state.megalodonLearning=learnMoveChoice(state.megalodonLearning,before.fen(),chosen.from+chosen.to+(chosen.promotion||''),-1)}}catch{}}
-function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);if(!revealed){
+function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);if(!revealed)recordPackSolve(result).catch(()=>toast('Could not save challenge pack progress.'));if(!revealed){
   const day=dailyChecklistKey();
   if(countPuzzle(state,day,p.id)){
     if(state.dailyActivity.solved.length===3)a.goalCompletedOn=day;
@@ -942,7 +942,127 @@ function dynamiteOfferHTML(wallet) {
     <button class="button primary" id="buy-dynamite" ${balance(wallet) < price ? 'disabled' : ''}>Buy for ${price} coins</button></section>`;
 }
 
-const storeTabs = {boards:'Boards',bots:'Bots',extras:'Extras'};
+const storeTabs = {boards:'Boards',bots:'Bots',extras:'Extras',packs:'Challenge packs',tournaments:'Tournaments',trophies:'Trophies'};
+
+const challengePacks = {
+  forks: {name:'Fork Finder', skill:'forks', price:5, reward:8},
+  checkmates: {name:'Checkmate Hunt', skill:'checkmates', price:5, reward:8},
+  pins: {name:'Pin Master', skill:'pins', price:5, reward:8}
+};
+const trophyCollections = {
+  explorer: {name:'Chess Explorer', reward:8, trophies:[
+    ['First victory', () => (state.games || []).some(g => g.result === 'win')],
+    ['Puzzle solver', () => puzzleAttempts().some(p => !p.revealed)],
+    ['Game reviewer', w => w.entries.some(e => e.kind === 'review')]
+  ]},
+  dedication: {name:'Dedication', reward:12, trophies:[
+    ['Three wins', () => (state.games || []).filter(g => g.result === 'win').length >= 3],
+    ['Five puzzles', () => puzzleAttempts().filter(p => !p.revealed).length >= 5],
+    ['Endgame winner', () => (state.games || []).some(g => g.kind === 'endgame' && g.result === 'win')]
+  ]}
+};
+const tournamentLevels = [2, 3, 4];
+function collectionComplete(collection, wallet) {
+  return collection.trophies.every(([,earned]) => earned(wallet));
+}
+function activityStoreHTML(wallet, tab) {
+  if (tab === 'packs') {
+    if (!hasPlan()) return '<section class="panel section-space"><h2>Challenge packs</h2><p>Challenge packs are included with Pro.</p><button class="button secondary" data-goto="membership">Your Plan</button></section>';
+    return Object.entries(challengePacks).map(([id,pack]) => {
+      const purchased = wallet.entries.some(e => e.kind === 'pack-purchase' && e.id === id);
+      const solved = new Set(wallet.entries.filter(e => e.kind === 'pack-solve' && e.id === id).map(e => e.puzzle)).size;
+      const claimed = wallet.entries.some(e => e.kind === 'pack-reward' && e.id === id);
+      return `<section class="panel section-space"><h2>${pack.name}</h2><p>Solve three different ${SKILLS[pack.skill].name.toLowerCase()} puzzles after unlocking. ${pack.price} coins · reward ${pack.reward} coins</p><p>${Math.min(3,solved)}/3 puzzles solved</p>${!purchased ? `<button class="button primary" data-pack-buy="${id}" ${balance(wallet)<pack.price?'disabled':''}>Unlock for ${pack.price} coins</button>` : solved>=3 && !claimed ? `<button class="button primary" data-pack-claim="${id}">Claim ${pack.reward} coins</button>` : claimed ? '<strong>Completed</strong>' : `<button class="button secondary" data-pack-play="${id}">Practice ${SKILLS[pack.skill].name}</button>`}</section>`;
+    }).join('');
+  }
+  if (tab === 'tournaments') {
+    if (!hasPlan()) return '<section class="panel section-space"><h2>Tournaments</h2><p>Tournaments are included with Pro.</p><button class="button secondary" data-goto="membership">Your Plan</button></section>';
+    const entries = wallet.entries.filter(e => e.kind === 'tournament-entry');
+    const entry = entries.at(-1);
+    const rounds = entry ? wallet.entries.filter(e => e.kind === 'tournament-round' && e.id === entry.id) : [];
+    const lost = rounds.some(e => e.result !== 'win');
+    const won = rounds.filter(e => e.result === 'win').length;
+    const active = entry && !lost && won < tournamentLevels.length;
+    return `<section class="panel section-space"><h2>Three Bot Challenge</h2><p>Beat Little Fish, Big Fish, and Razor Teeth in order. Entry costs 5 coins. Win all three games to earn 12 coins. A draw or loss ends the run.</p><p>${entry ? `Wins: ${won}/3${lost?' · Run ended':won===3?' · Champion':''}` : 'Ready to enter'}</p>${active ? `<button class="button primary" data-tournament-play>Play round ${won+1} · ${LEVELS[tournamentLevels[won]].name}</button>` : `<button class="button primary" data-tournament-enter ${balance(wallet)<5?'disabled':''}>Enter for 5 coins</button>`}</section>`;
+  }
+  return Object.entries(trophyCollections).map(([id,collection]) => {
+    const complete = collectionComplete(collection,wallet);
+    const claimed = wallet.entries.some(e => e.kind === 'trophy-collection' && e.id === id);
+    const reward = collection.reward + (hasPlan() ? 3 : 0);
+    return `<section class="panel section-space"><h2>${collection.name}</h2><p>Collect all three trophies to earn ${collection.reward} coins. Pro adds 3 coins when claiming.</p><ul>${collection.trophies.map(([name,earned])=>`<li>${earned(wallet)?'✓':'○'} ${name}</li>`).join('')}</ul>${claimed ? '<strong>Reward claimed</strong>' : `<button class="button primary" data-collection-claim="${id}" ${complete?'':'disabled'}>Claim ${reward} coins</button>`}</section>`;
+  }).join('');
+}
+async function buyChallengePack(id) {
+  const pack=challengePacks[id];
+  if (!hasPlan() || !pack) return;
+  const bought=await updateWallet(wallet=>{
+    if (balance(wallet)<pack.price || wallet.entries.some(e=>e.kind==='pack-purchase'&&e.id===id)) return false;
+    wallet.entries.push({kind:'pack-purchase',id,date:rewardDate(),coins:-pack.price}); return true;
+  });
+  toast(bought?'Challenge pack unlocked.':'Could not unlock this pack.');
+  render();
+}
+async function claimActivityReward(kind,id) {
+  const claimed=await updateWallet(wallet=>{
+    if (kind==='pack') {
+      const pack=challengePacks[id];
+      if (!hasPlan() || !pack || !wallet.entries.some(e=>e.kind==='pack-purchase'&&e.id===id) ||
+          new Set(wallet.entries.filter(e=>e.kind==='pack-solve'&&e.id===id).map(e=>e.puzzle)).size<3 ||
+          wallet.entries.some(e=>e.kind==='pack-reward'&&e.id===id)) return false;
+      wallet.entries.push({kind:'pack-reward',id,date:rewardDate(),coins:pack.reward});
+    } else {
+      const collection=trophyCollections[id];
+      if (!collection || !collectionComplete(collection,wallet) || wallet.entries.some(e=>e.kind==='trophy-collection'&&e.id===id)) return false;
+      wallet.entries.push({kind:'trophy-collection',id,date:rewardDate(),coins:collection.reward+(hasPlan()?3:0)});
+    }
+    return true;
+  });
+  toast(claimed?'Coins added!':'Reward is not available yet.'); render();
+}
+async function recordPackSolve(result) {
+  if (result.revealed) return;
+  await updateWallet(wallet=>{
+    let changed=false;
+    for (const [id,pack] of Object.entries(challengePacks)) {
+      if (pack.skill!==result.skill || !wallet.entries.some(e=>e.kind==='pack-purchase'&&e.id===id) ||
+          wallet.entries.some(e=>e.kind==='pack-solve'&&e.id===id&&e.puzzle===result.id)) continue;
+      wallet.entries.push({kind:'pack-solve',id,puzzle:result.id,date:rewardDate(),coins:0}); changed=true;
+    }
+    return changed;
+  });
+}
+async function enterTournament() {
+  if (!hasPlan()) return;
+  const entered=await updateWallet(wallet=>{
+    const entry=wallet.entries.filter(e=>e.kind==='tournament-entry').at(-1);
+    const rounds=entry ? wallet.entries.filter(e=>e.kind==='tournament-round'&&e.id===entry.id) : [];
+    if (entry && rounds.length<3 && !rounds.some(e=>e.result!=='win') || balance(wallet)<5) return false;
+    wallet.entries.push({kind:'tournament-entry',id:crypto.randomUUID(),date:rewardDate(),coins:-5}); return true;
+  });
+  toast(entered?'Tournament entered.':'Could not enter the tournament.'); render();
+}
+function playTournamentRound() {
+  if (!hasPlan()) return upgradeNudge();
+  settleMatch();
+  if (state.match && !state.match.result) return toast('Finish or resign from your current game first.');
+  const wallet=readWallet(),entry=wallet.entries.filter(e=>e.kind==='tournament-entry').at(-1);
+  const rounds=entry ? wallet.entries.filter(e=>e.kind==='tournament-round'&&e.id===entry.id) : [];
+  if (!entry || rounds.some(e=>e.result!=='win') || rounds.length>=tournamentLevels.length) return render();
+  beginMatch(makeMatch(tournamentLevels[rounds.length],'10',{kind:'tournament',tournamentId:entry.id,tournamentRound:rounds.length}));
+}
+async function recordTournamentResult(game) {
+  await updateWallet(wallet=>{
+    const entry=wallet.entries.find(e=>e.kind==='tournament-entry'&&e.id===game.tournamentId);
+    const rounds=wallet.entries.filter(e=>e.kind==='tournament-round'&&e.id===game.tournamentId);
+    if (!entry || rounds.some(e=>e.round===game.tournamentRound) || rounds.length!==game.tournamentRound || rounds.some(e=>e.result!=='win')) return false;
+    wallet.entries.push({kind:'tournament-round',id:game.tournamentId,round:game.tournamentRound,result:game.result,date:rewardDate(),coins:0});
+    if (game.result==='win' && game.tournamentRound===tournamentLevels.length-1) {
+      wallet.entries.push({kind:'tournament-reward',id:game.tournamentId,date:rewardDate(),coins:12});
+    }
+    return true;
+  });
+}
+
 const storeExtraGroups = {sound:'Move Sounds',clock:'Clock Skins',mate:'Checkmate Effects',banter:'Bot Banter'};
 const storeExtraStorage = 'chess-daily-store-extras';
 let storeTab = 'boards';
@@ -1044,6 +1164,7 @@ function storePage() {
       ${Object.entries(storeTabs).filter(([key])=>!pro||key!=='bots').map(([key,label])=>
         `<button class="button secondary" data-store-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}
     </div>
+    ${['packs','tournaments','trophies'].includes(tab) ? activityStoreHTML(wallet, tab) : ''}
     ${tab==='boards' ? grid(available.filter(([,offer])=>offer.theme)) : ''}
     ${tab==='extras' ? `
     ${rematchOfferHTML(wallet, date)}
@@ -1329,7 +1450,13 @@ $$('[data-store-tab]').forEach(button=>button.onclick=()=>{
   render();
   $(`[data-store-tab="${storeTab}"]`)?.focus();
 });
-$$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
+$('[data-pack-buy]').forEach(b=>b.onclick=()=>buyChallengePack(b.dataset.packBuy));
+$('[data-pack-claim]').forEach(b=>b.onclick=()=>claimActivityReward('pack',b.dataset.packClaim));
+$('[data-collection-claim]').forEach(b=>b.onclick=()=>claimActivityReward('collection',b.dataset.collectionClaim));
+$('[data-pack-play]').forEach(b=>b.onclick=()=>{if(!hasPlan())return upgradeNudge();selectedSkill=challengePacks[b.dataset.packPlay].skill;go('training')});
+if ($('[data-tournament-enter]')) $('[data-tournament-enter]').onclick=enterTournament;
+if ($('[data-tournament-play]')) $('[data-tournament-play]').onclick=playTournamentRound;
+$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
 $$('[data-preview-extra]').forEach(button=>button.onclick=()=>previewStoreExtra(button.dataset.previewExtra,button));
 $$('[data-site-feedback]').forEach(button => { button.onclick = openSiteFeedback; });
 const boardFocusToggle = $('[data-board-focus]');
@@ -1493,6 +1620,7 @@ function recordGame(c=match(),ended=false){
     }
     return;
   }
+  if(!ended&&record.kind==='tournament')recordTournamentResult(record).catch(()=>toast('Could not save tournament progress.'));
   if(!ended&&record.kind==='daily-challenge'&&result==='win')payChallenge(record);
   if(!ended&&Number(record.level)===38&&result==='win')payMysteryBot(record);
   if(!ended&&record.kind!=='power-up'&&['win','loss','draw'].includes(result)){
