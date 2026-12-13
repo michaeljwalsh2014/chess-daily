@@ -1459,8 +1459,14 @@ body .store-bot-preview[data-store-theme] .square.dark {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout .daily-streak {
+    /* Reserve both lines even when Safari measures a button's auto grid track too short. */
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     padding: 8px 16px;
-    min-height: 44px;
+    min-height: 64px;
   }
 }
 
@@ -2258,11 +2264,13 @@ body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:
   block-size: 100%;
 }
 
-.board-home-checklist .daily-goal-label { min-width: 0; }
-.board-home-checklist .daily-goal-status {
-  width: 22px;
-  height: 22px;
-  font-size: 16px;
+@media (orientation: landscape) and (min-width: 820px) {
+  .board-home-checklist .daily-goal-label { min-width: 0; }
+  .board-home-checklist .daily-goal-status {
+    width: 22px;
+    height: 22px;
+    font-size: 16px;
+  }
 }
 
 /* Expand the Home controls into the spare landscape space, whether Safari

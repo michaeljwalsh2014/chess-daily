@@ -1,10 +1,10 @@
 {
   "date": "2026-12-13",
-  "revision": 6,
+  "revision": 7,
   "items": [
     "Pause and choose Save game for later to keep your position and clocks. Chess Daily asks if you want to continue when you reopen it.",
     "iPad games have taller clocks, with the board and controls fitting in portrait or landscape. In portrait, tap Moves for history.",
     "Draw replies appear near the top so they no longer cover Resign or Offer draw.",
-    "On iPad, Home fits on one screen, with larger checklist markers and buttons in landscape and a clearer Feedback icon."
+    "On iPad, the full streak card fits in portrait. Landscape has larger checklist markers and buttons and a clearer Feedback icon."
   ]
 }
