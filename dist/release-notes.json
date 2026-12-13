@@ -1,11 +1,7 @@
 {
-  "date": "2026-12-12",
-  "revision": 5,
+  "date": "2026-12-13",
+  "revision": 1,
   "items": [
-    "Play all five Bot Tournament rounds, even after a loss or draw. Each win earns coins.",
-    "You can now offer a bot a draw during a game.",
-    "Meet Gambit Jack and Iron Shell in the Coin Store, each with its own board and pieces.",
-    "The illustrated Hourglass flips only on the active clock. Custom time is available with Pro or a coin unlock.",
-    "Play Computer gives iPad players a bigger setup board and shows which clocks count toward the daily Rapid goal."
+    "On iPad in portrait, Home fits the board, daily goals, and streak together on one screen."
   ]
 }

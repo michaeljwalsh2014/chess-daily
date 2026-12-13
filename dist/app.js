@@ -161,7 +161,7 @@ function applyLayoutMode() {
   const portraitBoardHome = view === 'dashboard' && state.profile &&
     homePageStyle() === 'board' && window.matchMedia('(orientation: portrait)').matches;
   const gameSetup = view === 'game' && !state.match;
-  const useIpadLayout = ipad && (reviewingGame || (width > 760 && (portraitBoardHome || gameSetup)));
+  const useIpadLayout = ipad && (reviewingGame || (width >= 680 && portraitBoardHome) || (width > 760 && gameSetup));
   const automaticLayout = useIpadLayout ? 'ipad' :
     (iphone || width <= 760) ? 'iphone' : width <= 1150 ? 'ipad' : 'computer';
   const effectiveLayout = layoutMode === 'auto' ? automaticLayout : layoutMode;
