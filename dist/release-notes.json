@@ -1,7 +1,9 @@
 {
   "date": "2026-12-13",
-  "revision": 1,
+  "revision": 2,
   "items": [
-    "On iPad in portrait, Home fits the board, daily goals, and streak together on one screen."
+    "Portrait iPad games have a bigger board with both clocks above it. Tap Moves to open game history.",
+    "Draw replies appear near the top so they no longer cover Resign or Offer draw.",
+    "Portrait iPad Home fits the board, daily goals, and streak together on one screen."
   ]
 }
