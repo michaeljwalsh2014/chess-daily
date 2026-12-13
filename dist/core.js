@@ -116,6 +116,7 @@ export function validBackup(x,bankIds,levels=LEVELS){
   const gameOK=g=>{try{if(!g||!Array.isArray(g.moves)||g.moves.length>2000||!Number.isInteger(g.level)||!Object.hasOwn(levels,g.level))return false;gameFrom(g);if(g.clock&&(!finite(g.clock.w)||!finite(g.clock.b)))return false;if(g.increment!=null&&!finite(g.increment,0,120))return false;return true}catch{return false}};
   if(x.games&&(!Array.isArray(x.games)||!x.games.every(gameOK)))return false;
   if(x.match&&!gameOK(x.match))return false;
+  if(x.savedGame&&(!gameOK(x.savedGame)||x.savedGame.paused!==true||x.savedGame.result||x.savedGame.kind==='tournament'))return false;
   if(x.savedMonthlyMatch&&(x.savedMonthlyMatch.kind!==MONTHLY_GAME||x.savedMonthlyMatch.result||!gameOK(x.savedMonthlyMatch)))return false;
   if(x.trainingCoach&&(!finite(x.trainingCoach.target,400,2500)||!finite(x.trainingCoach.fast)||!finite(x.trainingCoach.struggles)||!finite(x.trainingCoach.total)||!finite(x.trainingCoach.solved)))return false;
   return true;

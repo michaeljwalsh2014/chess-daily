@@ -2176,3 +2176,18 @@ body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=g
   bottom: auto;
   width: max-content;
 }
+
+.paused-game-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 8px; }
+.paused-overlay .fine { margin: 10px 8px 0; }
+#saved-game-dialog {
+  width: min(92vw, 420px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+#saved-game-dialog::backdrop { background: #142b3170; }
+#saved-game-title:focus { outline: none; }
+#saved-game-dialog .button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

@@ -1,7 +1,8 @@
 {
   "date": "2026-12-13",
-  "revision": 2,
+  "revision": 3,
   "items": [
+    "Pause and choose Save game for later to keep your position and clocks. Chess Daily asks if you want to continue when you reopen it.",
     "Portrait iPad games have a bigger board with both clocks above it. Tap Moves to open game history.",
     "Draw replies appear near the top so they no longer cover Resign or Offer draw.",
     "Portrait iPad Home fits the board, daily goals, and streak together on one screen."
