@@ -159,11 +159,10 @@ function applyLayoutMode() {
   const ipad = /iPad/i.test(device?.userAgent || '') ||
     (device?.platform === 'MacIntel' && device.maxTouchPoints > 1);
   const reviewingGame = view === 'games' && reviewGameIndex != null;
-  const portraitBoardHome = view === 'dashboard' && state.profile &&
-    homePageStyle() === 'board' && window.matchMedia('(orientation: portrait)').matches;
+  const tabletBoardHome = view === 'dashboard' && state.profile && homePageStyle() === 'board';
   const gameSetup = view === 'game' && !state.match;
-  const portraitGame = view === 'game' && !!state.match && window.matchMedia('(orientation: portrait)').matches;
-  const useIpadLayout = ipad && (reviewingGame || (width >= 680 && (portraitBoardHome || portraitGame)) || (width > 760 && gameSetup));
+  const tabletGame = view === 'game' && !!state.match;
+  const useIpadLayout = ipad && (reviewingGame || (width >= 680 && (tabletBoardHome || tabletGame)) || (width > 760 && gameSetup));
   const automaticLayout = useIpadLayout ? 'ipad' :
     (iphone || width <= 760) ? 'iphone' : width <= 1150 ? 'ipad' : 'computer';
   const effectiveLayout = layoutMode === 'auto' ? automaticLayout : layoutMode;

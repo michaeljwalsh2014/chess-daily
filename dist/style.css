@@ -1464,6 +1464,107 @@ body .store-bot-preview[data-store-theme] .square.dark {
   }
 }
 
+/* Fit iPad Home in landscape as well: square board, compact daily panel. */
+@media (orientation: landscape) and (min-width: 820px) {
+  body.layout-ipad.board-home-active:not(.board-focus) main {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) :is(.topbar, .primary-nav, .section-nav) {
+    flex-shrink: 0;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .topbar { height: 58px; }
+  body.layout-ipad.board-home-active:not(.board-focus) #content {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 0 12px !important;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home { height: 100%; }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, .87fr);
+    grid-template-rows: minmax(min-content, 1fr);
+    gap: clamp(12px, 2vw, 24px);
+    align-items: center;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-board {
+    display: grid;
+    place-items: center;
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    min-height: 245px;
+    aspect-ratio: auto;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-board > .board {
+    width: min(100cqw, 100cqh);
+    height: auto;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-side {
+    gap: 8px;
+    max-height: none;
+    overflow: visible;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading h1 {
+    margin: 3px 0;
+    font-size: 24px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading p {
+    margin: 0 0 6px;
+    font-size: 13px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions { gap: 5px; }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions > .button {
+    min-height: 44px;
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions [data-site-feedback] span {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout .daily-streak {
+    padding: 6px 10px;
+    min-height: 44px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: 8px 10px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-progress { grid-area: 1 / 1; }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions > .text-button {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) :is(.board-home-buttons, .board-home-checklist) {
+    grid-column: 1 / -1;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-progress h2 { font-size: 18px; }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons > :first-child { grid-column: 1 / -1; }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons .button {
+    min-height: 44px;
+    padding: 5px 6px;
+    font-size: 13px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-checklist {
+    padding-top: 6px;
+    font-size: 13px;
+    gap: 4px 8px;
+  }
+  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions .text-button {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 3px 0;
+  }
+}
+
 .board-home-heading-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1820,8 +1921,8 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto;
     align-items: center;
-    min-height: 46px;
-    padding: 6px 10px;
+    min-height: clamp(52px, calc((100dvh - 100vw - 110px) / 2), 68px);
+    padding: 8px 12px;
   }
   body.layout-ipad.ipad-game:not(.board-focus) .game-status {
     grid-area: 3 / 1;
@@ -1866,6 +1967,59 @@ body[data-board-theme] :is(.game-board, .game-setup-preview):is([data-bot-board=
   body.layout-ipad.ipad-game:not(.board-focus) .live-moves > :is(h3, .tournament-rounds) { grid-column: 1 / -1; }
   body.layout-ipad.ipad-game:not(.board-focus) .live-moves-scroll { grid-column: 1 / -1; max-height: 84px; }
   body.layout-ipad.ipad-game:not(.board-focus) .endgame-tip { grid-area: 7 / 1; }
+}
+
+/* In landscape, the board and sidebar each get their own viewport-sized column. */
+@media (orientation: landscape) and (min-width: 820px) {
+  body.layout-ipad.ipad-game:not(.board-focus) #content { overflow-y: auto; }
+  body.layout-ipad.ipad-game .site-feedback-button { display: none; }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-room {
+    container-type: normal;
+    grid-template-columns: minmax(0, 1fr) clamp(245px, 29vw, 380px);
+    grid-template-rows: auto auto auto minmax(110px, 1fr) auto;
+    gap: 8px 14px;
+    overflow: visible;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-room > .game-toolbar {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-clocks {
+    grid-area: 2 / 2;
+    gap: 6px;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-room .game-clock {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    min-height: 54px;
+    padding: 8px 10px;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-status { grid-area: 3 / 2; min-height: 0; }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-status h2 { min-height: 0; }
+  body.layout-ipad.ipad-game:not(.board-focus) .live-board-slot {
+    grid-area: 2 / 1 / 5 / 2;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    min-height: 0;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .live-board-slot > .game-board {
+    width: min(100cqw, 100cqh);
+    height: auto;
+    max-height: none;
+    margin: 0;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-room > .live-moves {
+    grid-area: 4 / 2;
+    overflow-y: auto;
+  }
+  body.layout-ipad.ipad-game:not(.board-focus) .game-room > .game-actions {
+    grid-area: 5 / 1 / 6 / -1;
+    min-height: 50px;
+    padding-top: 5px;
+  }
 }
 
 .santa-gift-receipt{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:14px 0 18px;border:1px solid #ead8a9;border-radius:14px;background:#fff8e8;color:#352f24;text-align:left}.santa-gift-receipt svg{width:42px;height:42px;flex:none}.santa-gift-copy{display:grid;gap:3px;flex:1}.santa-gift-copy strong{font-size:14px}.santa-gift-copy span{color:#6e6044;font-size:13px}.santa-gift-amount{background:#f4e6ba;border-radius:999px;padding:5px 9px;font-size:13px;white-space:nowrap}body.dark-mode .santa-gift-receipt{background:#3d3424;color:#fff1ce;border-color:#665735}body.dark-mode .santa-gift-copy span{color:#e4d2aa}body.dark-mode .santa-gift-amount{background:#5a492d;color:#fff1ce}
