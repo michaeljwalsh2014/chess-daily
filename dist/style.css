@@ -1466,7 +1466,7 @@ body .store-bot-preview[data-store-theme] .square.dark {
 
 /* Fit iPad Home in landscape as well: square board, compact daily panel. */
 @media (orientation: landscape) and (min-width: 820px) {
-  body.layout-ipad.board-home-active:not(.board-focus) main {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) main {
     display: flex;
     flex-direction: column;
     height: 100dvh;
@@ -1475,27 +1475,27 @@ body .store-bot-preview[data-store-theme] .square.dark {
     margin-inline: auto;
     padding-inline: clamp(18px, 2.2vw, 32px);
   }
-  body.layout-ipad.board-home-active:not(.board-focus) :is(.topbar, .primary-nav, .section-nav) {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) :is(.topbar, .primary-nav, .section-nav) {
     flex-shrink: 0;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .topbar { height: 58px; }
-  body.layout-ipad.board-home-active:not(.board-focus) #content {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .topbar { height: 58px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) #content {
     flex: 1;
     min-height: 0;
     padding: 8px 0 12px !important;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home {
     height: 100%;
     max-width: none;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-layout {
     height: 100%;
-    grid-template-columns: minmax(0, 1.3fr) minmax(320px, .9fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(330px, 1fr);
     grid-template-rows: minmax(min-content, 1fr);
     gap: clamp(12px, 2vw, 24px);
     align-items: center;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-board {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-board {
     display: grid;
     place-items: center;
     container-type: size;
@@ -1504,77 +1504,63 @@ body .store-bot-preview[data-store-theme] .square.dark {
     min-height: 245px;
     aspect-ratio: auto;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-board > .board {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-board > .board {
     width: min(100cqw, 100cqh);
     height: auto;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-side {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-side {
     gap: 8px;
     max-height: none;
     overflow: visible;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading h1 {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading h1 {
     margin: 3px 0;
     font-size: 24px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading p {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading p {
     margin: 0 0 6px;
     font-size: 13px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions { gap: 5px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions > .button {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading-actions { gap: 5px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading-actions > .button {
     min-height: 44px;
     padding: 5px 8px;
     font-size: 13px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions [data-site-feedback] {
-    gap: 7px;
-    white-space: nowrap;
-  }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions [data-site-feedback] span {
-    flex: 0 0 21px;
-    width: 21px;
-    height: 21px;
-  }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions [data-site-feedback] .feedback-envelope {
-    display: block;
-    width: 21px;
-    height: 21px;
-  }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout .daily-streak {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-layout .daily-streak {
     padding: 6px 10px;
     min-height: 44px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-actions {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px 8px;
     padding: 8px 10px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-progress { grid-area: 1 / 1; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions > .text-button {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-progress { grid-area: 1 / 1; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-actions > .text-button {
     grid-area: 1 / 2;
     align-self: center;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) :is(.board-home-buttons, .board-home-checklist) {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) :is(.board-home-buttons, .board-home-checklist) {
     grid-column: 1 / -1;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-progress h2 { font-size: 18px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-progress h2 { font-size: 18px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-buttons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons > :first-child { grid-column: 1 / -1; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons .button {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-buttons > :first-child { grid-column: 1 / -1; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-buttons .button {
     min-height: 44px;
     padding: 5px 6px;
     font-size: 13px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-checklist {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-checklist {
     padding-top: 6px;
     font-size: 13px;
     gap: 4px 8px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions .text-button {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-actions .text-button {
     min-height: 36px;
     font-size: 13px;
     padding: 3px 0;
@@ -1583,25 +1569,25 @@ body .store-bot-preview[data-store-theme] .square.dark {
 
 /* Larger landscape screens have room for comfortable spacing at normal type size. */
 @media (orientation: landscape) and (min-width: 1080px) and (min-height: 660px) {
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout { gap: clamp(18px, 2.4vw, 32px); }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-side { gap: clamp(12px, 2dvh, 18px); }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading h1 {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-layout { gap: clamp(18px, 2.4vw, 32px); }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-side { gap: clamp(12px, 2dvh, 18px); }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading h1 {
     font-size: clamp(28px, 2.6vw, 36px);
     margin: 4px 0 6px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading p {
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading p {
     font-size: 15px;
     margin-bottom: 10px;
   }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions { gap: 8px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-heading-actions > .button { padding: 7px 11px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-layout .daily-streak { padding: 10px 14px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-actions { gap: 9px 10px; padding: 12px 14px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-progress h2 { font-size: 21px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons > :first-child { grid-column: auto; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-buttons .button { min-height: 48px; font-size: 14px; }
-  body.layout-ipad.board-home-active:not(.board-focus) .board-home-checklist { font-size: 14px; gap: 5px 10px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading-actions { gap: 8px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-heading-actions > .button { padding: 7px 11px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-layout .daily-streak { padding: 10px 14px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-actions { gap: 9px 10px; padding: 12px 14px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-progress h2 { font-size: 21px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-buttons > :first-child { grid-column: auto; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-buttons .button { min-height: 48px; font-size: 14px; }
+  body:is(.layout-ipad, .layout-computer).board-home-active:not(.board-focus) .board-home-checklist { font-size: 14px; gap: 5px 10px; }
 }
 
 .board-home-heading-actions {
@@ -2246,10 +2232,82 @@ body.layout-ipad.ipad-game .game-room>.game-toolbar .takeback-button{min-height:
 @media(min-width:1100px){body.reviewing-game .review-room>.review-header{flex:0 0 auto}.review-header #review-reward-status{max-width:680px}.review-header #complete-review{margin-left:auto}body.reviewing-game .review-performance{padding:6px 12px;margin:0 0 6px}body.reviewing-game .review-performance-title h3{font-size:14px}body.reviewing-game .review-performance-card{padding:5px 8px}body.reviewing-game .review-performance-card>strong{font-size:13px}body.reviewing-game .review-performance-grid{margin-top:4px}body.reviewing-game .review-performance>.fine{font-size:9px;margin-top:2px}body.reviewing-game .review-layout.simple-review>div{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:6px clamp(18px,2vw,36px)}body.reviewing-game .review-board-with-eval .game-board,body.reviewing-game .review-board-with-eval .eval-column{--review-board-size:min(1200px,100cqh,calc(100cqw - 50px))}body.reviewing-game .review-move-panel{margin:0;padding:10px 12px}body.reviewing-game .review-move-panel h3{font-size:14px;margin-bottom:4px}body.reviewing-game .review-move-row button{padding:4px 8px;font-size:14px}body.reviewing-game .review-arrow-help{font-size:11px;margin:0}body.reviewing-game .review-layout.simple-review>div>.fine[role=status]{font-size:13px}body.reviewing-game .review-layout.simple-review>div>.row:not(.section-space){gap:6px}body.reviewing-game .review-arrow-tools #review-clear-arrows{display:none}}
 @media(max-width:1099px){.review-header{align-items:flex-start}.review-header #review-reward-status{flex:1 1 100%;order:5}.review-room{display:flex;flex-direction:column}.review-room .review-performance{order:2}.review-room .review-layout{order:3}.review-layout.simple-review{width:100%}.review-layout.simple-review>div{display:flex;flex-direction:column}.review-board-with-eval{width:100%}.review-room .review-move-panel{width:100%}}
 
-/* Keep the Home Feedback control compact while giving its envelope a clear visual size. */
-.board-home-heading-actions [data-site-feedback] { gap: 8px; padding: 6px 16px; }
-.board-home-heading-actions [data-site-feedback] span { flex-basis: 30px; width: 30px; height: 30px; }
-.board-home-heading-actions [data-site-feedback] .feedback-envelope { width: 30px; height: 30px; stroke-width: 2.1; }
+/* The envelope has its own fixed box, including in iPad desktop layout.
+   Do not rely on Safari's layout of inline content inside a native button. */
+.board-home-heading-actions > button[data-site-feedback] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.board-home-heading-actions > button[data-site-feedback] > span {
+  display: block;
+  flex: 0 0 20px;
+  inline-size: 20px;
+  block-size: 20px;
+  line-height: 0;
+}
+.board-home-heading-actions > button[data-site-feedback] .feedback-envelope {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.board-home-checklist .daily-goal-label { min-width: 0; }
+.board-home-checklist .daily-goal-status {
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+}
+
+/* Expand the Home controls into the spare landscape space, whether Safari
+   uses the iPad layout or the player selected the Computer layout. */
+@media (orientation: landscape) and (min-width: 980px) and (min-height: 660px) {
+  body.board-home-active:not(.board-focus):not(.layout-iphone) .board-home-heading-actions {
+    display: grid;
+    grid-template-columns: 1.15fr .95fr 1fr;
+    gap: 8px;
+  }
+  body.board-home-active:not(.board-focus):not(.layout-iphone) .board-home-heading-actions > .button {
+    min-width: 0;
+    min-height: clamp(46px, 7.1dvh, 58px);
+    padding: 7px 6px;
+    line-height: 1.2;
+    font-size: clamp(13px, 1.3vw, 17px);
+    text-align: center;
+  }
+  body.board-home-active:not(.board-focus):not(.layout-iphone) .board-home-actions {
+    padding: clamp(10px, 1.9dvh, 18px);
+    gap: 8px;
+  }
+  body.board-home-active:not(.board-focus):not(.layout-iphone) .board-home-buttons .button {
+    min-height: clamp(46px, 7dvh, 58px);
+    font-size: clamp(14px, 1.3vw, 17px);
+  }
+  body.board-home-active:not(.board-focus):not(.layout-iphone) .board-home-checklist {
+    padding-top: 9px;
+    gap: 6px;
+    font-size: clamp(14px, 1.3vw, 17px);
+  }
+  .board-home-checklist .daily-goal-label {
+    gap: 8px;
+    min-height: clamp(35px, 5.7dvh, 48px);
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: var(--soft);
+    line-height: 1.18;
+  }
+  .board-home-checklist .daily-goal-status {
+    width: clamp(24px, 3.8dvh, 32px);
+    height: clamp(24px, 3.8dvh, 32px);
+    font-size: clamp(17px, 2.8dvh, 22px);
+  }
+}
 
 /* Keep the review controls and estimates visible on touch layouts. */
 body.reviewing-game .review-room > .review-header {
