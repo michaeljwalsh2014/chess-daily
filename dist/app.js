@@ -1023,15 +1023,15 @@ const trophyCollections={
   {id:'auto',name:'Auto Challenger',art:'auto',description:'Beat Auto in a game.',done:w=>trophyWonBot(w,8),action:'bot:8'},
   {id:'puzzle',name:'Puzzle Solver',art:'puzzle',description:'Solve a puzzle without revealing the solution.',done:w=>trophySolved(w),action:'puzzle'},
   {id:'review',name:'Game Reviewer',art:'review',description:'Complete a qualifying review for coins.',done:w=>trophyFact(w,'review'),action:'review'}]},
- dedication:{name:'Dedication',reward:12,trophies:[
+ dedication:{name:'Dedication',reward:20,trophies:[
   {id:'bots',name:'Three Challengers',art:'bots',description:'Beat Little Fish, Big Fish, and Razor Teeth once each.',done:w=>[2,3,4].every(level=>trophyWonBot(w,level)),action:'bots'},
   {id:'five',name:'Puzzle Streak',art:'five',description:'Solve five puzzles in a row without revealing a solution, using automatic difficulty.',done:w=>trophyFact(w,'puzzle-streak'),action:'five'},
   {id:'rook',name:'Rook Endgame',art:'rook',description:'Win the King & rook endgame.',done:w=>trophyWonEndgame(w,'rook-box'),action:'endgame:rook-box'}]},
- tactics:{name:'Tactical Trio',reward:10,trophies:[
+ tactics:{name:'Tactical Trio',reward:5,trophies:[
   {id:'fork',name:'Fork Finder',art:'fork',description:'Solve a fork puzzle.',done:w=>trophySolved(w,'forks'),action:'skill:forks'},
   {id:'pin',name:'Pin Master',art:'pin',description:'Solve a pin puzzle.',done:w=>trophySolved(w,'pins'),action:'skill:pins'},
   {id:'mate',name:'Mate Hunter',art:'mate',description:'Solve a checkmate puzzle.',done:w=>trophySolved(w,'checkmates'),action:'skill:checkmates'}]},
- endgames:{name:'Endgame Journey',reward:15,trophies:[
+ endgames:{name:'Endgame Journey',reward:8,trophies:[
   {id:'queen',name:'Queen Conductor',art:'queen',description:'Win the King & queen endgame.',done:w=>trophyWonEndgame(w,'queen-box'),action:'endgame:queen-box'},
   {id:'pawn',name:'Pawn Promoter',art:'pawn',description:'Win the Promote a pawn endgame.',done:w=>trophyWonEndgame(w,'pawn-race'),action:'endgame:pawn-race'},
   {id:'rookpawn',name:'Rook and Pawn',art:'rookpawn',description:'Win the Rook and passed pawn endgame.',done:w=>trophyWonEndgame(w,'rook-and-pawn'),action:'endgame:rook-and-pawn'}]}
