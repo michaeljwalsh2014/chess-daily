@@ -4038,7 +4038,7 @@ function reviewArrowsHTML(suggestion){
 function computerAnnotationsEnabled(){return document.body.classList.contains('layout-computer');}
 function activeAnnotationBoard(){
   const puzzleBoard = $('.focus-board[data-board-annotations="puzzle"]');
-  if (puzzleBoard) return puzzleBoard;
+  if (puzzleBoard?.dataset.boardAnnotations === 'puzzle') return puzzleBoard;
   if(!computerAnnotationsEnabled())return null;
   if(view==='game'&&state.match)return $('.game-room [data-board-annotations="live"]');
   if(view==='games'&&reviewGameIndex!=null)return $('.review-room [data-board-annotations="review"]');
