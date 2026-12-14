@@ -20,8 +20,8 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   37:{name:'Abyssal Crown',depth:28,budget:3000,delay:80,elo:2800,engineElo:2850,engine:'stockfish',boardTheme:'abyssal-royal',pieceTheme:'ghost-reef',boardName:'Abyssal Royal'},
   39:{name:'Gambit Jack',depth:5,budget:1150,delay:260,elo:1000,boardTheme:'gambit-parlor',pieceTheme:'gambit-parlor',boardName:'Gambit Parlor',playStyle:'Offers a pawn for quick development and looks for checks while the kings are exposed.'},
   40:{name:'Iron Shell',depth:8,budget:1750,delay:300,elo:1700,boardTheme:'iron-bastion',pieceTheme:'iron-bastion',boardName:'Iron Bastion',playStyle:'Castles early and keeps a pawn shield. Try switching the attack to the other side.'},
-  41:{name:'Knight Skipper',depth:4,budget:800,delay:330,elo:900,boardTheme:'polar-sky',pieceTheme:'glass',boardName:'Polar Sky',playStyle:'Develops knights early and looks for knight checks.'},
-  42:{name:'Rook Current',depth:8,budget:1900,delay:260,elo:1600,boardTheme:'ironwood-grove',pieceTheme:'walnut-library',boardName:'Ironwood Grove',playStyle:'Develops steadily and looks for active rooks.'},
+  41:{name:'Knight Skipper',depth:4,budget:800,delay:330,elo:900,boardTheme:'skipper-harbor',pieceTheme:'skipper-harbor',boardName:'Skipper Harbor',playStyle:'Develops knights early and looks for knight checks.'},
+  42:{name:'Rook Current',depth:8,budget:1900,delay:260,elo:1600,boardTheme:'rook-current',pieceTheme:'rook-current',boardName:'Current Castle',playStyle:'Develops steadily and looks for active rooks.'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};

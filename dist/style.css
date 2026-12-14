@@ -2450,3 +2450,17 @@ body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=g
 #saved-game-dialog::backdrop { background: #142b3170; }
 #saved-game-title:focus { outline: none; }
 #saved-game-dialog .button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+[data-bot-board=skipper-harbor], [data-store-theme=skipper-harbor] {
+  --bot-light: #e4d4a8;
+  --bot-dark: #397b89;
+  --board-finish: repeating-linear-gradient(0deg, #ffffff15 0 1px, transparent 1px 8px);
+}
+[data-bot-board=rook-current], [data-store-theme=rook-current] {
+  --bot-light: #bcded0;
+  --bot-dark: #315f6c;
+  --board-finish: repeating-linear-gradient(145deg, #ffffff12 0 1px, transparent 1px 7px);
+}
+body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=skipper-harbor],[data-bot-board=rook-current]) .square { background-image: var(--board-finish); }
+:is([data-bot-board=skipper-harbor],[data-bot-board=rook-current]) .square:not(.dark) .coord { color: #183c40; }
+:is([data-bot-board=skipper-harbor],[data-bot-board=rook-current]) .square.dark .coord { color: #fff8e4; }
