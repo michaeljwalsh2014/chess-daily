@@ -1,10 +1,9 @@
 {
-  "date": "2026-12-13",
-  "revision": 7,
+  "date": "2026-12-14",
+  "revision": 1,
   "items": [
-    "Pause and choose Save game for later to keep your position and clocks. Chess Daily asks if you want to continue when you reopen it.",
-    "iPad games have taller clocks, with the board and controls fitting in portrait or landscape. In portrait, tap Moves for history.",
-    "Draw replies appear near the top so they no longer cover Resign or Offer draw.",
-    "On iPad, the full streak card fits in portrait. Landscape has larger checklist markers and buttons and a clearer Feedback icon."
+    "Meet Knight Skipper and Rook Current in the Coin Store. Each bot comes with its own board and illustrated chess pieces.",
+    "On iPad, games fit in portrait and landscape, and the full Streak card is visible on the portrait Home screen.",
+    "Need a break? Tap Pause → Save game for later to pick up where you left off in the same browser."
   ]
 }
