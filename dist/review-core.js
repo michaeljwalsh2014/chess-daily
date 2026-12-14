@@ -3,7 +3,10 @@ const supported = analysis => analysis && ['search', 'stockfish'].includes(analy
 export function moveGrade(analysis, played) {
   if (!supported(analysis)) return { label: 'Analyzing…', kind: 'pending' };
   if (analysis.bestCode === played) return { label: 'Best move', kind: 'best' };
-  const loss = Math.max(0, Number(analysis.loss) || 0);
+  let loss = Math.max(0, Number(analysis.loss) || 0);
+  // A large numerical drop is not a blunder if the mover remains decisively ahead.
+  if (Number.isFinite(analysis.score) && Number.isFinite(analysis.actualScore) &&
+      analysis.score >= 500 && analysis.actualScore >= 500) loss = Math.min(loss, 90);
   return loss <= 35 ? { label: 'Good move', kind: 'good' }
     : loss <= 90 ? { label: 'Decent move', kind: 'decent' }
       : loss < 250 ? { label: 'Mistake', kind: 'mistake' }
@@ -70,12 +73,16 @@ export function gamePerformance(samples) {
       ? Math.max(0, before.score + after.score) : 0;
     // A large position loss still matters when both win chances are near zero.
     const allowsMate = before.mate == null && after.mate != null && after.score > 0;
+    // Preserve a small cost for imperfect conversion, but do not turn a
+    // still-winning position into a blunder solely due to centipawn swings.
+    const stillWinning = before.score >= 500 && -after.score >= 500;
+    const positionLoss = Math.min(stillWinning ? 0.075 : 0.5, cpLoss / 1000);
     const loss = bestCode === played ? 0 : Math.max(
-      0, start - end, Math.min(0.5, cpLoss / 1000), allowsMate ? 0.25 : 0
+      0, start - end, positionLoss, allowsMate ? 0.25 : 0
     );
     // Routine moves in a decided position should not dilute earlier mistakes.
     // A move that gives away a decisive advantage still counts.
-    if ((start > 0.05 && start < 0.95) || loss >= 0.1) {
+    if ((start > 0.05 && start < 0.95) || loss >= 0.1 || (stillWinning && loss > 0.01)) {
       totalLoss += loss;
       ratingMoves++;
     }

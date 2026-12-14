@@ -29,3 +29,29 @@ test('routine moves in a decided endgame do not inflate either game rating', () 
   assert.equal(thrownWin.blunders, estimate.blunders + 1);
   assert.ok(thrownWin.elo < estimate.elo);
 });
+
+test('a reduced but decisive advantage is a small cost, not a blunder', () => {
+  const grade = moveGrade({engine:'search', bestCode:'b7b8', score:1480, actualScore:987, loss:493}, 'b7c6');
+  assert.equal(grade.label, 'Decent move');
+  const base = Array.from({length: 12}, () => ({before:{score:30}, after:{score:-30}, played:'a2a3'}));
+  const imperfect = {before:{score:1480}, after:{score:-987}, played:'b7c6'};
+  const estimate = gamePerformance([...base, imperfect]);
+  assert.equal(estimate.blunders, 0);
+  assert.ok(estimate.elo < gamePerformance(base).elo, 'the missed improvement still has a modest cost');
+});
+
+test('losing a winning advantage and allowing mate remain blunders', () => {
+  for (const sample of [
+    {before:{score:900}, after:{score:0}, played:'a2a3'},
+    {before:{score:900}, after:{score:100000,mate:2}, played:'a2a3'},
+    {before:{score:-103}, after:{score:733}, played:'b8a8'},
+  ]) {
+    assert.equal(gamePerformance([sample]).blunders, 1);
+  }
+  assert.equal(moveGrade({engine:'search',score:900,actualScore:0,loss:900}, 'a2a3').label,'Blunder');
+});
+
+test('poor moves in already lost positions are not excused as winning conversions', () => {
+  const sample = {before:{score:-578}, after:{score:831}, played:'b8a8'};
+  assert.equal(gamePerformance([sample]).blunders, 1);
+});
