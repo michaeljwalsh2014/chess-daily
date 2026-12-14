@@ -1,6 +1,6 @@
 import { DAY_LENGTH, localDate, streakDate, streakDates, STREAK_REWARD_INTERVAL } from './core.js?v=20261205-streak-milestones';
-import { lineup } from './daily-lineup.js?v=20261212-gambit-jack-iron-shell';
-import { recommendationRatings } from './bot-recommendations.js?v=20261212-dune-calibration';
+import { lineup } from './daily-lineup.js?v=20261214-new-store-bots';
+import { recommendationRatings } from './bot-recommendations.js?v=20261214-new-store-bots';
 
 export const FREE_REVIEW_LIMIT = 2;
 export const CHECKLIST_REWARD = 5;

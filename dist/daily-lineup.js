@@ -33,7 +33,8 @@ export function lineup(date = rewardDate()) {
       ...(date >= '2026-12-07' ? decemberSevenOffers : []),
       ...(date >= '2026-12-08' ? decemberEightOffers : []),
       ...(date >= '2026-12-09' ? [[10, 8], ...decemberNineOffers] : []),
-      ...(date >= '2026-12-12' ? [[39, 10], [40, 13]] : [])],
+      ...(date >= '2026-12-12' ? [[39, 10], [40, 13]] : []),
+      ...(date >= '2026-12-14' ? [[41, 8], [42, 14]] : [])],
     ...DAILY_LINEUPS[date],
   };
 }
