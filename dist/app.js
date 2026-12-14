@@ -166,6 +166,7 @@ function applyLayoutMode() {
   const automaticLayout = useIpadLayout ? 'ipad' :
     (iphone || width <= 760) ? 'iphone' : width <= 1150 ? 'ipad' : 'computer';
   const effectiveLayout = layoutMode === 'auto' ? automaticLayout : layoutMode;
+  document.body.classList.toggle('ipad-home-fit', effectiveLayout === 'ipad' && (ipad || layoutMode === 'ipad'));
   document.body.dataset.boardTheme = effectiveBoardTheme();
   document.body.dataset.pieceTheme = effectivePieceTheme();
   document.body.classList.toggle('ipad-game', effectiveLayout === 'ipad' && view === 'game' && !!state.match);
