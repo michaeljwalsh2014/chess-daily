@@ -259,7 +259,9 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
         chess.move(root.move);
         let score;
         try {
-          score = -search(depth - 1, -Infinity, -alpha, 1);
+          // Style and variety selection compare every root score, so each needs
+          // a full-window score rather than an alpha-beta upper bound.
+          score = -search(depth - 1, -Infinity, Infinity, 1);
         } finally {
           chess.undo();
         }
@@ -320,7 +322,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
   }
-  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40, 41, 42].includes(level) && chosen == null && Math.abs(best.score) < mateScore - 64) {
+  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40, 41, 42].includes(level) && chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
     const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
     const likesMove = {
       25: root => root.san.includes('x') || /^R[a-h]/.test(root.san),
@@ -339,6 +341,19 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     }[level];
     const preferred = close.find(likesMove);
     if (preferred) selected = preferred;
+  }
+  // Avoid immediately undoing our last quiet move when an equally sound
+  // alternative exists. Keep the reversal when it is tactically necessary.
+  if (chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
+    const lastOwn = chess.history({verbose:true}).filter(move => move.color === botColor).at(-1);
+    const isReversal = root => lastOwn && !lastOwn.captured && !lastOwn.promotion &&
+      root.move.from === lastOwn.to && root.move.to === lastOwn.from &&
+      !/[x+#]/.test(root.san);
+    if (isReversal(selected)) {
+      const alternative = completedRoots.find(root => !isReversal(root) &&
+        best.score - root.score <= 40);
+      if (alternative) selected = alternative;
+    }
   }
   const chosenRoot = chosen == null ? null : completedRoots.find(root => root.san === chosen || root.code === chosen);
   const actualScore = chosenRoot?.score ?? best.score;

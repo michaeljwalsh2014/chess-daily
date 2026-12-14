@@ -4,7 +4,7 @@ import {chooseMove as chooseMegalodonV3Move} from './megalodon-v3-engine.js?v=1'
 import {autoMove} from './auto-engine.js?v=20261211-mystery-tactics';
 import { LEVELS } from './game-core.js?v=20261214-new-store-bots';
 import { stockfishMove } from './strong-engine.js?v=20261212-dune-calibration';
-import { chooseMove } from './engine-core.js?v=20261214-new-store-bots';
+import { chooseMove } from './engine-core.js?v=20261214-root-scores';
 import { SANTA_LEVEL } from './monthly-bot.js';
 
 function shouldUseConversionSearch(fen) {
