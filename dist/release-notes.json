@@ -1,11 +1,7 @@
 {
-  "date": "2026-12-14",
-  "revision": 6,
+  "date": "2026-12-15",
+  "revision": 1,
   "items": [
-    "Challenge Packs now open their own puzzle session. Solve three different puzzles, then claim your reward in the Coin Store.",
-    "On a computer, right-drag on a puzzle board to draw an arrow and plan your moves.",
-    "Game Review no longer calls a move a blunder just because the score dropped while you were still clearly winning.",
-    "Trophy collection rewards are now 20 coins for Dedication, 8 for Endgame Journey, and 5 for Tactical Trio.",
-    "Meet Knight Skipper and Rook Current in the Coin Store. Each bot comes with its own board and illustrated chess pieces."
+    "Board colors and piece sets now stay as you selected them."
   ]
 }
