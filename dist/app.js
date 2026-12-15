@@ -50,7 +50,7 @@ try {
 } catch {}
 preloadPieces(pieceTheme).catch(()=>{});
 let pieceThemeRequest=0;
-async function selectPieceTheme(theme,syncBoard=true){if(!allowedThemes(pieceThemes,FREE_PIECES)[theme])return;const request=++pieceThemeRequest;try{await preloadPieces(theme);if(request!==pieceThemeRequest)return;pieceTheme=theme;try{localStorage.setItem('chess-piece-theme',theme)}catch{}const pairedBoard=syncBoard?matchingBoardThemeForPieces(theme):null;if(pairedBoard&&allowedThemes(boardThemes,FREE_BOARDS)[pairedBoard]){boardTheme=pairedBoard;try{localStorage.setItem('chess-board-theme',pairedBoard)}catch{}}updateSettingsPreview();render()}catch{if(request!==pieceThemeRequest)return;const picker=$('#settings-pieces')||$('#piece-theme');if(picker){picker.value=pieceTheme;updateBotPicker(picker)}toast('The piece set could not finish loading. Please try again.')}}
+async function selectPieceTheme(theme){if(!allowedThemes(pieceThemes,FREE_PIECES)[theme])return;const request=++pieceThemeRequest;try{await preloadPieces(theme);if(request!==pieceThemeRequest)return;pieceTheme=theme;try{localStorage.setItem('chess-piece-theme',theme)}catch{}updateSettingsPreview();render()}catch{if(request!==pieceThemeRequest)return;const picker=$('#settings-pieces')||$('#piece-theme');if(picker){picker.value=pieceTheme;updateBotPicker(picker)}toast('The piece set could not finish loading. Please try again.')}}
 let puzzleDelaySeconds=3;try{const saved=localStorage.getItem('chess-puzzle-delay-seconds');if(saved!==null&&/^[0-5]$/.test(saved))puzzleDelaySeconds=Number(saved);else if(saved===null&&localStorage.getItem('chess-skip-puzzle-delay')==='on')puzzleDelaySeconds=0}catch{}
 const reviewModes = {
   quick: {label:'Quick', budget:180, liveBudget:180},
@@ -890,15 +890,10 @@ function dailyRandomTheme(force=false) {
   } catch { dailyThemeChoice=null; }
 }
 
-function matchingPieceThemeForBoard(theme){if(isStoreTheme(theme))return theme;return ({classic:'classic',green:'tournament',blue:'glass',slate:'marble',walnut:'wood',sandstone:'castle',forest:'wood'})[theme]||null}
-function matchingBoardThemeForPieces(theme){if(isStoreTheme(theme))return theme;return ({classic:'classic',tournament:'green',glass:'blue',marble:'slate',wood:'walnut',castle:'sandstone'})[theme]||null}
-try{const pairedPiece=matchingPieceThemeForBoard(boardTheme);if(pairedPiece&&allowedThemes(pieceThemes,FREE_PIECES)[pairedPiece]){pieceTheme=pairedPiece;localStorage.setItem('chess-piece-theme',pairedPiece)}}catch{}
-async function selectBoardTheme(theme) {
+function selectBoardTheme(theme) {
   if (!allowedThemes(boardThemes, FREE_BOARDS)[theme]) return;
   boardTheme = theme;
   try { localStorage.setItem('chess-board-theme', theme); } catch {}
-  const pairedPiece=matchingPieceThemeForBoard(theme);
-  if(pairedPiece&&allowedThemes(pieceThemes,FREE_PIECES)[pairedPiece]){await selectPieceTheme(pairedPiece,false);return}
   updateSettingsPreview();
   render();
 }
