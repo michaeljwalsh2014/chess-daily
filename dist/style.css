@@ -2465,3 +2465,30 @@ body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=g
 body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=skipper-harbor],[data-bot-board=rook-current]) .square { background-image: var(--board-finish); }
 :is([data-bot-board=skipper-harbor],[data-bot-board=rook-current]) .square:not(.dark) .coord { color: #183c40; }
 :is([data-bot-board=skipper-harbor],[data-bot-board=rook-current]) .square.dark .coord { color: #fff8e4; }
+
+[data-bot-board="countdown-night"] { --bot-light:#bfc4d4; --bot-dark:#343655; }
+[data-bot-board="frostbite-pines"] { --bot-light:#eeefdf; --bot-dark:#426a5e; }
+
+[data-bot-board="countdown-night"] .square[aria-label*=", Black rook"]::before {
+  content:"";
+  position:absolute;
+  top:6%;
+  left:38%;
+  width:24%;
+  height:34%;
+  background:url("pieces/countdown-firework.svg") center / contain no-repeat;
+  pointer-events:none;
+  z-index:3;
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-bot-board="countdown-night"] .square.countdown-launch::before {
+    animation:countdown-launch 1.8s ease-in forwards;
+  }
+}
+@keyframes countdown-launch {
+  0%, 100% { transform:none; opacity:1; filter:none; }
+  18%, 30% { filter:drop-shadow(0 5px 3px #f58527); }
+  36% { transform:translate(4%, 1%) rotate(8deg); }
+  72% { transform:translate(250%, -650%) rotate(20deg); opacity:0; }
+  73%, 89% { transform:none; opacity:0; }
+}

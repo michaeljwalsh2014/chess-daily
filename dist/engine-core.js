@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261214-new-store-bots';
+import { LEVELS } from './game-core.js?v=20261214-january-trial';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
