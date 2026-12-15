@@ -240,9 +240,9 @@ function skillCoach(skill){state.coach||=newCoach(currentRating());return state.
 function progressPercent(){let r=currentRating(),start=ratingStartingPoint(),goal=state.profile?.goal||1500;return r==null||start==null||goal<=start?0:clamp((r-start)/(goal-start)*100,0,100)}
 function relativeTime(seconds){return seconds<60?Math.round(seconds)+' sec':(seconds/60).toFixed(1)+' min'}
 const NAV_GROUPS={home:{label:'Home',defaultView:'dashboard',items:[]},play:{label:'Play',defaultView:'game',items:[['streak','Streak'],['game','Play computer'],['training','Puzzles'],['arena','Bot Arena'],['games','Game review'],['challenge','Beat the Bot']]},learn:{label:'Learn',defaultView:'endgames',items:[['endgames','Endgames'],['progress','Progress']]},featured:{label:'Featured',defaultView:MONTHLY_GAME,items:[[MONTHLY_GAME,'Bot of the Month']]},buy:{label:'Buy',defaultView:'store',items:[['coins','Coins'],['store','Coin Store'],['membership','Your Plan']]},trophies:{label:'Trophies',defaultView:'trophies',items:[]}};
-function currentNavigationGroup(){const route=view==='game'&&state.match?.kind===MONTHLY_GAME?MONTHLY_GAME:view;for(const [group,section] of Object.entries(NAV_GROUPS)){if(section.defaultView===route||section.items.some(([item])=>item===route)||group==='home'&&['dashboard','checklist','settings'].includes(route)||group==='learn'&&['journal','endgame-demo'].includes(route)||group==='play'&&['review','arena-live'].includes(route))return group}return 'home'}
-function currentSectionRoute(){if(view==='game'&&state.match?.kind===MONTHLY_GAME)return MONTHLY_GAME;if(view==='review')return 'games';if(view==='arena-live')return 'arena';if(view==='endgame-demo')return 'endgames';return view}
-function navigation(){const labels={dashboard:'YOUR DAILY WORKSPACE',checklist:'YOUR DAILY WORKSPACE',training:'TEN MINUTES, ONE SKILL',journal:'YOUR LEARNING JOURNAL',progress:'THE LONG GAME',streak:'PRACTICE HISTORY',settings:'A PLAN THAT FITS YOU',review:'LOOK BACK. LEARN SOMETHING.',game:'PLAY AT YOUR PACE',games:'YOUR GAME REVIEW',endgames:'ENDGAME PRACTICE',learn:'LEARN A SKILL','endgame-demo':'ENDGAME DEMONSTRATION',arena:'BOT ARENA', 'arena-live':'BOT ARENA',membership:'YOUR PLAN',challenge:'BEAT THE BOT',[MONTHLY_GAME]:'BOT OF THE MONTH',coins:'COINS',store:'STORE',trophies:'THE TROPHY ROOM'};$('#page-label').textContent=labels[view];$('#today').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});const group=currentNavigationGroup(),selected=currentSectionRoute();$$('.primary-nav [data-nav-group]').forEach(button=>{const active=button.dataset.navGroup===group;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});$$('nav button[data-view]').forEach(button=>{const route=button.dataset.view,active=route===selected||view==='checklist'&&route==='dashboard'||view==='review'&&route==='journal'||view==='arena-live'&&route==='arena';button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});const section=NAV_GROUPS[group],sectionNav=$('#section-nav');sectionNav.innerHTML=section.items.map(([route,label])=>`<button type="button" data-view="${route}">${label}</button>`).join('');sectionNav.hidden=!section.items.length;sectionNav.setAttribute('aria-label',`${section.label} pages`);const goal=state.profile?.goal||1500;$('#side-goal').innerHTML=`<div class="eyebrow">YOUR LONG-TERM GOAL</div><strong>${fmt(goal)} <small>rating</small></strong><div class="progress-track"><span style="width:${progressPercent()}%"></span></div><small>${currentRating()==null?'Let’s find your starting point.':fmt(currentRating())+' now · one move at a time'}</small>`}
+function currentNavigationGroup(){const route=view==='game'&&state.match?.kind===MONTHLY_GAME?MONTHLY_GAME:view;for(const [group,section] of Object.entries(NAV_GROUPS)){if(section.defaultView===route||section.items.some(([item])=>item===route)||group==='home'&&['dashboard','checklist','settings'].includes(route)||group==='learn'&&['journal','endgame-demo'].includes(route)||group==='play'&&['review','arena-live'].includes(route)||group==='buy'&&route==='challenge-pack')return group}return 'home'}
+function currentSectionRoute(){if(view==='game'&&state.match?.kind===MONTHLY_GAME)return MONTHLY_GAME;if(view==='challenge-pack')return 'store';if(view==='review')return 'games';if(view==='arena-live')return 'arena';if(view==='endgame-demo')return 'endgames';return view}
+function navigation(){const labels={dashboard:'YOUR DAILY WORKSPACE',checklist:'YOUR DAILY WORKSPACE',training:'TEN MINUTES, ONE SKILL',journal:'YOUR LEARNING JOURNAL',progress:'THE LONG GAME',streak:'PRACTICE HISTORY',settings:'A PLAN THAT FITS YOU',review:'LOOK BACK. LEARN SOMETHING.',game:'PLAY AT YOUR PACE',games:'YOUR GAME REVIEW',endgames:'ENDGAME PRACTICE',learn:'LEARN A SKILL','endgame-demo':'ENDGAME DEMONSTRATION',arena:'BOT ARENA', 'arena-live':'BOT ARENA',membership:'YOUR PLAN',challenge:'BEAT THE BOT',[MONTHLY_GAME]:'BOT OF THE MONTH',coins:'COINS',store:'STORE','challenge-pack':'CHALLENGE PACK',trophies:'THE TROPHY ROOM'};$('#page-label').textContent=labels[view];$('#today').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});const group=currentNavigationGroup(),selected=currentSectionRoute();$$('.primary-nav [data-nav-group]').forEach(button=>{const active=button.dataset.navGroup===group;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});$$('nav button[data-view]').forEach(button=>{const route=button.dataset.view,active=route===selected||view==='checklist'&&route==='dashboard'||view==='review'&&route==='journal'||view==='arena-live'&&route==='arena';button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});const section=NAV_GROUPS[group],sectionNav=$('#section-nav');sectionNav.innerHTML=section.items.map(([route,label])=>`<button type="button" data-view="${route}">${label}</button>`).join('');sectionNav.hidden=!section.items.length;sectionNav.setAttribute('aria-label',`${section.label} pages`);const goal=state.profile?.goal||1500;$('#side-goal').innerHTML=`<div class="eyebrow">YOUR LONG-TERM GOAL</div><strong>${fmt(goal)} <small>rating</small></strong><div class="progress-track"><span style="width:${progressPercent()}%"></span></div><small>${currentRating()==null?'Let’s find your starting point.':fmt(currentRating())+' now · one move at a time'}</small>`}
 let boardFocus = false;
 const focusBoardSizes = [100, 85, 70];
 let focusBoardSizeIndex = 0;
@@ -296,8 +296,8 @@ function go(v){
   const skipReviewPrompt=typeof reviewSkipExitPrompt!=='undefined'&&reviewSkipExitPrompt;
   if(skipReviewPrompt)reviewSkipExitPrompt=false;
   if(!skipReviewPrompt&&v!=='games'&&typeof requestReviewExit==='function'&&requestReviewExit(v))return;
-  if(v!=='games')reviewActivity=null;if(view==='review'&&v!=='review')stopPuzzleReviewAnalysis();if(['game','learn','training','games','review','arena','arena-live','endgame-demo'].includes(v))pauseRatingAnalysis();if(v==='settings'&&state.profile){openGameSettings();return}if(view==='game'&&v!=='game'){liveHistoryStep=null;stopSantaCelebration()}if(view==='learn'&&v!=='learn'){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);lessonTimer=null;lessonState=null}if(view==='endgame-demo'&&v!=='endgame-demo'){clearTimeout(endgameDemoTimer);endgameDemoTimer=null;stopEndgameSearch()}if(view==='arena-live'&&v!=='arena-live')stopArena();if(view==='games'&&v!=='games'){cancelReviewAnalysis();resetReviewVariation()}flushTime();const enteringLesson=v==='learn'&&view!=='learn';view=v;selectedSquare=null;feedback=null;if(v==='training')paused=false;lastTick=Date.now();if(enteringLesson)lessonStart();else render();window.scrollTo({top:0,behavior:'instant'});if(v==='dashboard')void openReleaseNotes(true)}
-function render(){if(boardFocus&&!(view==='dashboard'&&state.profile&&homePageStyle()==='board'||view==='game'&&state.match))boardFocus=false;document.body.classList.toggle('board-focus',boardFocus);checkStreakReward();checkChecklistReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&homePageStyle()!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&homePageStyle()==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view===MONTHLY_GAME)html=monthlyBotPage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='trophies')html=trophiesPage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':view==='games'&&reviewGameIndex!=null?`.review-room[data-review-game="${reviewGameIndex}"]`:null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval&&retainedEval!==freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();if(view==='progress')updateRatingAnalysisStatus();}
+  if(v!=='games')reviewActivity=null;if(view==='review'&&v!=='review')stopPuzzleReviewAnalysis();if(['game','learn','training','challenge-pack','games','review','arena','arena-live','endgame-demo'].includes(v))pauseRatingAnalysis();if(v==='settings'&&state.profile){openGameSettings();return}if(view==='game'&&v!=='game'){liveHistoryStep=null;stopSantaCelebration()}if(view==='learn'&&v!=='learn'){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);lessonTimer=null;lessonState=null}if(view==='endgame-demo'&&v!=='endgame-demo'){clearTimeout(endgameDemoTimer);endgameDemoTimer=null;stopEndgameSearch()}if(view==='arena-live'&&v!=='arena-live')stopArena();if(view==='games'&&v!=='games'){cancelReviewAnalysis();resetReviewVariation()}flushTime();const enteringLesson=v==='learn'&&view!=='learn';view=v;selectedSquare=null;feedback=null;if(v==='training')paused=false;lastTick=Date.now();if(enteringLesson)lessonStart();else render();window.scrollTo({top:0,behavior:'instant'});if(v==='dashboard')void openReleaseNotes(true)}
+function render(){if(boardFocus&&!(view==='dashboard'&&state.profile&&homePageStyle()==='board'||view==='game'&&state.match))boardFocus=false;document.body.classList.toggle('board-focus',boardFocus);checkStreakReward();checkChecklistReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&homePageStyle()!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&homePageStyle()==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view===MONTHLY_GAME)html=monthlyBotPage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='challenge-pack')html=challengePackPage();else if(view==='trophies')html=trophiesPage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='challenge-pack'?'.challenge-pack-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':view==='games'&&reviewGameIndex!=null?`.review-room[data-review-game="${reviewGameIndex}"]`:null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval&&retainedEval!==freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();if(view==='progress')updateRatingAnalysisStatus();}
 function setupPage(first){const p=state.profile||{},known=p.currentRating!=null||currentRating()!=null;return `<div class="setup"><div class="intro"><div class="eyebrow">${first?'A BETTER WAY TO PRACTICE':'YOUR TRAINING PLAN'}</div><h1 style="margin-top:13px">${first?'Start where you are.':'Make this your training room.'}</h1><p>${first?'Tell us a little about your chess. We’ll find the right challenge together.':'Your game rating and puzzle difficulty are separate. Your solves guide the training.'}</p></div><form id="profile-form" class="panel"><h2>${first?'First, your starting point':'Your rating & goal'}</h2><p class="fine">An Elo is a chess rating. It’s completely fine if you don’t have one yet.</p><div class="setup-choices"><label class="choice"><input type="radio" name="known" value="yes" ${known?'checked':''}>I know my rating</label><label class="choice"><input type="radio" name="known" value="no" ${known?'':'checked'}>I don’t know my rating</label></div><div class="form-grid"><label class="form-field">Current game rating<input id="current-rating" name="current" type="number" min="100" max="3500" step="1" value="${known ? enteredStartingRating() ?? currentRating() : ''}" placeholder="For example, 950" ${known?'required':'disabled'}><small>Use a rapid rating from the platform you play on.</small></label><label class="form-field">The rating I’m working toward<input name="goal" type="number" min="100" max="3500" step="1" value="${p.goal||1500}" required><small>A direction to work toward, without a deadline.</small></label><label class="form-field full">Chess platform / time control<input name="platform" value="${esc(p.platform||'')}" placeholder="For example, Chess.com rapid"><small>Optional. Keep rating updates comparable.</small></label></div>${!first?'<label class="inline-check section-space"><input type="checkbox" name="recalibrate">Start a fresh difficulty calibration from this rating</label><p class="fine muted">Your journal and used positions will be kept.</p>':''}<button class="button primary">${first?'Create my training plan':'Save training plan'}</button><p class="fine muted" style="margin:14px 0 0;text-align:center">${known?'We’ll start near your level and adjust with each puzzle.':'No rating? We start easy. Fast, accurate solves bring harder puzzles.'}</p></form>${first?'<div class="setup-benefits"><div><b>Real positions</b>Rated puzzles from real games.</div><div><b>Your pace</b>Difficulty follows your answers.</div><div><b>Fresh practice</b>No automatic position repeats.</div></div>':`<details class="panel section-space"><summary>Backups & help</summary><div hidden><h2>How your coach adjusts</h2><p class="fine">A clean solve means no incorrect moves, hints, or solution reveals. Two or more quick, clean solves raise difficulty more quickly. A thoughtful solve keeps the challenge manageable. Mistakes hold the level steady; repeated struggles bring a small step down.</p><p class="fine">Time is measured while the training room is visible and unpaused. Longer lines get more thinking time. Puzzle ratings are training difficulty, not an estimate of your game rating.</p><p class="fine">There are ${fmt(bank.length)} real positions. New sessions avoid both used IDs and used board positions. If a skill runs out, the app asks you to choose another skill.</p></div><div class="row wrap"><button class="button secondary" type="button" data-export>Export my backup</button><label class="button secondary" style="cursor:pointer">Restore a backup<input type="file" class="restore-file" accept="application/json" hidden></label></div><p class="fine muted" style="margin:15px 0 0">Your records live in this browser. Export a backup to move them to another device.</p></details>`}</div>`}
 function homePageStyle() { return state.homeStyle === 'checklist' ? 'checklist' : 'board'; }
 function dailyChecklistKey(){return 'daily:'+localDate()}
@@ -535,17 +535,20 @@ function chooseAfterPuzzleGoal(keepPlaying) {
 }
 function advancePuzzle(){stopPuzzleAdvance();puzzleAdvanceCount=3;if(view!=='training'||!state.active?.puzzle?.done||paused||puzzleGoalChoicePending())return;flushTime();const d=state.active,keys=Object.keys(SKILLS);d.skill=keys[(keys.indexOf(d.skill)+1)%keys.length];d.mixed=true;newPuzzle();save();render();window.scrollTo({top:0,behavior:'instant'})}
 function ensurePuzzleAdvance(){const done=view==='training'&&state.active?.stage==='puzzles'&&state.active.puzzle?.done;if(!done||puzzleGoalChoicePending()||puzzleReplayInProgress(state.active.puzzle)){stopPuzzleAdvance();return}if(puzzleAdvanceTimer||paused)return;if(puzzleDelaySeconds===0){puzzleAdvanceTimer=setTimeout(advancePuzzle,0);return}puzzleAdvanceCount=puzzleDelaySeconds;puzzleAdvanceTimer=setInterval(()=>{if(view!=='training'||!state.active?.puzzle?.done){stopPuzzleAdvance();return}if(paused)return;if(puzzleAdvanceCount<=1){advancePuzzle();return}puzzleAdvanceCount--;render()},1000)}
-function activeGame(){const p=state.active?.puzzle;if(!p)return null;const data=puzzleMap.get(p.id),game=new Chess(data.fen);const line=p.solution||(p.alternative?[p.alternative]:data.moves);const limit=replayStep??(p.done?line.length:p.cursor);for(const m of line.slice(0,limit))game.move(uci(m));if(p.preview&&!p.done&&replayStep==null)game.move(p.preview);return game}
+function currentPuzzle() {
+  return view === 'challenge-pack' ? packRun?.puzzle : state.active?.puzzle;
+}
+function activeGame(){const p=currentPuzzle();if(!p)return null;const data=puzzleMap.get(p.id),game=new Chess(data.fen);const line=p.solution||(p.alternative?[p.alternative]:data.moves);const limit=replayStep??(p.done?line.length:p.cursor);for(const m of line.slice(0,limit))game.move(uci(m));if(p.preview&&!p.done&&replayStep==null)game.move(p.preview);return game}
 const uci=m=>({from:m.slice(0,2),to:m.slice(2,4),...(m[4]?{promotion:m[4]}:{})});
 function boardHTML(game,{interactive=false,black=false,last=null,hint=null,staticBoard=false,premoves=[],pieceImage}={}){if(!pieceImage){const theme=effectivePieceTheme();pieceImage=(color,type)=>pieceURL(theme,color,type)}let files=black?'hgfedcba':'abcdefgh',ranks=black?'12345678':'87654321',legals=interactive&&selectedSquare?game.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];return `<div class="board" data-fen="${esc(game.fen())}" data-before="${esc(last?.before||'')}" data-from="${esc(last?.from||'')}" data-to="${esc(last?.to||'')}" data-flags="${esc(last?.flags||'')}" role="group" aria-label="Chessboard. ${game.turn()==='w'?'White':'Black'} to move.">${[...ranks].flatMap((r,ri)=>[...files].map((f,fi)=>{let sq=f+r,p=game.get(sq),dark=game.squareColor(sq)==='dark',isLast=last&&(sq===last.from||sq===last.to),isQueuedDestination=premoves.some(move=>move.to===sq),label=`${sq}${p?', '+(p.color==='w'?'White':'Black')+' '+names[p.type]:', empty'}${isQueuedDestination?', premove destination':''}${selectedSquare===sq?', selected':''}`;return `<button class="square ${dark?'dark':''} ${isLast?'last':''} ${premoves.some(move=>[move.from,move.to].includes(sq))?'premove':''} ${isQueuedDestination?'premove-destination':''} ${selectedSquare===sq&&interactive?'selected':''} ${hint&&(hint===sq||hint.slice(0,2)===sq||hint.slice(2,4)===sq)?'hint':''}" ${interactive?`data-square="${sq}"`:''} aria-label="${label}" ${staticBoard?'tabindex="-1"':''}>${p?`<img class="piece-img" src="${pieceImage(p.color,p.type)}" alt="" draggable="false">`:''}${legals.includes(sq)?'<span class="legal-dot" aria-hidden="true"></span>':''}${fi===0||ri===7?`<span class="coord" aria-hidden="true">${fi===0?r:''}${ri===7?f:''}</span>`:''}</button>`})).join('')}</div>`}
 function sessionHeader(d){return `<div class="row session-top"><div><div class="eyebrow">${SKILLS[d.skill].name.toUpperCase()} · FOCUSED PRACTICE</div><h1>${d.stage==='notes'?'Keep the useful part.':esc(d.lessonTitle)}</h1><div class="session-steps" aria-label="${d.results.length} of 3 puzzles complete">${[0,1,2].map(i=>`<span class="step ${i<d.results.length?'done':i===d.results.length?'current':''}"></span>`).join('')}</div></div><div class="session-clock"><div class="clock"><small>SESSION TIME</small><span id="session-time">${duration(d.seconds)}</span></div>${d.stage==='puzzles'?`<button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button>`:'<span class="badge">Ready to log</span>'}</div></div>`}
 function activePage(){const d=state.active;if(d.stage==='notes')return notesPage(d);const a=d.puzzle,p=puzzleMap.get(a.id),game=activeGame(),browsing=!a.done&&replayStep!=null,canExplain=!a.done&&!a.preview&&a.cursor>0&&a.cursor%2===0,black=(new Chess(p.fen).turn()==='b')!==flipped,turn=new Chess(p.fen).turn()==='w'?'White':'Black',last=game.history({verbose:true}).at(-1),done=a.done,goalComplete=puzzleGoalChoicePending(),moveCount=a.moves.filter((_,i)=>i%2===0).length,total=Math.ceil((a.solution||p.moves).length/2);const annotationKey=JSON.stringify([a.id,game.fen(),black]);if(puzzleDrawing?.key!==annotationKey)puzzleDrawing=null;return `<section class="focus-room"><div class="focus-toolbar"><button class="button secondary small" data-goto="dashboard">Save & exit</button><b>${SKILLS[d.skill].name} · Puzzle ${d.results.length+(done?0:1)}</b><div class="focus-clock"><button class="button secondary small" id="puzzle-settings" aria-label="Puzzle settings">⚙ Settings</button><span id="session-time">${duration(d.seconds)}</span><button class="button secondary small" id="pause">${paused?'Resume':'Pause'}</button></div></div><div class="focus-status" role="status" aria-live="polite">${goalComplete?'<div><strong>✓ Goal complete!</strong><span class="auto-next">You solved three puzzles today. Keep playing or try something else?</span></div>':done?`<div><strong>${a.revealed?'Solution reviewed':'✓ Puzzle completed!'}</strong><span class="auto-next">${puzzleReplayInProgress(a)?'Browsing the solution.':puzzleDelaySeconds===0?'Going to the next puzzle…':'Going to the next puzzle in '+puzzleAdvanceCount+'…'}</span></div>`:`<span><b>${turn} to move</b> · Winning moves: ${moveCount} / ${total}</span><span class="fine">Difficulty ${p.rating}</span>`}</div><div class="focus-challenge">${d.trophyRun?.valid?`<span><b>Trophy run · ${d.trophyRun.streak}/5</b><small>Automatic difficulty · revealing resets the streak</small></span>`:''}<span><b>Puzzle challenge</b><small>Auto · target ${fmt(trainingCoach().target)}</small></span><div class="puzzle-challenge-actions"><button class="button secondary small" data-adjust="-100" aria-label="Make puzzles easier">↓ Easier</button><button class="button secondary small" data-adjust="100" aria-label="Make puzzles harder">↑ Harder</button></div></div><div class="focus-board board-wrap" ${paused?'':`data-board-annotations="puzzle" data-annotation-key="${esc(annotationKey)}" data-annotation-black="${black}"`}>${boardHTML(game,{interactive:!done&&!paused&&!a.preview&&!browsing,black,last,hint:!browsing&&a.hints&&!done&&!a.preview?(a.solution||p.moves)[a.cursor]:null})}${paused?'':userArrowsHTML('puzzle',annotationKey,black)}${paused?'<div class="paused-overlay"><h2>Paused</h2><button class="button primary" id="resume-board">Resume puzzle</button></div>':''}</div><div class="focus-message" role="status">${browsing?`Reviewing move ${replayStep} of ${a.cursor}. Use Right Arrow to return to the puzzle.`:done?'Result saved. Target '+trainingCoach().target+'. '+trainingCoach().reason:feedback?esc(feedback.title)+' '+esc(feedback.text):a.hints?'Hint: '+p.moves[a.cursor].slice(0,2)+' → '+p.moves[a.cursor].slice(2,4):'Select a piece, then its destination.'}</div><div class="focus-controls">${goalComplete?`<div class="puzzle-goal-actions" role="group" aria-label="After completing the puzzle goal">${practiceBotAction()}<button class="button primary" id="continue-after-puzzle-goal">Continue puzzles</button><button class="button secondary" id="leave-after-puzzle-goal">Try something else</button></div>`:''}${!done?'<button class="button secondary small" id="review-current-puzzle">Review puzzle</button>':''}${browsing?'<button class="button primary" id="puzzle-live">Return to current move</button>':!done?`${a.preview?'<button class="button primary" id="try-again">Try again</button>':''}${canExplain?'<button class="button secondary" id="explain-reply" '+(paused?'disabled':'')+'>Explain reply</button>':''}<button class="button secondary" id="hint" ${paused?'disabled':''}>Hint: show next move</button><button class="button quiet" id="reveal" ${paused?'disabled':''}>Show solution</button>`:`<button class="button secondary" id="review-current-puzzle">Review puzzle</button><span class="fine muted">${a.moves.filter((_,i)=>i%2===0).length} player moves · ${relativeTime(a.seconds)}${a.hints?' · assisted':''}</span>`}</div></section>`}
 function hintText(skill,game,p){if(game.inCheck())return 'Your king is in check. First look for a legal way to escape, block, or capture the checking piece.';return {forks:'Look for a move that attacks two targets. A check can make the first threat forcing.',pins:'Trace the lines of bishops, rooks, and queens. Which defender has a valuable piece behind it?',checkmates:'Start with checks. For each one, count the king’s safe squares, captures, and possible blocks.',calculation:'Compare checks and captures. Picture the opponent’s strongest reply, then your next move.'}[skill]}
 function flushTime(){const now=Date.now(),delta=Math.min(3,Math.floor((now-lastTick)/1000));if(delta>0){lastTick+=delta*1000;const d=state.active;if(d&&d.stage==='puzzles'&&view==='training'&&!paused&&!document.hidden){let before=d.seconds;d.seconds+=delta;if(d.puzzle&&!d.puzzle.done)d.puzzle.seconds+=delta;if(before<600&&d.seconds>=600)toast('Ten minutes reached. Finish your current puzzles, then save your takeaway.');scheduleSave()}}}
-function trySquare(sq){if(replayStep!=null)return;const a=state.active?.puzzle;if(!a||a.done||paused)return;if(a.preview){feedback={error:true,title:'Try again from the puzzle position.',text:'Use Try again or Hint to continue.'};render();return}const game=activeGame(),piece=game.get(sq),solver=new Chess(puzzleMap.get(a.id).fen).turn();if(piece?.color===solver){selectedSquare=selectedSquare===sq?null:sq;if(selectedSquare&&!game.moves({square:sq}).length)feedback={title:'This '+names[piece.type]+' cannot move yet.',text:game.inCheck()?'Your king is in check: your next move must stop it.':'It is blocked or pinned. A move cannot leave your king in check.'};else feedback=null;render();return}if(!selectedSquare)return toast('Select one of your pieces first.');let from=selectedSquare;let candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===sq);if(!candidates.length){feedback={error:true,title:'That move isn’t legal.',text:game.inCheck()?'Your king is in check. Choose a move that makes it safe.':'Choose a highlighted destination. Remember that your king must stay safe.'};selectedSquare=null;render();return}if(candidates.some(m=>m.promotion)){pendingPromotion={from,to:sq};$('#promotion .promotion-options').innerHTML=['q','r','b','n'].filter(t=>candidates.some(m=>m.promotion===t)).map(t=>`<button data-promote="${t}" aria-label="Promote to ${names[t]}">${glyph[t]}<small>${names[t]}</small></button>`).join('');$$('[data-promote]').forEach(b=>b.onclick=()=>{const move={...pendingPromotion,promotion:b.dataset.promote};pendingPromotion=null;$('#promotion').close();submitMove(move)});$('#promotion').showModal();return}submitMove({from,to:sq})}
+function trySquare(sq){if(replayStep!=null)return;const a=currentPuzzle();if(!a||a.done||(view==='training'&&paused))return;if(a.preview){feedback={error:true,title:'Try again from the puzzle position.',text:'Use Try again or Hint to continue.'};render();return}const game=activeGame(),piece=game.get(sq),solver=new Chess(puzzleMap.get(a.id).fen).turn();if(piece?.color===solver){selectedSquare=selectedSquare===sq?null:sq;if(selectedSquare&&!game.moves({square:sq}).length)feedback={title:'This '+names[piece.type]+' cannot move yet.',text:game.inCheck()?'Your king is in check: your next move must stop it.':'It is blocked or pinned. A move cannot leave your king in check.'};else feedback=null;render();return}if(!selectedSquare)return toast('Select one of your pieces first.');let from=selectedSquare;let candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===sq);if(!candidates.length){feedback={error:true,title:'That move isn’t legal.',text:game.inCheck()?'Your king is in check. Choose a move that makes it safe.':'Choose a highlighted destination. Remember that your king must stay safe.'};selectedSquare=null;render();return}if(candidates.some(m=>m.promotion)){pendingPromotion={from,to:sq};$('#promotion .promotion-options').innerHTML=['q','r','b','n'].filter(t=>candidates.some(m=>m.promotion===t)).map(t=>`<button data-promote="${t}" aria-label="Promote to ${names[t]}">${glyph[t]}<small>${names[t]}</small></button>`).join('');$$('[data-promote]').forEach(b=>b.onclick=()=>{const move={...pendingPromotion,promotion:b.dataset.promote};pendingPromotion=null;$('#promotion').close();submitMove(move)});$('#promotion').showModal();return}submitMove({from,to:sq})}
 function submitMove(move){
  flushTime();
- const d=state.active,a=d.puzzle,p=puzzleMap.get(a.id),game=activeGame();
+ const a=currentPuzzle(),p=puzzleMap.get(a.id),game=activeGame();
  const chosen=game.move(move),code=chosen.from+chosen.to+(chosen.promotion||'');
  let line=a.solution||p.moves;
  const mate=game.isCheckmate(),alternate=code!==line[a.cursor];
@@ -557,7 +560,8 @@ function submitMove(move){
    a.preview=move;
    a.mistakes.push({move:chosen.san,ply:a.cursor,seconds:a.seconds});
    feedback={error:true,title:'Try another move.',text:'You played '+chosen.san+'. Look for a move that keeps the puzzle’s winning tactic.'};
-   save();render();return;
+   if(view==='training')save();
+   render();return;
   }
   line=a.solution=[...a.moves.map(played=>played.uci),code,...continuation];
  }
@@ -568,16 +572,21 @@ function submitMove(move){
   a.solution=a.moves.map(played=>played.uci);
   a.alternative=p.moves.length===1?code:null;
  }
- if(mate||a.cursor>=line.length){finishPuzzle(false);return}
+ if(mate||a.cursor>=line.length){
+  if(view==='challenge-pack') void finishPackPuzzle(packRun);
+  else finishPuzzle(false);
+  return;
+ }
  const reply=game.move(uci(line[a.cursor]));
  sound('move',.12);
  a.moves.push({san:reply.san,uci:line[a.cursor]});
  a.cursor++;
  feedback={title:alternate?'That also forces mate.':'Correct. Now think one move further.',text:'Your opponent played '+describeMove(reply)+'. Find your next move.'};
- save();render();
+ if(view==='training')save();
+ render();
 }
 function learnPuzzleData(p,a,revealed){try{const solution=new Chess(p.fen),moves=revealed?(a.solution||p.moves):a.moves.map(m=>m.uci);for(const code of moves){const fen=solution.fen(),move=solution.move(uci(code));if(!move)break;state.megalodonLearning=learnMoveChoice(state.megalodonLearning,fen,move.from+move.to+(move.promotion||''),1)}for(const mistake of a.mistakes||[]){const before=new Chess(p.fen);for(const code of (a.solution||p.moves).slice(0,mistake.ply))before.move(uci(code));const chosen=before.move(mistake.move);if(chosen)state.megalodonLearning=learnMoveChoice(state.megalodonLearning,before.fen(),chosen.from+chosen.to+(chosen.promotion||''),-1)}}catch{}}
-function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);let trophyStreak=false;if(d.trophyRun?.valid&&d.trophyRun.version===2){d.trophyRun.streak=revealed?0:d.trophyRun.streak+1;if(d.trophyRun.streak>=5){trophyStreak=true;d.trophyRun.valid=false}}if(!revealed)recordPackSolve(result).catch(()=>toast('Could not save challenge pack progress.'));if(!revealed){
+function finishPuzzle(revealed){const d=state.active,a=d.puzzle;if(a.done)return;a.done=true;a.revealed=revealed;if(!revealed)sound('win',.12);const p=puzzleMap.get(a.id);learnPuzzleData(p,a,revealed);const result={id:p.id,solvedOn:localDate(),skill:d.skill,seconds:Math.max(1,a.seconds),clean:!revealed&&!a.mistakes.length&&!a.hints,mistakes:[...a.mistakes],hints:a.hints,revealed,playerMoves:Math.ceil((a.solution||p.moves).length/2),rating:p.rating,targetBefore:a.targetBefore,moves:[...a.moves],alternative:a.alternative||null,solution:a.solution||null};let c=adapt(trainingCoach(),result);state.trainingCoach=c;state.coach[d.skill]=adapt(skillCoach(d.skill),result);state.challengeDirection=null;result.targetAfter=c.target;result.reason=c.reason;d.results.push(result);let trophyStreak=false;if(d.trophyRun?.valid&&d.trophyRun.version===2){d.trophyRun.streak=revealed?0:d.trophyRun.streak+1;if(d.trophyRun.streak>=5){trophyStreak=true;d.trophyRun.valid=false}}if(!revealed){
   const day=dailyChecklistKey();
   if(countPuzzle(state,day,p.id)){
     if(state.dailyActivity.solved.length===3)a.goalCompletedOn=day;
@@ -1110,7 +1119,7 @@ function activityStoreHTML(wallet, tab) {
     if (!hasPlan()) return '<section class="panel section-space"><h2>Challenge packs</h2><p>Challenge packs are included with Pro.</p><button class="button secondary" data-goto="membership">Your Plan</button></section>';
     return Object.entries(challengePacks).map(([id,pack]) => {
       const purchased = wallet.entries.some(e => e.kind === 'pack-purchase' && e.id === id);
-      const solved = new Set(wallet.entries.filter(e => e.kind === 'pack-solve' && e.id === id).map(e => e.puzzle)).size;
+      const solved = packSolves(wallet,id).size;
       const claimed = wallet.entries.some(e => e.kind === 'pack-reward' && e.id === id);
       return `<section class="panel section-space"><h2>${pack.name}</h2><p>Solve three different ${SKILLS[pack.skill].name.toLowerCase()} puzzles after unlocking. ${pack.price} coins · reward ${pack.reward} coins</p><p>${Math.min(3,solved)}/3 puzzles solved</p>${!purchased ? `<button class="button primary" data-pack-buy="${id}" ${balance(wallet)<pack.price?'disabled':''}>Unlock for ${pack.price} coins</button>` : solved>=3 && !claimed ? `<button class="button primary" data-pack-claim="${id}">Claim ${pack.reward} coins</button>` : claimed ? '<strong>Completed</strong>' : `<button class="button secondary" data-pack-play="${id}">Practice ${SKILLS[pack.skill].name}</button>`}</section>`;
     }).join('');
@@ -1162,15 +1171,18 @@ async function buyChallengePack(id) {
     if (balance(wallet)<pack.price || wallet.entries.some(e=>e.kind==='pack-purchase'&&e.id===id)) return false;
     wallet.entries.push({kind:'pack-purchase',id,date:rewardDate(),coins:-pack.price}); return true;
   });
-  toast(bought?'Challenge pack unlocked.':'Could not unlock this pack.');
-  render();
+  if (bought && view==='store' && storeTab==='packs') openChallengePack(id);
+  else {
+    toast(bought?'Challenge pack unlocked.':'Could not unlock this pack.');
+    render();
+  }
 }
 async function claimActivityReward(kind,id) {
   const claimed=await updateWallet(wallet=>{
     if (kind==='pack') {
       const pack=challengePacks[id];
       if (!hasPlan() || !pack || !wallet.entries.some(e=>e.kind==='pack-purchase'&&e.id===id) ||
-          new Set(wallet.entries.filter(e=>e.kind==='pack-solve'&&e.id===id).map(e=>e.puzzle)).size<3 ||
+          packSolves(wallet,id).size<3 ||
           wallet.entries.some(e=>e.kind==='pack-reward'&&e.id===id)) return false;
       wallet.entries.push({kind:'pack-reward',id,date:rewardDate(),coins:pack.reward});
     } else {
@@ -1182,17 +1194,111 @@ async function claimActivityReward(kind,id) {
   });
   toast(claimed?'Coins added!':'Reward is not available yet.'); render();
 }
-async function recordPackSolve(result) {
-  if (result.revealed) return;
-  await updateWallet(wallet=>{
-    let changed=false;
-    for (const [id,pack] of Object.entries(challengePacks)) {
-      if (pack.skill!==result.skill || !wallet.entries.some(e=>e.kind==='pack-purchase'&&e.id===id) ||
-          wallet.entries.some(e=>e.kind==='pack-solve'&&e.id===id&&e.puzzle===result.id)) continue;
-      wallet.entries.push({kind:'pack-solve',id,puzzle:result.id,date:rewardDate(),coins:0}); changed=true;
-    }
-    return changed;
-  });
+let packRun = null;
+
+function packSolves(wallet, id) {
+  return new Set(wallet.entries.filter(entry => entry.kind==='pack-solve' && entry.id===id)
+    .map(entry => entry.puzzle));
+}
+
+function nextPackPuzzle(run) {
+  const solved = packSolves(readWallet(), run.id);
+  const skill = challengePacks[run.id].skill;
+  const usedPositions = [...solved].map(id => puzzleMap.get(id))
+    .filter(Boolean).map(puzzle => positionKey(puzzle.fen));
+  const puzzle = solved.size<3
+    ? pickPuzzle(bank, skill, trainingCoach().target, [...solved], usedPositions)
+    : null;
+  run.puzzle = puzzle ? {id:puzzle.id,cursor:0,seconds:0,mistakes:[],hints:0,done:false,moves:[]} : null;
+  selectedSquare = null;
+  replayStep = null;
+  feedback = null;
+}
+
+function openChallengePack(id) {
+  if (!hasPlan()) return upgradeNudge();
+  if (!challengePacks[id] || !readWallet().entries.some(e => e.kind==='pack-purchase' && e.id===id)) return;
+  packRun = {id,puzzle:null,saving:false,saveError:false};
+  nextPackPuzzle(packRun);
+  go('challenge-pack');
+}
+
+function challengePackPage() {
+  const {id,puzzle:a,saving,saveError} = packRun;
+  const solved = Math.min(3, packSolves(readWallet(), id).size);
+  const complete = solved===3;
+  const game = a ? activeGame() : null;
+  const p = a ? puzzleMap.get(a.id) : null;
+  const hint = a?.hints && !a.done && !a.preview ? (a.solution || p.moves)[a.cursor] : null;
+  return `<section class="focus-room challenge-pack-room">
+    <div class="focus-toolbar"><button class="button secondary small" id="pack-back">Challenge packs</button></div>
+    <h1>${challengePacks[id].name}</h1>
+    <div class="focus-status" role="status"><strong>${solved}/3 puzzles solved</strong>
+      <progress value="${solved}" max="3" aria-label="Challenge pack progress"></progress></div>
+    ${game ? `<div class="focus-board board-wrap">${boardHTML(game, {
+      interactive:!complete&&!a.done&&!a.preview,black:(new Chess(p.fen).turn()==='b')!==flipped,
+      last:game.history({verbose:true}).at(-1),hint
+    })}</div>` : ''}
+    <div class="focus-message" role="status">${saving ? 'Saving progress…' :
+      saveError ? 'Progress couldn’t be saved. Try saving again.' :
+      complete ? 'Challenge complete! Your reward is ready to claim in the store.' :
+      !a ? 'No puzzles are available for this pack right now.' :
+      a.done ? 'Puzzle solved!' :
+      feedback ? esc(feedback.title)+' '+esc(feedback.text) :
+      hint ? 'Hint: '+hint.slice(0,2)+' → '+hint.slice(2,4) :
+      (game.turn()==='w'?'White':'Black')+' to move'}</div>
+    <div class="focus-controls">${saving ? '' : saveError ?
+      '<button class="button primary" id="pack-save">Retry saving progress</button>' : complete ?
+      '<button class="button primary" id="pack-complete">Complete challenge</button>' : a?.done ?
+      '<button class="button primary" id="pack-next">Next puzzle</button>' : a ?
+      `${a.preview ? '<button class="button primary" id="pack-retry">Try again</button>' : ''}
+      <button class="button secondary" id="pack-hint">Hint: show next move</button>` : ''}</div>
+  </section>`;
+}
+
+function bindChallengePack() {
+  const back = () => { storeTab = 'packs'; go('store'); };
+  $('#pack-back').onclick = back;
+  if ($('#pack-complete')) $('#pack-complete').onclick = back;
+  if ($('#pack-save')) $('#pack-save').onclick = () => finishPackPuzzle(packRun);
+  if ($('#pack-next')) $('#pack-next').onclick = () => { nextPackPuzzle(packRun); render(); };
+  if ($('#pack-retry')) $('#pack-retry').onclick = () => {
+    packRun.puzzle.preview = null;
+    feedback = null;
+    render();
+  };
+  if ($('#pack-hint')) $('#pack-hint').onclick = () => {
+    packRun.puzzle.preview = null;
+    packRun.puzzle.hints++;
+    selectedSquare = null;
+    feedback = null;
+    render();
+  };
+}
+
+async function finishPackPuzzle(run) {
+  if (run.saving) return;
+  const puzzle = run.puzzle;
+  if (!puzzle.done) sound('win',.12);
+  puzzle.done = true;
+  run.saving = true;
+  run.saveError = false;
+  render();
+  try {
+    await updateWallet(wallet => {
+      const solved = packSolves(wallet, run.id);
+      if (solved.size>=3 || solved.has(puzzle.id) ||
+          !wallet.entries.some(e => e.kind==='pack-purchase' && e.id===run.id)) return false;
+      wallet.entries.push({kind:'pack-solve',id:run.id,puzzle:puzzle.id,date:rewardDate(),coins:0});
+      return true;
+    });
+  } catch {
+    run.saveError = true;
+  } finally {
+    run.saving = false;
+    if (view==='challenge-pack' && packRun===run) render();
+    else if (view==='store' && storeTab==='packs') render();
+  }
 }
 async function enterTournament() {
   if (!hasPlan()) return upgradeNudge();
@@ -1752,8 +1858,9 @@ $$('[data-store-bot-tier]').forEach(button => button.onclick = () => {
 $$('[data-trophy-action]').forEach(b=>b.onclick=()=>startTrophyAction(b.dataset.trophyAction));
 $$('[data-pack-buy]').forEach(b=>b.onclick=()=>buyChallengePack(b.dataset.packBuy));
 $$('[data-pack-claim]').forEach(b=>b.onclick=()=>claimActivityReward('pack',b.dataset.packClaim));
+if(view==='challenge-pack')bindChallengePack();
 $$('[data-collection-claim]').forEach(b=>b.onclick=()=>claimActivityReward('collection',b.dataset.collectionClaim));
-$$('[data-pack-play]').forEach(b=>b.onclick=()=>{if(!hasPlan())return upgradeNudge();selectedSkill=challengePacks[b.dataset.packPlay].skill;go('training')});
+$$('[data-pack-play]').forEach(b=>b.onclick=()=>openChallengePack(b.dataset.packPlay));
 if ($('[data-tournament-enter]')) $('[data-tournament-enter]').onclick=enterTournament;
 if ($('[data-tournament-play]')) $('[data-tournament-play]').onclick=playTournamentRound;
 $$('[data-equip-extra]').forEach(button=>button.onclick=()=>equipStoreExtra(button.dataset.equipExtra));
@@ -2055,7 +2162,7 @@ function nextRatingAnalysisJob() {
 }
 function ratingAnalysisPaused() {
   return document.hidden || $('#game-settings-dialog')?.open || $('#pro-welcome')?.open ||
-    ['game','learn','training','games','review','arena','arena-live','endgame-demo'].includes(view);
+    ['game','learn','training','challenge-pack','games','review','arena','arena-live','endgame-demo'].includes(view);
 }
 function pauseRatingAnalysis() {
   clearTimeout(ratingAnalysisTimer);
@@ -3626,9 +3733,9 @@ document.addEventListener('pointerdown',e=>{
  const puzzleReview=view==='review'&&review;
  const reviewGame=view==='games'?state.games?.[reviewGameIndex]:null;
  const openingPreview = view === 'dashboard' || view === MONTHLY_GAME;
- const game=openingPreview?new Chess():puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'?(state.match?gameBoardPosition(state.match,match()):new Chess()):view==='training'&&state.active?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
+ const game=openingPreview?new Chess():puzzleReview?puzzleReviewPosition():reviewGame?reviewPosition(reviewGame):view==='game'?(state.match?gameBoardPosition(state.match,match()):new Chess()):(view==='training'||view==='challenge-pack')?activeGame():view==='learn'&&lessonState?.phase==='try'?(lessonState.waiting?lessonPremovePosition():lessonBoard()):view==='endgame-demo'&&endgameDemo?.phase==='try'?endgamePracticeBoard():null;
  if(!game)return;
- const color=puzzleReview||reviewGame?game.turn():openingPreview||view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(state.active.puzzle.id).fen).turn();
+ const color=puzzleReview||reviewGame?game.turn():openingPreview||view==='game'||view==='learn'||view==='endgame-demo'?'w':new Chess(puzzleMap.get(currentPuzzle().id).fen).turn();
  const from=square.dataset.square, held=game.get(from);
  if(held?.color!==color)return;
  const rect=image.getBoundingClientRect(),ghost=image.cloneNode();
@@ -3725,7 +3832,7 @@ function handleBoardSquare(square){
  }
  else if(view==='games')handleReviewSquare(square);
  else if(view==='review'&&review)handleAnalysisSquare(square,puzzleReviewPosition(),tryPuzzleReviewMove);
- else if(view==='training')trySquare(square);
+ else if(view==='training'||view==='challenge-pack')trySquare(square);
  else if(view==='learn')lessonSquare(square);
  else if(view==='endgame-demo')endgameTrySquare(square);
 }
