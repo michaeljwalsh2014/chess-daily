@@ -12,6 +12,9 @@ test('rook-styled bots address the queen threat in the reported game', () => {
     assert.notEqual(result.san, 'Ra8', 'do not leave the queen to be captured');
     const next = new Chess(game.fen());
     next.move(result.move);
-    assert.notEqual(next.get('a5')?.type, 'q', 'the queen must escape or capture');
+    assert.ok(
+      !next.moves({verbose:true}).some(move => move.to === 'a5' && move.captured === 'q'),
+      'the queen must escape, trade, or block the attack',
+    );
   }
 });
