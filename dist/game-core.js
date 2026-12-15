@@ -22,6 +22,8 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   40:{name:'Iron Shell',depth:8,budget:1750,delay:300,elo:1700,boardTheme:'iron-bastion',pieceTheme:'iron-bastion',boardName:'Iron Bastion',playStyle:'Castles early and keeps a pawn shield. Try switching the attack to the other side.'},
   41:{name:'Knight Skipper',depth:4,budget:800,delay:330,elo:1150,boardTheme:'skipper-harbor',pieceTheme:'skipper-harbor',boardName:'Skipper Harbor',playStyle:'Develops knights early and looks for knight checks.'},
   42:{name:'Rook Current',depth:8,budget:1900,delay:260,elo:1200,boardTheme:'rook-current',pieceTheme:'rook-current',boardName:'Current Castle',playStyle:'Develops steadily and looks for active rooks.'},
+  43:{name:'Countdown',depth:3,budget:900,delay:260,boardTheme:'gambit-parlor'},
+  44:{name:'Frostbite Fox',depth:3,budget:1100,delay:320,boardTheme:'polar-sky'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};

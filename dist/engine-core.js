@@ -301,6 +301,12 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     const alternative = candidateRoots.find((root, index) => index > 0 && best.score - root.score <= 35);
     if (alternative) selected = alternative;
   }
+  if (level === 43 && best.score < mateScore - 64 && seededFraction(seed, fen) < 0.32) {
+    selected = candidateRoots.find((root,index) => index > 0 && root.san.includes('+') && best.score - root.score <= 60) ?? selected;
+  }
+  if (level === 44 && best.score < mateScore - 64) {
+    selected = candidateRoots.find(root => root.san.startsWith('N') && best.score - root.score <= 12) ?? selected;
+  }
   // Big Fish occasionally overlooks a tactic after leaving its opening book.
   if (level === 3 && best.score < mateScore - 64) {
     const oversightChance = 0.25;
