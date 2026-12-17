@@ -22,7 +22,7 @@ import {autoStartingState} from './auto-profile.js?v=20261114-1';
 let lessonStartMode='watch';try{lessonStartMode=localStorage.getItem('chess-lesson-start')==='practice'?'practice':'watch'}catch{}
 let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demonstration-speed'));if([.5,1,1.5,2].includes(speed))demonstrationSpeed=speed}catch{}
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
-import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance} from './review-core.js?v=20261214-winning-review';
+import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance,reviewDisplayElo} from './review-core.js?v=20261217-review-scale';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
 import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261217-cove-rating';
 import {canSaveForLater,isTemporaryPause,savedGameSnapshot,resumeSavedGameSnapshot} from './save-game.js';
@@ -3127,7 +3127,7 @@ function reviewPerformance(g, rows) {
     const total = sideCounts[color];
     const estimate = reviewMode() === 'quick' || checked >= total * 0.6 ? gamePerformance(samples[color]) : null;
     const rating = rows.length >= 20 && estimate?.elo != null
-      ? `<strong>${fmt(estimate.elo)}</strong>${checked < total ? '<span>Preliminary</span>' : ''}`
+      ? `<strong>${fmt(reviewDisplayElo(estimate.elo))}</strong>${checked < total ? '<span>Preliminary</span>' : ''}`
       : `<span>${checked === total ? 'Too few moves' : 'Analyzing…'}</span>`;
     return `<article class="review-performance-card"><div class="review-performance-heading"><b>${name}</b><span>${color === 'w' ? 'White' : 'Black'}</span></div><div class="review-elo">${rating}</div></article>`;
   }).join('');

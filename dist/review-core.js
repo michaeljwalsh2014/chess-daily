@@ -99,3 +99,17 @@ export function gamePerformance(samples) {
     : mean < 0.10 ? 'Some inaccuracies' : 'Several costly moves';
   return {elo, label, mistakes, blunders, ratingMoves: movesUsed};
 }
+
+/** Display scale for a single game. Keep the underlying rating input separate. */
+export function reviewDisplayElo(elo) {
+  const anchors = [[400, 400], [1300, 800], [2000, 1400], [2600, 2100]];
+  if (!Number.isFinite(elo)) return null;
+  for (let i = 1; i < anchors.length; i++) {
+    const [upperInput, upperOutput] = anchors[i];
+    if (elo > upperInput) continue;
+    const [lowerInput, lowerOutput] = anchors[i - 1];
+    const fraction = Math.max(0, (elo - lowerInput) / (upperInput - lowerInput));
+    return 100 * Math.round((lowerOutput + fraction * (upperOutput - lowerOutput)) / 100);
+  }
+  return anchors.at(-1)[1];
+}
