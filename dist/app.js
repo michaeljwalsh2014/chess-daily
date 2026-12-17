@@ -2388,7 +2388,8 @@ function regularBotKeys(control, arena = false) {
   const playerRating = currentRating() ?? ratingStartingPoint() ?? 1000;
   const limit = botListSize('recommended');
   const recentGames = ratedGames().filter(game => game.kind === 'game').slice(-6);
-  const discovery = discoverBotKeys(keys, playerRating, recentGames, launchedBotKeys(now), rewardDate(new Date(now)));
+  const discoveryPool = recommendationClockGroup(seconds) === 'long' ? keys : keys.filter(key => !['12','13','14'].includes(key));
+  const discovery = discoverBotKeys(discoveryPool, playerRating, recentGames, launchedBotKeys(now), rewardDate(new Date(now)));
   const recommended = recommendedBotsForClock(keys, playerRating, lastGame, seconds, [], now, limit, Math.floor(now / 86400000) + ratedGames().length);
   if (botListMode === 'custom') {
     const favorites = favoriteBots.filter(key => keys.includes(key));
