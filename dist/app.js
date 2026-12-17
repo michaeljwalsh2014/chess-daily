@@ -3337,7 +3337,7 @@ function gamesPage(){
     ? { text: 'Mate', white: c.turn() === 'w' ? 0 : 100, description: c.turn() === 'w' ? 'Black wins by checkmate' : 'White wins by checkmate' }
     : c.isDraw() ? { text: 'Draw', white: 50, description: 'Draw' }
     : reviewBoardEvaluation(g, c, currentAnalysis);
-  return `<div class="review-room" data-review-game="${reviewGameIndex}"><div class="row wrap review-header"><button class="button secondary" id="all-games">All games</button>${g.kind===MONTHLY_GAME?'':`<p class="fine review-reward-status" id="review-reward-status" role="status"></p>${canClaimSavedRapidWin(g)?'<button class="button secondary" id="claim-rapid-win">Count today’s rapid win</button>':''}<button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button>`}</div>${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board" data-board-annotations="review" data-annotation-key="${esc(reviewDrawingKey())}">${boardHTML(c,{interactive:!c.isGameOver(),last:r})}${reviewArrowsHTML(suggestion)}${userArrowsHTML('review',reviewDrawingKey())}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':reviewIdleKey===reviewDrawingKey()?'Analysis unavailable':'Finding the best move…'}</p><div class="row wrap review-arrow-tools">${suggestion?'<button class="button secondary small" id="review-play-best">Play best move</button>':''}${exploring?'<button class="button secondary small" id="review-return">Return to game</button>':''}${!exploring&&gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw or remove an arrow. Right-click a square to mark it. Move either side to explore a line.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${!exploring&&gameStep===0?'disabled':''}>${exploring?'Undo variation move':'Previous move'}</button><button class="button primary" id="game-next" ${exploring||gameStep===g.moves.length?'disabled':''}>Next move</button></div></div></div></div>`
+  return `<div class="review-room" data-review-game="${reviewGameIndex}"><div class="row wrap review-header"><button class="button secondary" id="all-games">All games</button>${g.kind===MONTHLY_GAME?'':`<p class="fine review-reward-status" id="review-reward-status" role="status"></p>${canClaimSavedRapidWin(g)?'<button class="button secondary" id="claim-rapid-win">Count today’s rapid win</button>':''}<button class="button primary" id="complete-review" ${reviewReady?'':'disabled'}>Finish review</button>`}</div>${reviewPerformance(g,summary.rows)}<div class="review-layout simple-review"><div><div class="review-board-with-eval"><div class="eval-column" role="img" aria-label="${esc(ev.description)}: ${ev.text}"><span class="eval-number">${ev.text}</span><div class="eval-track"><div class="eval-white" style="height:${ev.white}%"></div></div><small>White</small></div><div class="game-board review-arrow-board" data-board-annotations="review" data-annotation-key="${esc(reviewDrawingKey())}">${boardHTML(c,{interactive:!c.isGameOver(),last:r})}${reviewArrowsHTML(suggestion)}${userArrowsHTML('review',reviewDrawingKey())}</div></div><p class="fine" role="status">${suggestion?'Best move here: <b>'+esc(suggestion.san)+'</b> · green arrow':c.isGameOver()?'Game over':reviewIdleKey===reviewDrawingKey()?'Analysis unavailable':'Finding the best move…'}</p><div class="row wrap review-arrow-tools">${suggestion?'<button class="button secondary small" id="review-play-best">Play best move</button>':''}${exploring?'<button class="button secondary small" id="review-return">Return to game</button>':''}${!exploring&&gameStep>0?'<button class="button secondary small" id="review-alternative">What should have been played?</button>':''}</div><p class="fine muted review-arrow-help">Right-click and drag to draw or remove an arrow. Right-click a square to mark it. Move either side to explore a line.</p>${reviewMoveList(g,summary.rows)}<div class="row wrap section-space"><button class="button secondary" id="game-prev" ${!exploring&&gameStep===0?'disabled':''}>${exploring?'Undo variation move':'Previous move'}</button><button class="button primary" id="game-next" ${exploring||gameStep===g.moves.length?'disabled':''}>Next move</button><button type="button" class="button secondary" id="review-show-moves" aria-haspopup="dialog" aria-controls="review-moves-dialog">Show moves</button></div></div></div></div>`
 }
 function cancelReviewAnalysis(keepBackground = false) {
   clearTimeout(reviewIdleTimer);
@@ -3524,10 +3524,41 @@ function queueReviewAnalysis(gameIndex) {
     startReviewAnalysis(gameIndex, step, mode, board);
   }, step === current ? 120 : 150);
 }
+function openReviewMoves() {
+  const dialog = $('#review-moves-dialog'), list = $('#review-moves-list');
+  const source = $('.review-room .review-move-list');
+  if (!source || !dialog || dialog.open) return;
+  list.replaceChildren(...Array.from(source.childNodes, node => node.cloneNode(true)));
+  const earlier = $('#review-earlier-moves'), later = $('#review-later-moves');
+  const pageState = () => {
+    earlier.disabled = list.scrollTop <= 1;
+    later.disabled = list.scrollTop >= list.scrollHeight - list.clientHeight - 1;
+  };
+  const page = direction => {
+    list.scrollTop += direction * Math.max(1, list.clientHeight - 40);
+    pageState();
+  };
+  earlier.onclick = () => page(-1);
+  later.onclick = () => page(1);
+  list.onscroll = pageState;
+  list.onclick = event => {
+    const button = event.target.closest('[data-review-step]');
+    if (!button) return;
+    dialog.close();
+    setReviewStep(Number(button.dataset.reviewStep), false);
+  };
+  $('#review-hide-moves').onclick = () => dialog.close();
+  dialog.onclose = () => $('#review-show-moves')?.focus({preventScroll: true});
+  dialog.showModal();
+  const current = list.querySelector('[aria-current=step]');
+  list.scrollTop = current ? current.offsetTop - (list.clientHeight - current.offsetHeight) / 2 : 0;
+  pageState();
+}
 function bindReview(){updateReviewRewardStatus();if($('#review-alternative'))$('#review-alternative').onclick=()=>setReviewStep(Math.max(0,gameStep-1));
   $$('[data-open-game]').forEach(b=>b.onclick=()=>{cancelReviewAnalysis();resetReviewVariation();reviewActivity=null;reviewGameIndex=Number(b.dataset.openGame);gameStep=0;reviewAnalyzeAll=true;go('games')});
   if($('#all-games'))$('#all-games').onclick=()=>{if(requestReviewExit('games-list'))return;cancelReviewAnalysis();resetReviewVariation();reviewActivity=null;reviewGameIndex=null;render()};
-  $$('[data-review-step]').forEach(button=>button.onclick=()=>setReviewStep(Number(button.dataset.reviewStep), false));
+  if($('#review-show-moves'))$('#review-show-moves').onclick=openReviewMoves;
+  $$('.review-room [data-review-step]').forEach(button=>button.onclick=()=>setReviewStep(Number(button.dataset.reviewStep), false));
 
   if($('#review-return'))$('#review-return').onclick=()=>setReviewStep(gameStep);
   if($('#review-play-best'))$('#review-play-best').onclick=()=>{
@@ -4085,6 +4116,7 @@ function openGameSettings(section){
      ${settingsPicker('settings-home-style','Home page',{checklist:'Checklist',board:'Board'},homePageStyle())}
      ${settingsPicker('settings-appearance','Appearance',{system:'System default',light:'Light',dark:'Dark'},appearanceMode)}
      <div class="settings-field release-notes-settings"><label class="settings-toggle"><input type="checkbox" id="settings-release-notes" ${state.showReleaseNotes!==false?'checked':''}> <span>Show new feature announcements<small>Show today’s release note when Chess Daily has new updates.</small></span></label><button class="button secondary small" type="button" id="settings-open-release-notes">See what’s new</button></div>
+     ${$('#site-credits-template')?.innerHTML || ''}
    `]
  ];
  dialog.innerHTML = `<form method="dialog">

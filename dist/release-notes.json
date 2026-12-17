@@ -1,9 +1,9 @@
 {
   "date": "2026-12-17",
-  "revision": 1,
+  "revision": 2,
   "items": [
-    "On iPad, Play Computer keeps the board, clock choices, and Start in view together.",
-    "Santa’s iPad setup has a bigger portrait board, with difficulty and time controls below.",
-    "Use Previous and Next on longer pages without having to swipe."
+    "Play Computer keeps the board and clock choices in view on iPad. Santa’s controls sit below his board.",
+    "Game Review keeps the board big on iPad and iPhone. Tap Show moves to jump to any move.",
+    "Use Previous and Next to get through longer pages without swiping."
   ]
 }
