@@ -101,15 +101,25 @@ export function gamePerformance(samples) {
 }
 
 /** Display scale for a single game. Keep the underlying rating input separate. */
-export function reviewDisplayElo(elo) {
-  const anchors = [[400, 400], [1300, 800], [2000, 1400], [2600, 2100]];
+export function reviewDisplayElo(elo, opponentElo) {
   if (!Number.isFinite(elo)) return null;
+  // A strong opponent provides context only when the moves also score well.
+  // Keep the adjustment off for ordinary opponents and low-quality games.
+  const opponentWeight = Math.max(0, Math.min(1, ((opponentElo ?? 1800) - 1800) / 850));
+  const qualityWeight = Math.max(0, Math.min(1, (elo - 1500) / 500));
+  const strongGameAdjustment = 1250 * opponentWeight * qualityWeight;
+  const display = base => {
+    const adjusted = Math.min((opponentElo ?? 1800) + 250, base + strongGameAdjustment);
+    return 100 * Math.round(Math.max(base, adjusted) / 100);
+  };
+
+  const anchors = [[400, 400], [1300, 800], [2000, 1400], [2600, 2100]];
   for (let i = 1; i < anchors.length; i++) {
     const [upperInput, upperOutput] = anchors[i];
     if (elo > upperInput) continue;
     const [lowerInput, lowerOutput] = anchors[i - 1];
     const fraction = Math.max(0, (elo - lowerInput) / (upperInput - lowerInput));
-    return 100 * Math.round((lowerOutput + fraction * (upperOutput - lowerOutput)) / 100);
+    return display(lowerOutput + fraction * (upperOutput - lowerOutput));
   }
-  return anchors.at(-1)[1];
+  return display(anchors.at(-1)[1]);
 }
