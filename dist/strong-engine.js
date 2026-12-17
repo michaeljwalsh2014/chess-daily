@@ -1,4 +1,4 @@
-import { LEVELS } from './game-core.js?v=20261212-dune-calibration';
+import { LEVELS } from './game-core.js?v=20261217-cove';
 import { Chess } from './vendor/chess.js';
 
 let ratingStockfishWorker = null, ratingStockfishReady = false;

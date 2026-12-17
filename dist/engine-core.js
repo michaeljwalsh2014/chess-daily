@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261214-january-trial';
+import { LEVELS } from './game-core.js?v=20261217-cove';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -347,6 +347,28 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
     }[level];
     const preferred = close.find(likesMove);
     if (preferred) selected = preferred;
+  }
+  if (level === 46 && chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
+    const enemy = botColor === 'w' ? 'b' : 'w';
+    const king = chess.board().flat().find(piece => piece?.type === 'k' && piece.color === enemy);
+    const kingFile = 'abcdefgh'.indexOf(king.square[0]);
+    const kingRank = Number(king.square[1]);
+    const escapeSquares = [];
+    for (let file = Math.max(0, kingFile - 1); file <= Math.min(7, kingFile + 1); file++) {
+      for (let rank = Math.max(1, kingRank - 1); rank <= Math.min(8, kingRank + 1); rank++) {
+        if (file !== kingFile || rank !== kingRank) escapeSquares.push('abcdefgh'[file] + rank);
+      }
+    }
+    let mostPressure = -1;
+    for (const root of completedRoots.filter(root => best.score - root.score <= 30)) {
+      chess.move(root.move);
+      const pressure = escapeSquares.filter(square => chess.isAttacked(square, botColor)).length;
+      chess.undo();
+      if (pressure > mostPressure) {
+        mostPressure = pressure;
+        selected = root;
+      }
+    }
   }
   // Avoid immediately undoing our last quiet move when an equally sound
   // alternative exists. Keep the reversal when it is tactically necessary.
