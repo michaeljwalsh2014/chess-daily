@@ -2581,8 +2581,6 @@ body[data-board-theme] :is(.game-board,.game-setup-preview):is([data-bot-board=s
   73%, 89% { transform:none; opacity:0; }
 }
 
-/* Screens share a bounded workspace. Long lists can be paged with buttons;
-   touch scrolling and keyboard navigation stay available for accessibility. */
 body { height: 100dvh; overflow: hidden; }
 body .app-shell { height: 100%; min-height: 0; overflow: hidden; }
 body .app-shell > main {
@@ -2600,21 +2598,6 @@ body main > #content {
   overflow: auto;
 }
 body main > #content:focus { outline: none; }
-.workspace-pages[hidden] { display: none; }
-.workspace-pages {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  align-items: center;
-  flex: 0 0 auto;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-  padding: 4px 0 max(4px, env(safe-area-inset-bottom));
-}
-.workspace-pages button { min-height: 36px; padding: 5px 10px; }
-#workspace-page-info { min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
-body:has(.workspace-pages:not([hidden])) .site-feedback-button { bottom: 52px; }
-
 /* Play Computer: keep the pickers and Start in view before sizing the board. */
 body:has(.game-setup) .sidebar { display: none; }
 body main:has(.game-setup) > .topbar {
@@ -2632,7 +2615,7 @@ body #content > .game-setup {
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(180px, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 10px;
   margin: 0 auto;
   padding-bottom: 8px;
@@ -2683,7 +2666,7 @@ body .quick-game-panel .custom-clock:not([hidden]) { display: grid; grid-templat
   body .quick-game-panel .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 500px) {
-  body #content > .game-setup { grid-template-rows: minmax(140px, 1fr) auto; }
+  body #content > .game-setup { grid-template-rows: minmax(0, 1fr) auto; }
   body .game-setup .setup-board-heading { display: none; }
   body .game-setup > .game-setup-intro { grid-template-rows: minmax(0, 1fr); }
   body .game-setup > .quick-game-panel { padding: 9px 12px; }
@@ -2702,7 +2685,7 @@ body.layout-iphone:not(.board-focus) .game-room {
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(136px, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: 6px;
   padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
@@ -2944,3 +2927,64 @@ body.ipad-home-fit .game-setup #start-game { min-height: 52px; }
   body.ipad-home-fit .game-setup > .quick-game-panel .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .bot-count-setting output { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+body #content:has(> :is(.game-setup,.game-room,.review-room,.board-home)) {
+  overflow: hidden;
+}
+body .game-setup > .quick-game-panel {
+  max-height: 100%;
+  overflow-y: auto;
+}
+body .game-setup > .quick-game-panel:has(.bot-picker-details[open]) {
+  overflow: visible;
+}
+body .board-home-side, body .review-move-panel, body .live-moves {
+  min-height: 0;
+}
+@media (min-width: 761px) {
+  body.layout-computer.board-home-active:not(.board-focus) .board-home-layout {
+    height: 100%;
+    min-height: 0;
+    container-type: size;
+  }
+  body.layout-computer.board-home-active:not(.board-focus) .board-home-board {
+    width: min(100%, 100cqh);
+    max-height: none;
+    height: auto;
+  }
+  body.layout-computer.board-home-active:not(.board-focus) .board-home-side {
+    max-height: 100%;
+    overflow: auto;
+  }
+  body.layout-computer.computer-playing:not(.board-focus) .live-board-slot {
+    grid-area: 1 / 1 / 7;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+  body.layout-computer.computer-playing:not(.board-focus) .game-room > .live-board-slot > .game-board {
+    grid-area: auto;
+    width: min(100cqw, 100cqh);
+    max-height: none;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  body.board-home-active:not(.board-focus) .board-home,
+  body.board-home-active:not(.board-focus) .board-home-layout {
+    height: 100%;
+    min-height: 0;
+  }
+  body.board-home-active:not(.board-focus) .board-home-layout {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 44%);
+    gap: 8px;
+  }
+  body.board-home-active:not(.board-focus) .board-home-board {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1;
+  }
+  body.board-home-active:not(.board-focus) .board-home-side { overflow: auto; }
+}

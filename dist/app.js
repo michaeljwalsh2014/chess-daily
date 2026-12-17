@@ -278,7 +278,7 @@ document.addEventListener('keydown', event => {
   toggleBoardFocus();
 });
 let reviewExitTarget=null,reviewSkipExitPrompt=false;
-function requestReviewExit(target){
+function requestReviewExit(target, finishing = false){
   const activity=reviewActivity;
   const dialog=$('#review-exit-dialog');
   if(view!=='games'||!activity||activity.game.kind==='power-up'||activity.game.kind===MONTHLY_GAME||activity.game.moves.length<=20||!dialog)return false;
@@ -294,7 +294,7 @@ function requestReviewExit(target){
   reviewExitTarget=target;
   $('#review-exit-stay').onclick=()=>{reviewExitTarget=null;dialog.close()};
   $('#review-exit-leave').onclick=()=>{const next=reviewExitTarget;reviewExitTarget=null;dialog.close();reviewActivity=null;if(next==='games-list'){cancelReviewAnalysis();resetReviewVariation();reviewGameIndex=null;go('games')}else{reviewSkipExitPrompt=true;go(next)}};
-  $('#review-exit-leave').textContent=target==='dashboard'?'Go home':target==='games-list'?'All games':'Leave review';
+  $('#review-exit-leave').textContent=finishing?'Exit game review':target==='dashboard'?'Go home':target==='games-list'?'All games':'Exit game review';
   dialog.oncancel=()=>{reviewExitTarget=null};
   if(!dialog.open)dialog.showModal();
   return true;
@@ -311,7 +311,7 @@ function go(v){
   if(skipReviewPrompt)reviewSkipExitPrompt=false;
   if(!skipReviewPrompt&&v!=='games'&&typeof requestReviewExit==='function'&&requestReviewExit(v))return;
   if(v!=='games')reviewActivity=null;if(view==='review'&&v!=='review')stopPuzzleReviewAnalysis();if(['game','learn','training','challenge-pack','games','review','arena','arena-live','endgame-demo'].includes(v))pauseRatingAnalysis();if(v==='settings'&&state.profile){openGameSettings();return}if(view==='game'&&v!=='game'){liveHistoryStep=null;stopSantaCelebration()}if(view==='learn'&&v!=='learn'){lessonWorker?.terminate();lessonWorker=null;clearTimeout(lessonTimer);lessonTimer=null;lessonState=null}if(view==='endgame-demo'&&v!=='endgame-demo'){clearTimeout(endgameDemoTimer);endgameDemoTimer=null;stopEndgameSearch()}if(view==='arena-live'&&v!=='arena-live')stopArena();if(view==='games'&&v!=='games'){cancelReviewAnalysis();resetReviewVariation()}flushTime();const enteringLesson=v==='learn'&&view!=='learn';view=v;selectedSquare=null;feedback=null;if(v==='training')paused=false;lastTick=Date.now();if(enteringLesson)lessonStart();else render();const content=globalThis.document?.getElementById?.('content');if(content)content.scrollTop=0;window.scrollTo({top:0,behavior:'instant'});if(v==='dashboard')void openReleaseNotes(true)}
-function render(){if(boardFocus&&!(view==='dashboard'&&state.profile&&homePageStyle()==='board'||view==='game'&&state.match))boardFocus=false;document.body.classList.toggle('board-focus',boardFocus);checkStreakReward();checkChecklistReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&homePageStyle()!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&homePageStyle()==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view===MONTHLY_GAME)html=monthlyBotPage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='challenge-pack')html=challengePackPage();else if(view==='trophies')html=trophiesPage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='challenge-pack'?'.challenge-pack-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':view==='games'&&reviewGameIndex!=null?`.review-room[data-review-game="${reviewGameIndex}"]`:null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval&&retainedEval!==freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();requestWorkspacePager();if(view==='progress')updateRatingAnalysisStatus();}
+function render(){if(boardFocus&&!(view==='dashboard'&&state.profile&&homePageStyle()==='board'||view==='game'&&state.match))boardFocus=false;document.body.classList.toggle('board-focus',boardFocus);checkStreakReward();checkChecklistReward();document.body.classList.toggle('checklist-home-active',view==='checklist'||(view==='dashboard'&&!!state.profile&&homePageStyle()!=='board'));document.body.classList.toggle('board-home-active',view==='dashboard'&&!!state.profile&&homePageStyle()==='board');const retainedEval=$('.eval-white');const retainedBoard=$('.board');document.body.classList.toggle("reviewing-game",view==='games'&&reviewGameIndex!=null);document.body.classList.toggle("focus-training",view==='training'&&!!state.active&&state.active.stage==='puzzles');applyLayoutMode();navigation();let html;if(!state.profile&&(view==='dashboard'||view==='training'||view==='settings'))html=setupPage(true);else if(view==='dashboard')html=dashboardPage();else if(view==='checklist')html=dashboardPage(true);else if(view==='training')html=trainingPage();else if(view==='journal')html=journalPage();else if(view==='progress')html=progressPage();else if(view==='streak')html=streakPage();else if(view==='membership')html=membershipPage();else if(view==='challenge')html=challengePage();else if(view===MONTHLY_GAME)html=monthlyBotPage();else if(view==='coins')html=coinsPage();else if(view==='store')html=storePage();else if(view==='challenge-pack')html=challengePackPage();else if(view==='trophies')html=trophiesPage();else if(view==='settings')html=setupPage(false);else if(view==='review')html=reviewPage();else if(view==='game')html=gamePage();else if(view==='games')html=gamesPage();else if(view==='learn')html=lessonPage();else if(view==='endgames')html=endgamesPage();else if(view==='endgame-demo')html=endgameDemoPage();else if(view==='arena')html=arenaPage();else if(view==='arena-live')html=arenaLivePage();const roomSelector=view==='game'&&state.match?'.game-room':view==='endgame-demo'?'.endgame-demo-room':view==='challenge-pack'?'.challenge-pack-room':view==='training'&&state.active?.stage==='puzzles'?'.focus-room':view==='learn'&&lessonState?.phase!=='rest'?'.lesson-room':view==='games'&&reviewGameIndex!=null?`.review-room[data-review-game="${reviewGameIndex}"]`:null;const currentRoom=roomSelector?$(roomSelector):null;let patchedGame=false;if(currentRoom){const template=document.createElement('template');template.innerHTML=html;const freshRoom=template.content.querySelector(roomSelector);if(freshRoom){const nextBoard=freshRoom.querySelector('.board'),slide=retainedBoard&&nextBoard?boardSlide(retainedBoard,nextBoard):null;patchGameView(currentRoom,freshRoom,syncBoard);if(dragGesture)hideDragSource(dragGesture);if(slide)animateBoardSlide(retainedBoard,slide);patchedGame=true}}if(!patchedGame)$('#content').innerHTML=html;const freshEval=$('.eval-white');if(retainedEval&&freshEval&&retainedEval!==freshEval){const target=freshEval.style.height;freshEval.replaceWith(retainedEval);requestAnimationFrame(()=>{if(retainedEval.isConnected)retainedEval.style.height=target})}const freshBoard=$('.board');if(!patchedGame&&retainedBoard&&freshBoard&&retainedBoard.children.length===64){const slide=boardSlide(retainedBoard,freshBoard);syncBoard(retainedBoard,freshBoard);freshBoard.replaceWith(retainedBoard);if(slide)animateBoardSlide(retainedBoard,slide)}bind();ensurePuzzleAdvance();gameSounds(state.match);gameSounds(arenaMatch,true);updateLowTimeWarning();queueRatingAnalysis();if(view==='progress')updateRatingAnalysisStatus();}
 function setupPage(first){const p=state.profile||{},known=p.currentRating!=null||currentRating()!=null;return `<div class="setup"><div class="intro"><div class="eyebrow">${first?'A BETTER WAY TO PRACTICE':'YOUR TRAINING PLAN'}</div><h1 style="margin-top:13px">${first?'Start where you are.':'Make this your training room.'}</h1><p>${first?'Tell us a little about your chess. We’ll find the right challenge together.':'Your game rating and puzzle difficulty are separate. Your solves guide the training.'}</p></div><form id="profile-form" class="panel"><h2>${first?'First, your starting point':'Your rating & goal'}</h2><p class="fine">An Elo is a chess rating. It’s completely fine if you don’t have one yet.</p><div class="setup-choices"><label class="choice"><input type="radio" name="known" value="yes" ${known?'checked':''}>I know my rating</label><label class="choice"><input type="radio" name="known" value="no" ${known?'':'checked'}>I don’t know my rating</label></div><div class="form-grid"><label class="form-field">Current game rating<input id="current-rating" name="current" type="number" min="100" max="3500" step="1" value="${known ? enteredStartingRating() ?? currentRating() : ''}" placeholder="For example, 950" ${known?'required':'disabled'}><small>Use a rapid rating from the platform you play on.</small></label><label class="form-field">The rating I’m working toward<input name="goal" type="number" min="100" max="3500" step="1" value="${p.goal||1500}" required><small>A direction to work toward, without a deadline.</small></label><label class="form-field full">Chess platform / time control<input name="platform" value="${esc(p.platform||'')}" placeholder="For example, Chess.com rapid"><small>Optional. Keep rating updates comparable.</small></label></div>${!first?'<label class="inline-check section-space"><input type="checkbox" name="recalibrate">Start a fresh difficulty calibration from this rating</label><p class="fine muted">Your journal and used positions will be kept.</p>':''}<button class="button primary">${first?'Create my training plan':'Save training plan'}</button><p class="fine muted" style="margin:14px 0 0;text-align:center">${known?'We’ll start near your level and adjust with each puzzle.':'No rating? We start easy. Fast, accurate solves bring harder puzzles.'}</p></form>${first?'<div class="setup-benefits"><div><b>Real positions</b>Rated puzzles from real games.</div><div><b>Your pace</b>Difficulty follows your answers.</div><div><b>Fresh practice</b>No automatic position repeats.</div></div>':`<details class="panel section-space"><summary>Backups & help</summary><div hidden><h2>How your coach adjusts</h2><p class="fine">A clean solve means no incorrect moves, hints, or solution reveals. Two or more quick, clean solves raise difficulty more quickly. A thoughtful solve keeps the challenge manageable. Mistakes hold the level steady; repeated struggles bring a small step down.</p><p class="fine">Time is measured while the training room is visible and unpaused. Longer lines get more thinking time. Puzzle ratings are training difficulty, not an estimate of your game rating.</p><p class="fine">There are ${fmt(bank.length)} real positions. New sessions avoid both used IDs and used board positions. If a skill runs out, the app asks you to choose another skill.</p></div><div class="row wrap"><button class="button secondary" type="button" data-export>Export my backup</button><label class="button secondary" style="cursor:pointer">Restore a backup<input type="file" class="restore-file" accept="application/json" hidden></label></div><p class="fine muted" style="margin:15px 0 0">Your records live in this browser. Export a backup to move them to another device.</p></details>`}</div>`}
 function homePageStyle() { return state.homeStyle === 'checklist' ? 'checklist' : 'board'; }
 function dailyChecklistKey(){return 'daily:'+localDate()}
@@ -3301,7 +3301,7 @@ function updateReviewRewardStatus() {
     : rewardReady ? 'Review complete · 2 coins earned when you finish.'
     : `${time < 30 ? `${30 - time}s to review coins` : 'Time complete'}${explored ? '' : ' · Explore two positions or draw on the board'}`;
   if (status.textContent !== message) status.textContent = message;
-  finish.disabled = activity.saving || !(reviewGoalReady(activity.game) || qualified);
+  finish.disabled = activity.saving;
   finish.title = rewardReady ? 'Finish this review to save your progress and claim 2 coins.' : 'Inspect three analyzed moves to finish. Review coins also need 30 active seconds and activity on two positions, or an arrow.';
 }
 
@@ -3312,7 +3312,11 @@ async function completeGameReview({ finish = false } = {}) {
   const game = activity.game;
   const details = reviewRewardDetails(activity);
   const qualified = reviewQualifies(details);
-  if (!qualified && !(finish && reviewGoalReady(game))) return;
+  if (finish && !qualified && requestReviewExit('dashboard', true)) return;
+  if (!qualified && !reviewGoalReady(game)) {
+    if (finish) { reviewSkipExitPrompt = true; go('dashboard'); }
+    return;
+  }
   activity.saving = true;
   updateReviewRewardStatus();
   try {
@@ -4264,40 +4268,7 @@ function renderGameDuringDrag(){
  bindGame();gameSounds(state.match);
 }
 
-// Keep navigation in view; long collections and forms can be paged without a swipe.
-var workspacePagerFrame;
-function requestWorkspacePager() {
-  if (workspacePagerFrame) return;
-  workspacePagerFrame = requestAnimationFrame(() => {
-    workspacePagerFrame = 0;
-    const content = $('#content'), pager = $('#workspace-pages');
-    if (!content || !pager) return;
-    const fixed = !document.body.matches('.layout-iphone') && document.body.matches('.computer-playing,.focus-training,.board-focus') && !document.body.matches('.ipad-game');
-    const available = content.clientHeight + (pager.hidden ? 0 : pager.offsetHeight);
-    const needsPager = !fixed && content.scrollHeight > available + 2;
-    if (pager.hidden === needsPager) pager.hidden = !needsPager;
-    if (!needsPager) return;
-    const bottom = content.scrollHeight - content.clientHeight;
-    $('#workspace-prev').disabled = content.scrollTop < 2;
-    $('#workspace-next').disabled = content.scrollTop >= bottom - 2;
-    const step = Math.max(1, content.clientHeight - 48);
-    const total = Math.ceil(bottom / step) + 1;
-    const current = content.scrollTop >= bottom - 2 ? total : Math.min(total - 1, Math.floor(content.scrollTop / step + .03) + 1);
-    const label = current + ' / ' + total;
-    if ($('#workspace-page-info').textContent !== label) $('#workspace-page-info').textContent = label;
-  });
-}
-const workspace = $('#content');
-workspace.addEventListener('scroll', requestWorkspacePager, {passive:true});
-workspace.addEventListener('toggle', requestWorkspacePager, true);
-workspace.addEventListener('load', requestWorkspacePager, true);
-for (const [id, direction] of [['workspace-prev', -1], ['workspace-next', 1]]) {
-  $(`#${id}`).onclick = () => {
-    workspace.scrollBy({top:direction * Math.max(1, workspace.clientHeight - 48),behavior:'instant'});
-    requestWorkspacePager();
-  };
-}
-window.addEventListener('resize',()=>{requestWorkspacePager();$$('#content .bot-picker-details[open]').forEach(fitWorkspacePicker)},{passive:true});
+window.addEventListener('resize',()=>{$$('#content .bot-picker-details[open]').forEach(fitWorkspacePicker)},{passive:true});
 window.addEventListener('resize',()=>{if(layoutMode==='auto')applyLayoutMode()},{passive:true});
 
 function reviewSuggestion(c,analysis){if(!analysis?.move)return null;try{const check=new Chess(c.fen()),move=check.move(analysis.move);return move?{from:move.from,to:move.to,san:move.san,promotion:move.promotion}:null}catch{return null}}
