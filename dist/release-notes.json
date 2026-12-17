@@ -1,11 +1,11 @@
 {
   "date": "2026-12-17",
-  "revision": 6,
+  "revision": 7,
   "items": [
     "Blackwater and Checkmate Cove are now in the Coin Store.",
     "Play Computer on iPad has bigger bot and clock selectors. Santa’s controls sit below his board.",
     "In Settings → Bot List, choose how many Recommended or New bots to show.",
     "On iPad and iPhone, Game Review keeps the board big with Show moves. Finish review lets you keep going if review coins are still available.",
-    "Recommended rotates in newer bots each day and after completed games. The Recommended and New Bots sliders now let you pick 3 to 10 bots."
+    "Recommended rotates in newer bots each day and after completed games. The Recommended and New Bots sliders now let you pick 3 to 10 bots. The two sliders sit side by side with thicker tracks."
   ]
 }

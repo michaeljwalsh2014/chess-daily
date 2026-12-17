@@ -2989,6 +2989,12 @@ body .board-home-side, body .review-move-panel, body .live-moves {
   body.board-home-active:not(.board-focus) .board-home-side { overflow: auto; }
 }
 
+.bot-count-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.bot-count-settings .bot-count-setting { min-width: 0; }
 .bot-count-setting input[type="range"] {
   appearance: none;
   -webkit-appearance: none;
@@ -3002,7 +3008,7 @@ body .board-home-side, body .review-move-panel, body .live-moves {
   cursor: pointer;
 }
 .bot-count-setting input::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 6px;
   border-radius: 4px;
   background: var(--line);
 }
@@ -3010,12 +3016,12 @@ body .board-home-side, body .review-move-panel, body .live-moves {
   -webkit-appearance: none;
   width: 14px;
   height: 14px;
-  margin-top: -5px;
+  margin-top: -4px;
   border-radius: 50%;
   background: var(--green);
 }
 .bot-count-setting input::-moz-range-track {
-  height: 4px;
+  height: 6px;
   border-radius: 4px;
   background: var(--line);
 }

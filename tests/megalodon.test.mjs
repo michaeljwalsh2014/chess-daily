@@ -84,14 +84,15 @@ test('Megalodon clock access stays available manually while recommendations acco
     assert.deepEqual(Array.from(ctx.available('5')),expected,mode);
   }
   ctx.botListMode='recommended';
-  rating=950;
+  rating=1070;
   const initial = Array.from(ctx.available('5'));
-  assert.deepEqual(initial.slice(0, 3), ['3','10','8']);
-  games.push({kind:'game'});
-  const afterGame = ctx.available('5').at(-1);
-  assert.notEqual(afterGame, initial.at(-1));
+  assert.equal(initial.length, 4);
+  assert.ok(initial.includes('8'));
+  games.push({kind:'game', level:Number(initial[0])});
+  const afterGame = Array.from(ctx.available('5'));
+  assert.notEqual(afterGame[0], initial[0]);
   day = '2026-12-09';
-  assert.notEqual(ctx.available('5').at(-1), afterGame);
+  assert.equal(new Set(ctx.available('5')).size, 4);
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{

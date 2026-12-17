@@ -4228,9 +4228,9 @@ function openGameSettings(section){
      ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
      ${botSearchHTML('settings', true)}
      <p class="fine">Recommended updates to match your rating and the selected clock. New bots shows the latest releases, even after their NEW badge expires.</p>
-     ${[['recommended','Recommended bots'],['new','New bots']].map(([mode,label])=>`
+     <div class="bot-count-settings">${[['recommended','Recommended bots'],['new','New bots']].map(([mode,label])=>`
        <label class="settings-field bot-count-setting" for="settings-bot-count-${mode}"><span>${label}: <output id="settings-bot-count-${mode}-value" for="settings-bot-count-${mode}">${botListSize(mode)}</output></span>
-       <input id="settings-bot-count-${mode}" type="range" min="3" max="10" step="1" value="${botListSize(mode)}"></label>`).join('')}
+       <input id="settings-bot-count-${mode}" type="range" min="3" max="10" step="1" value="${botListSize(mode)}"></label>`).join('')}</div>
    `],
    ['ranking', 'Ranking', `
      <fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>
