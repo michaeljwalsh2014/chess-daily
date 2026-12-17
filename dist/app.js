@@ -2447,7 +2447,7 @@ function refreshArenaBotChoices(control){const white=$('#arena-white'),black=$('
 function settingsPicker(id,label,choices,current){return `<div class="settings-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v}</option>`).join('')}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function botSearchHTML(id, favorites) {
-  return `<div id="${id}-bot-search" class="settings-field" ${favorites ? '' : 'hidden'}>
+  return `<div id="${id}-bot-search" class="${favorites ? 'settings-field' : 'form-field'}" ${favorites ? '' : 'hidden'}>
     <label for="${id}-bot-query">Search bots</label>
     <input type="search" id="${id}-bot-query" placeholder="Bot name or Elo" autocomplete="off">
     ${favorites ? '<p class="fine">Choose up to 15 favorites for Custom. It also shows bots near your level.</p><output id="favorite-bot-count" aria-live="polite"></output>' : ''}
@@ -2456,7 +2456,9 @@ function botSearchHTML(id, favorites) {
 }
 function bindBotSearch(id, favorites = false, onFavoritesChange = () => {}) {
   const query = $(`#${id}-bot-query`), results = $(`#${id}-bot-results`);
-  if (!query || !results || query.oninput) return;
+  if (!query || !results) return;
+  if (!favorites) query.closest('.form-field').hidden = !document.body.classList.contains('layout-computer');
+  if (query.oninput) return;
   const update = () => {
     const term = query.value.trim().toLowerCase();
     const select = $('#game-level');
