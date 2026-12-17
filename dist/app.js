@@ -6,7 +6,7 @@ import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261217-bot-lists';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261217-bot-rotation';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
-import {botNewBadgeUntil,launchedBotKeys} from './bot-newness.js?v=20261217-bot-rotation';
+import {botNewBadgeUntil,launchedBotKeys} from './bot-newness.js?v=20261217-bot-search';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, rapidClockHint, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261212-rapid-clock-hint';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -41,9 +41,15 @@ const pieceThemes={classic:'Classic',wood:'Wood',tournament:'Tournament',glass:'
 let pieceTheme='classic';try{const saved=localStorage.getItem('chess-piece-theme');if(pieceThemes[saved]||isStoreTheme(saved))pieceTheme=saved}catch{}
 const botListLabels = {
   recommended: 'Recommended', easy: 'Easy', advanced: 'Advanced',
-  master: 'Master', new: 'New bots', all: 'All bots',
+  master: 'Master', new: 'New bots', custom: 'Custom', all: 'All bots',
 };
 let botListMode = 'recommended';
+const favoriteBotLimit = 15;
+let favoriteBots = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('chess-favorite-bots'));
+  if (Array.isArray(saved)) favoriteBots = [...new Set(saved.filter(key => typeof key === 'string'))].slice(0, favoriteBotLimit);
+} catch {}
 const botListDefaults = {recommended: 3, new: 3};
 const botListSizes = {...botListDefaults};
 function botListSize(mode) { return botListSizes[mode]; }
@@ -187,6 +193,8 @@ function applyLayoutMode() {
   for (const mode of ['iphone', 'ipad', 'computer']) {
     document.body.classList.toggle('layout-' + mode, mode === effectiveLayout);
   }
+  const desktopBotSearch = $('#desktop-bot-search');
+  if (desktopBotSearch) desktopBotSearch.hidden = effectiveLayout !== 'computer';
   arrangeGameSetup();
   document.body.classList.toggle('computer-playing', (view === 'game' && !!state.match) || view === 'arena-live');
   $$('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === layoutMode)));
@@ -2368,36 +2376,41 @@ function regularBotKeys(control, arena = false) {
     (arena || playableBot(Number(key), wallet.owned)) && (key !== '38' || playableBot(38, wallet.owned)) &&
     megalodonClockAllowed(key, control, wallet) &&
     (!['6','7'].includes(key) || hyperAllowed(control)));
-  if (arena || botListMode !== 'recommended') return keys;
+  if (arena || (botListMode !== 'recommended' && botListMode !== 'custom')) return keys;
   const clockLength = key => {
     const clock = controlInfo(key);
     return clock ? clock.seconds + 40 * clock.increment : 0;
   };
   const seconds = clockLength(control);
-  const completedGames = ratedGames().filter(game => game.kind === 'game');
-  const lastGame = completedGames.findLast(game => game.recommendedPlay &&
+  const lastGame = ratedGames().findLast(game => game.kind === 'game' && game.recommendedPlay &&
     recommendationClockGroup(clockLength(game.control)) === recommendationClockGroup(seconds));
   const now = Date.now();
-  const recent = launchedBotKeys(now).filter(key => LEVELS[key] &&
-    megalodonClockAllowed(key, control, wallet) &&
-    (!['6','7'].includes(key) || hyperAllowed(control))
-  ).slice(0, 6);
-  const day = Date.parse(rewardDate()) / 86_400_000;
-  const rotation = day + completedGames.length;
+  const playerRating = currentRating() ?? ratingStartingPoint() ?? 1000;
   const limit = botListSize('recommended');
-  const rating = currentRating() ?? ratingStartingPoint();
-  const reachable = recent.filter(key => recommendationRatings[key] <= rating + 600);
-  const hasMystery = keys.includes('38');
-  const recommended = recommendedBotsForClock(keys, rating, lastGame, seconds,
-    reachable.length >= 2 ? reachable : recent, now, limit, rotation);
-  if (hasMystery && !recommended.includes('38')) {
-    if (recommended.length >= limit) {
-      const replace = recommended.findLastIndex((key, index) => key !== '8' && index < recommended.length - 1);
-      recommended.splice(replace < 0 ? limit - 2 : replace, 1);
-    }
-    recommended.push('38');
+  const recentGames = ratedGames().filter(game => game.kind === 'game').slice(-6);
+  const discovery = discoverBotKeys(keys, playerRating, recentGames, launchedBotKeys(now), rewardDate(new Date(now)));
+  const recommended = recommendedBotsForClock(keys, playerRating, lastGame, seconds, [], now, limit, Math.floor(now / 86400000) + ratedGames().length);
+  if (botListMode === 'custom') {
+    const favorites = favoriteBots.filter(key => keys.includes(key));
+    const extras = discovery.filter(key => !favorites.includes(key)).slice(0, 3);
+    return favorites.length ? [...favorites, ...extras] : [...new Set([...extras, ...recommended])].slice(0, limit);
   }
-  return recommended;
+  return [...new Set([...discovery.slice(0, Math.ceil(limit / 2)), ...recommended])].slice(0, limit);
+
+}
+function discoverBotKeys(keys, rating, recentGames, releases, day) {
+  const recentlyPlayed = new Set(recentGames.map(game => String(game.level)));
+  const dailyOffset = Math.floor(Date.parse(day) / 86400000);
+  const eligible = keys.filter(key => {
+    const elo = LEVELS[key]?.elo ?? recommendationRatings[key];
+    return key !== '38' && Number.isFinite(elo) && elo >= rating - 200 && elo <= rating + 350;
+  });
+  const ordered = [...eligible.slice(dailyOffset % (eligible.length || 1)), ...eligible.slice(0, dailyOffset % (eligible.length || 1))];
+  const fresh = new Set(releases.slice(0, 10));
+  return ordered.sort((left, right) =>
+    (Number(recentlyPlayed.has(left)) - Number(recentlyPlayed.has(right))) ||
+    (Number(fresh.has(right)) - Number(fresh.has(left)))
+  );
 }
 function homeBotLevel() {
   const wallet = readWallet();
@@ -2418,7 +2431,7 @@ function botOptions(control, selected, arena = false) {
   return availableBotKeys(control, arena).map(key => {
     const availability = !megalodonClockAllowed(key, control) ? ' · 10-minute games' :
       !arena && !playableBot(Number(key)) ? ' · Locked' : '';
-    return `<option value="${key}" ${key === String(selected) ? 'selected' : ''}>${LEVELS[key].name}${eloLabels[key] || ''}${availability}</option>`;
+    return `<option value="${key}" ${key === String(selected) ? 'selected' : ''}>${LEVELS[key].name}${eloLabels[key] || (LEVELS[key].elo ? ` · ${LEVELS[key].elo} Elo` : '')}${availability}</option>`;
   }).join('');
 }
 function refreshBotSelect(select,control,allBots=false,reset=false){if(!select)return;const wanted=select.value,allowed=availableBotKeys(control,allBots),next=!reset&&allowed.includes(wanted)?wanted:allowed[0];select.innerHTML=botOptions(control,next,allBots);updateBotPicker(select);if(select.id==='game-level'&&wanted!==select.value)updateGameSetupPreview(select.value)}
@@ -2433,6 +2446,80 @@ function botBadges(level) {
 function refreshArenaBotChoices(control){const white=$('#arena-white'),black=$('#arena-black');if(!white||!black)return;refreshBotSelect(white,control,true);refreshBotSelect(black,control,true);if(white.value===black.value){const alternative=[...black.options].find(option=>option.value!==white.value);if(alternative)black.value=alternative.value}updateBotPicker(white);updateBotPicker(black)}
 function settingsPicker(id,label,choices,current){return `<div class="settings-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(choices).map(([k,v])=>`<option value="${k}" ${k===current?'selected':''}>${v}</option>`).join('')}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
+function botSearchHTML(id, favorites) {
+  return `<div id="${id}-bot-search" class="settings-field" ${favorites ? '' : 'hidden'}>
+    <label for="${id}-bot-query">Search bots</label>
+    <input type="search" id="${id}-bot-query" placeholder="Bot name or Elo" autocomplete="off">
+    ${favorites ? '<p class="fine">Choose up to 15 favorites for Custom. It also shows bots near your level.</p><output id="favorite-bot-count" aria-live="polite"></output>' : ''}
+    <div id="${id}-bot-results" class="row wrap"></div>
+  </div>`;
+}
+function bindBotSearch(id, favorites = false, onFavoritesChange = () => {}) {
+  const query = $(`#${id}-bot-query`), results = $(`#${id}-bot-results`);
+  if (!query || !results || query.oninput) return;
+  const update = () => {
+    const term = query.value.trim().toLowerCase();
+    const select = $('#game-level');
+    const control = select ? setupControl('time-control','game') : null;
+    const wallet = readWallet();
+    const count = $('#favorite-bot-count');
+    if (favorites && count) count.textContent = `${favoriteBots.length} of ${favoriteBotLimit} favorites`;
+    results.replaceChildren();
+    if (!favorites && !term) return;
+    const matches = allBotKeys.filter(key => {
+      const bot = LEVELS[key];
+      return bot && playableBot(Number(key), wallet.owned) &&
+        (!control || favorites || (megalodonClockAllowed(key, control, wallet) &&
+          (!['6','7'].includes(key) || hyperAllowed(control)))) &&
+        (!term ? favoriteBots.includes(key) : `${bot.name} ${bot.elo ?? recommendationRatings[key] ?? ''}`.toLowerCase().includes(term));
+    });
+    if (term && !matches.length) results.textContent = 'No matching playable bots.';
+    for (const key of matches) {
+      const bot = LEVELS[key], button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button secondary small';
+      button.textContent = `${bot.name}${bot.elo ? ` · ${bot.elo} Elo` : ''}`;
+      const choose = () => {
+          if (!megalodonClockAllowed(key, setupControl('time-control','game'), wallet) ||
+              (['6','7'].includes(key) && !hyperAllowed(setupControl('time-control','game')))) { update(); return; }
+          if (![...select.options].some(option => option.value === key)) select.add(new Option(button.textContent, key));
+          select.value = key;
+          updateBotPicker(select);
+          select.dispatchEvent(new Event('change', {bubbles:true}));
+          if (favorites) $('#game-settings-dialog')?.close();
+          query.value = '';
+          update();
+          select.closest('.bot-picker')?.querySelector('summary')?.focus();
+      };
+      if (favorites) {
+        button.setAttribute('aria-pressed', String(favoriteBots.includes(key)));
+        button.onclick = () => {
+          if (favoriteBots.includes(key)) favoriteBots = favoriteBots.filter(value => value !== key);
+          else if (favoriteBots.length < favoriteBotLimit) favoriteBots.push(key);
+          else { toast('Remove a favorite before adding another.'); return; }
+          try { localStorage.setItem('chess-favorite-bots', JSON.stringify(favoriteBots)); } catch {}
+          onFavoritesChange();
+          update();
+          [...results.children].find(item => item.textContent === button.textContent)?.focus();
+        };
+      } else if (select) {
+        button.onclick = choose;
+      }
+      results.append(button);
+      if (favorites && select && term && megalodonClockAllowed(key, control, wallet) &&
+          (!['6','7'].includes(key) || hyperAllowed(control))) {
+        const use = document.createElement('button');
+        use.type = 'button';
+        use.className = 'button quiet small';
+        use.textContent = `Select ${bot.name}`;
+        use.onclick = choose;
+        results.append(use);
+      }
+    }
+  };
+  query.oninput = update;
+  update();
+}
 function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):''}
 const pickerSnapshots=new WeakMap();
 function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent || (!select.options.length && ['game-level','arena-white','arena-black'].includes(select.id) && botListMode === 'new' ? 'No released bots for this clock' : '')));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-board'){const swatch=document.createElement('span');swatch.className='settings-board-swatch';swatch.dataset.boardTheme=option.value;swatch.setAttribute('aria-hidden','true');swatch.innerHTML='<i></i><i></i><i></i><i></i>';button.append(swatch)}if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
@@ -2447,7 +2534,7 @@ function fitWorkspacePicker(details){
   list.style.setProperty('--picker-space',Math.max(52,up?above:below)+'px');
 }
 const boundBotPickers=new WeakSet();
-function bindBotPickers(root=document){root.querySelectorAll('.bot-picker select').forEach(updateBotPicker);root.querySelectorAll('.bot-picker-details').forEach(details=>{if(boundBotPickers.has(details))return;boundBotPickers.add(details);details.addEventListener('toggle',()=>{if(details.open){$$('.bot-picker-details').forEach(other=>{if(other!==details)other.open=false});if(details.closest('#game-settings-dialog'))details.scrollIntoView({block:'nearest',behavior:'instant'});else fitWorkspacePicker(details)}});details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary').focus()}})})}
+function bindBotPickers(root=document){bindBotSearch('desktop');root.querySelectorAll('.bot-picker select').forEach(updateBotPicker);root.querySelectorAll('.bot-picker-details').forEach(details=>{if(boundBotPickers.has(details))return;boundBotPickers.add(details);details.addEventListener('toggle',()=>{if(details.open){$$('.bot-picker-details').forEach(other=>{if(other!==details)other.open=false});if(details.closest('#game-settings-dialog'))details.scrollIntoView({block:'nearest',behavior:'instant'});else fitWorkspacePicker(details)}});details.addEventListener('keydown',event=>{if(event.key==='Escape'){details.open=false;details.querySelector('summary').focus()}})})}
 function lastGameSetup(){
   const currentBot=$('#game-level'),currentClock=$('#time-control');
   const editing=!state.match&&view==='game'&&currentBot&&currentClock;
@@ -2574,7 +2661,7 @@ function bindDynamite() {
   };
 }
 
-function gamePage(){settleMatch();const m=state.match;const setup=lastGameSetup(),custom=!!setup.customDraft||!!customClockInfo(setup.control);if(!m)return `<div class="simple-home game-setup"><div class="game-setup-intro"><div class="setup-board-heading"><span>Ready to play</span><button class="text-button" data-goto="dashboard">Your checklist →</button></div><div class="game-setup-board-slot"><div class="game-setup-preview" ${botBoardTheme(setup.level) ? `data-bot-board="${botBoardTheme(setup.level)}"` : ''} aria-label="Preview of your selected board and pieces">${gameSetupPreviewBoard(setup.level)}</div></div></div><div class="panel quick-game-panel"><h1 class="game-setup-title">Play computer</h1><div class="form-grid">${botPicker('game-level','Choose your computer',setup.control,setup.level)}<div class="form-field"><span>Time control</span><div class="bot-picker"><select id="time-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${!custom&&k===setup.control?'selected':''}>${t.name}${k==='10'?' · Rapid':''}</option>`).join('')}${canUseCustomClock()?`<option value="custom" ${custom?'selected':''}>Custom time…</option>`:''}</select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('game',setup.control,setup.customDraft)}</div><div class="quick-times" role="group" aria-label="Quick time controls">${['1','5','10'].map(key=>`<button class="button secondary" data-quick-time="${key}" aria-pressed="${!custom&&setup.control===key}">${key==='10'?'10 min · Rapid':key+' min'}</button>`).join('')}</div><p class="fine" id="rapid-clock-hint" role="status"></p><button class="button primary" id="start-game" aria-describedby="rapid-clock-hint">Start game</button>${state.savedGame?'<button type="button" class="button secondary" id="open-saved-game">Resume saved game</button>':''}<div class="setup-more"><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" data-goto="arena">Bot Arena</button><button class="button secondary" data-goto="games">Game review</button></div></div></div>`;
+function gamePage(){settleMatch();const m=state.match;const setup=lastGameSetup(),custom=!!setup.customDraft||!!customClockInfo(setup.control);if(!m)return `<div class="simple-home game-setup"><div class="game-setup-intro"><div class="setup-board-heading"><span>Ready to play</span><button class="text-button" data-goto="dashboard">Your checklist →</button></div><div class="game-setup-board-slot"><div class="game-setup-preview" ${botBoardTheme(setup.level) ? `data-bot-board="${botBoardTheme(setup.level)}"` : ''} aria-label="Preview of your selected board and pieces">${gameSetupPreviewBoard(setup.level)}</div></div></div><div class="panel quick-game-panel"><h1 class="game-setup-title">Play computer</h1><div class="form-grid">${botSearchHTML('desktop', false)}${botPicker('game-level','Choose your computer',setup.control,setup.level)}<div class="form-field"><span>Time control</span><div class="bot-picker"><select id="time-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${!custom&&k===setup.control?'selected':''}>${t.name}${k==='10'?' · Rapid':''}</option>`).join('')}${canUseCustomClock()?`<option value="custom" ${custom?'selected':''}>Custom time…</option>`:''}</select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('game',setup.control,setup.customDraft)}</div><div class="quick-times" role="group" aria-label="Quick time controls">${['1','5','10'].map(key=>`<button class="button secondary" data-quick-time="${key}" aria-pressed="${!custom&&setup.control===key}">${key==='10'?'10 min · Rapid':key+' min'}</button>`).join('')}</div><p class="fine" id="rapid-clock-hint" role="status"></p><button class="button primary" id="start-game" aria-describedby="rapid-clock-hint">Start game</button>${state.savedGame?'<button type="button" class="button secondary" id="open-saved-game">Resume saved game</button>':''}<div class="setup-more"><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" data-goto="arena">Bot Arena</button><button class="button secondary" data-goto="games">Game review</button></div></div></div>`;
 const c=match();if(c.isGameOver()&&!m.result){m.result=c.isCheckmate()?(c.turn()==='b'?'win':'loss'):'draw';m.reason=c.isCheckmate()?'Checkmate':'Draw'}if(m.result&&!m.recorded)recordGame(c);const browsing=liveHistoryStep!=null;const displayed=browsing?gameFrom(m,clamp(liveHistoryStep,0,m.moves.length)):gameBoardPosition(m,c);const annotationKey=JSON.stringify([m.id,browsing?liveHistoryStep:null,displayed.fen()]);if(liveDrawing?.key!==annotationKey)liveDrawing=null;let old=selectedSquare;selectedSquare=browsing?null:gameSelection;const board=boardHTML(displayed,{pieceImage:(color,type)=>matchPieceImage(m.level,color,type),interactive:!browsing&&!m.paused&&!m.result,staticBoard:browsing,premoves:browsing||m.result?[]:pendingPremoves(m),last:(browsing?displayed:c).history({verbose:true}).at(-1)});selectedSquare=old;const end=ENDGAMES.find(e=>e.id===m.exercise),monthly=m.kind===MONTHLY_GAME;return `<section class="game-room" data-timed="${!!m.clock}" data-portrait-moves="${portraitMovesOpen}"><div class="row wrap game-toolbar"><button class="button secondary" data-goto="${monthly?MONTHLY_GAME:'dashboard'}">${monthly?'Bot of the Month':'Checklist'}</button><b>${monthly?esc(LEVELS[m.level].name)+' · '+(m.level===SANTA_LEVEL&&m.santaDifficulty&&m.santaDifficulty!=='normal'?challengeDifficultyLabels[m.santaDifficulty]:monthlyBot(m.monthlyDate).rating+' Elo'):m.kind==='daily-challenge'?(m.challengeRound==='rematch'?'Rematch · ':'Beat the Bot · ')+LEVELS[m.level].name:m.kind==='tournament'?'Round '+(m.tournamentRound+1)+' · '+esc(LEVELS[m.level].name):end?(ENDGAMES.findIndex(e=>e.id===end.id)+1)+'. '+end.name:controlInfo(m.control)?.name||'Untimed game'}</b><button class="button secondary" id="game-settings"><span class="settings-icon" aria-hidden="true">⚙</span> Settings</button><button class="button secondary" id="pause-game" ${m.result?'disabled':''}>${m.paused?'Resume':'Pause'}</button>${boardFocusButton()}</div>${clockHTML(m)}${m.level===43?'<p class="fine" data-new-year-countdown></p>':''}<div class="row wrap game-status" role="status"><h2>${m.result?(m.result==='win'?(end?'Endgame completed!':'You won!'):m.result==='loss'?'Computer wins':'Draw'):m.paused?'Paused':m.error?'Computer paused':c.turn()==='b'?('Computer is thinking…'):c.inCheck()?'Your turn · You are in check':'Your turn'}</h2>${!m.result ? challengeRewardHTML(m) : ''}${storeBanterHTML(m)}${m.result||m.paused?`<span class="fine">${m.result?esc(resultMessage(m).explanation):'Both clocks are stopped.'}</span>`:''}</div><div class="live-board-slot"><div class="game-board board-wrap" data-board-annotations="live" data-annotation-key="${esc(annotationKey)}" ${botBoardTheme(m.level) ? `data-bot-board="${botBoardTheme(m.level)}"` : ''}>${board}${userArrowsHTML('live',annotationKey)}${santaCelebration?.game===m?santaCelebrationHTML():m.result&&!browsing?`<div class="result-overlay" role="status" aria-live="assertive"><div class="result-card"><div class="eyebrow">GAME OVER</div><h1>${resultMessage(m).title}</h1><p>${esc(resultMessage(m).explanation)}</p>${m.santaGiftCoins?santaGiftReceiptHTML(m.santaGiftCoins):''}${challengeRewardHTML(m)}${tournamentResultHTML(m)}${m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate())?'<button class="button primary" id="retry-daily-challenge">Try again</button>':''}<button class="button ${m.kind==='tournament'||(m.kind==='daily-challenge'&&m.result!=='win'&&(m.challengeRound!=='rematch'||m.challengeDate===rewardDate()))?'secondary':'primary'}" data-open-game="${state.games.length-1}">Review game</button><button class="button secondary" id="new-game">${end?(m.result==='win'&&ENDGAMES.findIndex(e=>e.id===m.exercise)<ENDGAMES.length-1?'Next endgame':'All endgames'):m.kind==='daily-challenge'?'Back to Beat the Bot':monthly?'Back to Bot of the Month':m.kind==='tournament'?'Back to tournament':'New game'}</button></div></div>`:''}${m.paused&&!browsing?`<div class="paused-overlay"><div class="paused-game-actions"><button class="button primary" id="resume-game">Resume game</button>${canSaveForLater(m)?'<button type="button" class="button secondary" id="save-game-later">Save game for later</button>':''}</div>${isTemporaryPause(m)?'<p class="fine">Save it to continue after closing this page.</p>':''}</div>`:''}</div></div>${liveMovesHTML(c,liveHistoryControls(m),materialHTML(browsing?displayed:c,'You','Computer',m.level),tournamentSidebarHTML(m))}<div class="row wrap game-actions">${m.premove?`<span class="fine" role="status">Queued premoves (${pendingPremoves(m).length}): ${pendingPremoves(m).map(move=>move.from+' → '+move.to).join(', ')} · the board previews your plan, including promotion</span><button class="button secondary premove-button" id="cancel-premove">Cancel all premoves</button>`:m.result?'':'<span class="fine">Drag or click to move. Queue moves during the computer’s turn; the board previews your plan, including promotion.</span>'}${monthly?'':dynamiteButton(m)}<button type="button" class="button secondary portrait-moves-toggle" id="portrait-moves-toggle" aria-expanded="${portraitMovesOpen}" aria-controls="live-game-moves">${portraitMovesOpen?'Hide moves':m.kind==='tournament'?'Rounds &amp; moves':'Moves'}</button>${m.result?'':`<button class="button secondary" id="resign-game">Resign</button>${drawOfferButton(m,c)}${m.error?'<button class="button primary" id="retry-computer">Retry computer</button>':''}`}</div>${end?`<details class="endgame-tip"><summary>Endgame tip</summary><p>${end.tip}</p></details>`:''}<p class="fine game-help">${m.result?'Every move is saved for review.':m.clock?'Clocks keep running when you leave this board. Pause before taking a break.':'Click a piece, then its destination. No need to rush.'}</p></section>`}
 function arenaPage(){return `<div class="simple-home arena-setup"><div class="eyebrow">LET THE BOTS PLAY</div><h1>Bot Arena.</h1><p>Choose two opponents and a clock, then watch the game unfold.</p><div class="panel"><div class="form-grid">${botPicker('arena-white','White bot','30s',botListMode==='master'?'4':botListMode==='easy'?'2':['advanced','recommended'].includes(botListMode)?'3':'9')}${botPicker('arena-black','Black bot','30s',botListMode==='master'?'5':botListMode==='easy'?'3':'4')}<div class="form-field full"><span>Time control</span><div class="bot-picker"><select id="arena-control" class="bot-picker-value" tabindex="-1" aria-hidden="true">${Object.entries(CONTROLS).map(([k,t])=>`<option value="${k}" ${k==='30s'?'selected':''}>${t.name}</option>`).join('')}<option value="custom">Custom time…</option></select><details class="bot-picker-details"><summary aria-label="Time control"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="Time control options"></div></details></div></div>${customTimeHTML('arena')}</div><p class="fine">Arena games run locally and do not affect your rating.</p><button class="button primary" id="start-arena">Start arena game</button></div></div>`}
 function arenaPosition(){const c=new Chess();for(const san of arenaMatch.moves)c.move(san);return c}
@@ -3673,7 +3760,7 @@ setInterval(() => {
   if (date === displayedRewardDay) return;
   displayedRewardDay = date;
   const game = $('#game-level');
-  if (game && botListMode === 'recommended') refreshBotSelect(game, setupControl('time-control', 'game'));
+  if (game && ['recommended','custom'].includes(botListMode)) refreshBotSelect(game, setupControl('time-control', 'game'));
   if (view === MONTHLY_GAME || ['challenge', 'coins', 'store'].includes(view) ||
       (view === 'game' && state.match?.challengeRound === 'rematch')) render();
 }, 1000);
@@ -4136,6 +4223,7 @@ function openGameSettings(section){
    `],
    ['bots', 'Bot List', `
      ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
+     ${botSearchHTML('settings', true)}
      <p class="fine">Recommended updates to match your rating and the selected clock. New bots shows the latest releases, even after their NEW badge expires.</p>
      ${[['recommended','Recommended bots'],['new','New bots']].map(([mode,label])=>`
        <label class="settings-field bot-count-setting" for="settings-bot-count-${mode}"><span>${label}: <output id="settings-bot-count-${mode}-value" for="settings-bot-count-${mode}">${botListSize(mode)}</output></span>
@@ -4194,6 +4282,7 @@ function openGameSettings(section){
    if ($('#game-level') && $('#time-control')) refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,reset);
    if ($('#arena-white') && $('#arena-control')) refreshArenaBotChoices(setupControl('arena-control','arena'));
  };
+ bindBotSearch('settings', true, () => { if (botListMode === 'custom') applyBotList(); });
  $('#settings-bot-list').onchange = event => {
    botListMode = Object.hasOwn(botListLabels,event.target.value) ? event.target.value : 'recommended';
    try {localStorage.setItem('chess-list-mode',botListMode)} catch {}
