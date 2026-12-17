@@ -1,4 +1,4 @@
-import {botNewBadgeUntil} from './bot-newness.js?v=20261217-bot-lists';
+import {botNewBadgeUntil} from './bot-newness.js?v=20261217-bot-rotation';
 
 export const recommendationRatings = {
   9: 300, 1: 500, 2: 700, 3: 1000, 10: 1250,
@@ -6,7 +6,7 @@ export const recommendationRatings = {
   30: 900, 31: 1400, 32: 1650,
   33: 700, 34: 1250, 35: 1650,
   24: 950, 25: 1350, 26: 1750,
-  20: 1150, 21: 1500, 22: 1850, 17: 1675, 12: 1600, 18: 1820, 4: 1700, 5: 1750, 19: 1935, 15: 2000, 16: 2400, 36: 2600, 37: 2800, 11: 3200, 39: 1000, 40: 1700, 41: 1150, 42: 1200,
+  20: 1150, 21: 1500, 22: 1850, 17: 1675, 12: 1600, 18: 1820, 4: 1700, 5: 1750, 19: 1935, 15: 2000, 16: 2400, 36: 2600, 37: 2800, 11: 3200, 39: 1000, 40: 1700, 41: 1150, 42: 1200, 45: 2650, 46: 1100,
 };
 
 // These opponents support the challenge's ten-minute clock.
@@ -97,7 +97,7 @@ export function recommendationClockGroup(seconds) {
   return 'long';
 }
 
-export function recommendedBotsForClock(available, rating, lastGame, seconds, recent = [], now = Date.now(), limit = null) {
+export function recommendedBotsForClock(available, rating, lastGame, seconds, recent = [], now = Date.now(), limit = null, rotation = Math.floor(now / 3_600_000)) {
   const group = recommendationClockGroup(seconds);
   const matching = group === 'long' ? available : available.filter(key => !['12', '13', '14'].includes(key));
   const baseline = Number.isFinite(rating) && rating > 0 ? rating : 700;
@@ -117,18 +117,17 @@ export function recommendedBotsForClock(available, rating, lastGame, seconds, re
   const closestFirst = (a, b) =>
     Math.abs(recommendationRatings[a] - baseline) - Math.abs(recommendationRatings[b] - baseline);
   const featuredPool = [...new Set(recent)].filter(key => key in recommendationRatings &&
-    !picks.includes(key) && (group === 'long' || !['12', '13', '14'].includes(key)));
-  const hour = Math.floor(now / 3_600_000);
-  const featured = featuredPool.length ? featuredPool[hour % featuredPool.length] : undefined;
+    (group === 'long' || !['12', '13', '14'].includes(key)));
+  const featured = featuredPool.length ? featuredPool[rotation % featuredPool.length] : undefined;
   const backups = nearby.filter(key => !picks.includes(key) && key !== featured).sort(closestFirst);
-  const count = Number.isInteger(limit) ? Math.min(7, Math.max(3, limit)) : 4;
+  const count = Number.isInteger(limit) ? Math.min(10, Math.max(3, limit)) : 4;
   // When a player chooses the list size, fill with the closest eligible options
   // if there aren't enough strictly in range. Never add out-of-clock specialists.
   const extra = limit == null ? [] : matching
     .filter(key => key in recommendationRatings && !nearby.includes(key) &&
       !picks.includes(key) && key !== featured)
     .sort(closestFirst);
-  const recommendations = [...picks, ...backups, ...extra].slice(0, count - (featured ? 1 : 0));
+  const recommendations = [...picks.filter(key => key !== featured), ...backups, ...extra].slice(0, count - (featured ? 1 : 0));
   if (featured) recommendations.push(featured);
   return recommendations;
 }

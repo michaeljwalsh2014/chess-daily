@@ -2988,3 +2988,41 @@ body .board-home-side, body .review-move-panel, body .live-moves {
   }
   body.board-home-active:not(.board-focus) .board-home-side { overflow: auto; }
 }
+
+.bot-count-setting input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: min(100%, 180px);
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.bot-count-setting input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.bot-count-setting input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.bot-count-setting input::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.bot-count-setting input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--green);
+}

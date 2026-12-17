@@ -4,9 +4,9 @@ import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js'
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_RATINGS,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-ratings';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261217-cove';
 import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261217-bot-lists';
-import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261214-skipper-current-ratings';
+import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261217-bot-rotation';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
-import {botNewBadgeUntil,newestBotKeys,launchedBotKeys} from './bot-newness.js?v=20261217-bot-lists';
+import {botNewBadgeUntil,launchedBotKeys} from './bot-newness.js?v=20261217-bot-rotation';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, rapidClockHint, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261212-rapid-clock-hint';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -44,12 +44,12 @@ const botListLabels = {
   master: 'Master', new: 'New bots', all: 'All bots',
 };
 let botListMode = 'recommended';
-const botListDefaults = {recommended: 4, new: 3};
+const botListDefaults = {recommended: 3, new: 3};
 const botListSizes = {...botListDefaults};
 function botListSize(mode) { return botListSizes[mode]; }
 function setBotListSize(mode, raw) {
   const count = Number(raw);
-  if (!Object.hasOwn(botListDefaults, mode) || !Number.isInteger(count) || count < 3 || count > 7) return;
+  if (!Object.hasOwn(botListDefaults, mode) || !Number.isInteger(count) || count < 3 || count > 10) return;
   botListSizes[mode] = count;
 }
 try {
@@ -2374,16 +2374,28 @@ function regularBotKeys(control, arena = false) {
     return clock ? clock.seconds + 40 * clock.increment : 0;
   };
   const seconds = clockLength(control);
-  const lastGame = ratedGames().findLast(game => game.kind === 'game' && game.recommendedPlay &&
+  const completedGames = ratedGames().filter(game => game.kind === 'game');
+  const lastGame = completedGames.findLast(game => game.recommendedPlay &&
     recommendationClockGroup(clockLength(game.control)) === recommendationClockGroup(seconds));
-  const offered = new Set(lineup(rewardDate()).offers.map(([level]) => String(level)));
   const now = Date.now();
-  const recent = newestBotKeys(now).filter(key => (keys.includes(key) || offered.has(key)) &&
-    megalodonClockAllowed(key, control, wallet));
+  const recent = launchedBotKeys(now).filter(key => LEVELS[key] &&
+    megalodonClockAllowed(key, control, wallet) &&
+    (!['6','7'].includes(key) || hyperAllowed(control))
+  ).slice(0, 6);
+  const day = Date.parse(rewardDate()) / 86_400_000;
+  const rotation = day + completedGames.length;
   const limit = botListSize('recommended');
-  const recommended = recommendedBotsForClock(keys, currentRating() ?? ratingStartingPoint(), lastGame, seconds, recent, now, limit);
-  if (keys.includes('38') && !recommended.includes('38')) {
-    recommended.splice(limit - 1, 1, '38');
+  const rating = currentRating() ?? ratingStartingPoint();
+  const reachable = recent.filter(key => recommendationRatings[key] <= rating + 600);
+  const hasMystery = keys.includes('38');
+  const recommended = recommendedBotsForClock(keys, rating, lastGame, seconds,
+    reachable.length >= 2 ? reachable : recent, now, limit, rotation);
+  if (hasMystery && !recommended.includes('38')) {
+    if (recommended.length >= limit) {
+      const replace = recommended.findLastIndex((key, index) => key !== '8' && index < recommended.length - 1);
+      recommended.splice(replace < 0 ? limit - 2 : replace, 1);
+    }
+    recommended.push('38');
   }
   return recommended;
 }
@@ -3660,6 +3672,8 @@ setInterval(() => {
   const date = rewardDate();
   if (date === displayedRewardDay) return;
   displayedRewardDay = date;
+  const game = $('#game-level');
+  if (game && botListMode === 'recommended') refreshBotSelect(game, setupControl('time-control', 'game'));
   if (view === MONTHLY_GAME || ['challenge', 'coins', 'store'].includes(view) ||
       (view === 'game' && state.match?.challengeRound === 'rematch')) render();
 }, 1000);
@@ -4125,7 +4139,7 @@ function openGameSettings(section){
      <p class="fine">Recommended updates to match your rating and the selected clock. New bots shows the latest releases, even after their NEW badge expires.</p>
      ${[['recommended','Recommended bots'],['new','New bots']].map(([mode,label])=>`
        <label class="settings-field bot-count-setting" for="settings-bot-count-${mode}"><span>${label}: <output id="settings-bot-count-${mode}-value" for="settings-bot-count-${mode}">${botListSize(mode)}</output></span>
-       <input id="settings-bot-count-${mode}" type="range" min="3" max="7" step="1" value="${botListSize(mode)}"></label>`).join('')}
+       <input id="settings-bot-count-${mode}" type="range" min="3" max="10" step="1" value="${botListSize(mode)}"></label>`).join('')}
    `],
    ['ranking', 'Ranking', `
      <fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>

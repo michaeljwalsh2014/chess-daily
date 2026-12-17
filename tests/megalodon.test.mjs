@@ -1,4 +1,4 @@
-import {newestBotKeys} from '../dist/bot-newness.js';
+import {launchedBotKeys} from '../dist/bot-newness.js';
 import {customClockInfo} from '../dist/custom-clock.js';
 import { FREE_BOTS, ownsUnlock } from '../dist/coins.js';
 import {recommendedBotKeys, recommendedBotsForClock, recommendationClockGroup, recommendationRatings} from '../dist/bot-recommendations.js';
@@ -45,14 +45,15 @@ test('Megalodon clock access stays available manually while recommendations acco
   const fragment=source.slice(source.indexOf('const eloLabels='),source.indexOf('function refreshBotSelect('));
   const wallet={owned:[10],entries:[]};
   let rating=1600;
+  let day = '2026-12-08';
+  const games = [];
   const ctx=vm.createContext({
     LEVELS,CONTROLS,customClockInfo,recommendationRatings,recommendedBotKeys,recommendedBotsForClock,recommendationClockGroup,FREE_BOTS,ownsUnlock,
     readWallet:()=>wallet,hasPlan:()=>false,hyperAllowed:()=>false,
-    currentRating:()=>rating,ratedGames:()=>[], rewardDate:()=>'2026-12-08',
-    lineup:()=>({offers:[[30,6],[31,12],[32,16]]}),
+    currentRating:()=>rating,ratedGames:()=>games, rewardDate:()=>day,
     Date: class extends Date { static now() { return Date.parse('2026-12-08T18:00:00Z'); } },
     botListSize:()=>4,
-    newestBotKeys:()=>newestBotKeys(Date.parse('2026-12-08T17:30:00Z')),
+    launchedBotKeys,
   });
   const clocks = source.slice(source.indexOf('function controlInfo('),source.indexOf('function customTimeHTML('));
   vm.runInContext(clocks+fragment+';this.available=availableBotKeys;',ctx);
@@ -84,7 +85,13 @@ test('Megalodon clock access stays available manually while recommendations acco
   }
   ctx.botListMode='recommended';
   rating=950;
-  assert.deepEqual(Array.from(ctx.available('5')),['3','10','8','30']);
+  const initial = Array.from(ctx.available('5'));
+  assert.deepEqual(initial.slice(0, 3), ['3','10','8']);
+  games.push({kind:'game'});
+  const afterGame = ctx.available('5').at(-1);
+  assert.notEqual(afterGame, initial.at(-1));
+  day = '2026-12-09';
+  assert.notEqual(ctx.available('5').at(-1), afterGame);
 });
 
 test('finished games teach winner moves and reject unfinished data',async()=>{
