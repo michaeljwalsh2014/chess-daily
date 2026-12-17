@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {botNewBadgeUntil,newestBotKeys} from '../dist/bot-newness.js';
+import {botNewBadgeUntil,newestBotKeys,launchedBotKeys} from '../dist/bot-newness.js';
 import {lineup} from '../dist/daily-lineup.js';
 
 test('each blue New badge lasts exactly 48 hours from its batch release', () => {
@@ -38,4 +38,13 @@ test('New Bots shows at most six, newest batches first, and drops expired entrie
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:36:19Z')).slice(0, 2), ['36','37']);
   assert.deepEqual(newestBotKeys(Date.parse('2026-12-09T18:36:19Z') + 48*60*60*1000), []);
 
+});
+
+test('the latest releases stay in New Bots after the blue badge expires', () => {
+  const before = Date.parse('2026-12-14T17:49:23Z');
+  assert.ok(!launchedBotKeys(before).includes('41'));
+  const later = Date.parse('2026-12-17T15:00:00Z');
+  assert.deepEqual(launchedBotKeys(later).slice(0, 7), ['41','42','40','39','36','37','33']);
+  assert.equal(botNewBadgeUntil(41,later),null);
+  assert.deepEqual(newestBotKeys(later),[]);
 });

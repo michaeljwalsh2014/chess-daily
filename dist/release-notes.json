@@ -1,8 +1,9 @@
 {
   "date": "2026-12-17",
-  "revision": 2,
+  "revision": 3,
   "items": [
-    "Play Computer keeps the board and clock choices in view on iPad. Santa’s controls sit below his board.",
+    "Play Computer on iPad has bigger bot and clock selectors, without the duplicate buttons. Santa’s controls sit below his board.",
+    "Settings → Bot List lets you choose how many Recommended or New bots to show.",
     "Game Review keeps the board big on iPad and iPhone. Tap Show moves to jump to any move.",
     "Use Previous and Next to get through longer pages without swiping."
   ]

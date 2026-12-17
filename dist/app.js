@@ -3,10 +3,10 @@ import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_RATINGS,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-ratings';
 import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261214-new-store-bots';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261214-skipper-current-ratings';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261217-bot-lists';
 import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261214-skipper-current-ratings';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
-import {botNewBadgeUntil,newestBotKeys} from './bot-newness.js?v=20261214-new-store-bots';
+import {botNewBadgeUntil,newestBotKeys,launchedBotKeys} from './bot-newness.js?v=20261217-bot-lists';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, rapidClockHint, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261212-rapid-clock-hint';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -44,6 +44,19 @@ const botListLabels = {
   master: 'Master', new: 'New bots', all: 'All bots',
 };
 let botListMode = 'recommended';
+const botListDefaults = {recommended: 4, new: 3};
+const botListSizes = {...botListDefaults};
+function botListSize(mode) { return botListSizes[mode]; }
+function setBotListSize(mode, raw) {
+  const count = Number(raw);
+  if (!Object.hasOwn(botListDefaults, mode) || !Number.isInteger(count) || count < 3 || count > 7) return;
+  botListSizes[mode] = count;
+}
+try {
+  const savedSizes = JSON.parse(localStorage.getItem('chess-bot-list-sizes'));
+  for (const mode of Object.keys(botListDefaults)) setBotListSize(mode, savedSizes?.[mode]);
+} catch {}
+
 try {
   const savedMode = localStorage.getItem('chess-list-mode');
   if (Object.hasOwn(botListLabels, savedMode)) botListMode = savedMode;
@@ -2315,7 +2328,9 @@ function januaryTrialActive() {
 }
 function availableBotKeys(control, arena = false) {
   const keys = regularBotKeys(control, arena);
-  return januaryTrialActive() ? [...keys, ...januaryTrialBots] : keys;
+  if (!januaryTrialActive() || botListMode === 'new') return keys;
+  if (arena || botListMode !== 'recommended') return [...keys, ...januaryTrialBots];
+  return [...keys.slice(0, Math.max(1, botListSize('recommended') - januaryTrialBots.length)), ...januaryTrialBots];
 }
 const countdownFireworks = new WeakMap();
 function updateCountdownFirework() {
@@ -2340,8 +2355,14 @@ function updateNewYearCountdown() {
   countdown.textContent = `New Year in ${Math.floor(minutes / 1440)}d ${Math.floor(minutes / 60) % 24}h ${minutes % 60}m`;
 }
 function regularBotKeys(control, arena = false) {
-  if (botListMode === 'new') return newestBotKeys();
   const wallet = readWallet();
+  if (botListMode === 'new') {
+    // Unowned releases remain discoverable as Locked, and still require access to play.
+    return launchedBotKeys().filter(key => LEVELS[key] &&
+      megalodonClockAllowed(key, control, wallet) &&
+      (!['6','7'].includes(key) || hyperAllowed(control))
+    ).slice(0, botListSize('new'));
+  }
   const candidates = botKeysByMode[botListMode] ?? allBotKeys;
   const keys = [...new Set([...candidates, '8', '12', ...wallet.owned.filter(level => LEVELS[level]).map(String), ...(ownsUnlock(wallet, 'mystery_elo') ? ['38'] : [])])].filter(key =>
     (arena || playableBot(Number(key), wallet.owned)) && (key !== '38' || playableBot(38, wallet.owned)) &&
@@ -2359,8 +2380,11 @@ function regularBotKeys(control, arena = false) {
   const now = Date.now();
   const recent = newestBotKeys(now).filter(key => (keys.includes(key) || offered.has(key)) &&
     megalodonClockAllowed(key, control, wallet));
-  const recommended = recommendedBotsForClock(keys, currentRating() ?? ratingStartingPoint(), lastGame, seconds, recent, now);
-  if (keys.includes('38') && !recommended.includes('38')) recommended.push('38');
+  const limit = botListSize('recommended');
+  const recommended = recommendedBotsForClock(keys, currentRating() ?? ratingStartingPoint(), lastGame, seconds, recent, now, limit);
+  if (keys.includes('38') && !recommended.includes('38')) {
+    recommended.splice(limit - 1, 1, '38');
+  }
   return recommended;
 }
 function homeBotLevel() {
@@ -2399,7 +2423,7 @@ function settingsPicker(id,label,choices,current){return `<div class="settings-f
 function botPicker(id,label,control,selected,allBots=id.startsWith('arena-')){return `<div class="form-field"><span>${label}</span><div class="bot-picker"><select id="${id}" class="bot-picker-value" tabindex="-1" aria-hidden="true">${botOptions(control,selected,allBots)}</select><details class="bot-picker-details"><summary aria-label="${label}"><span class="bot-picker-current"></span><span aria-hidden="true">⌄</span></summary><div class="bot-picker-list" aria-label="${label} options"></div></details></div></div>`}
 function pickerBadges(select,value){return ['game-level','arena-white','arena-black'].includes(select.id)?botBadges(value):''}
 const pickerSnapshots=new WeakMap();
-function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent || (!select.options.length && ['game-level','arena-white','arena-black'].includes(select.id) && botListMode === 'new' ? 'No new bots in the last 48 hours' : '')));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-board'){const swatch=document.createElement('span');swatch.className='settings-board-swatch';swatch.dataset.boardTheme=option.value;swatch.setAttribute('aria-hidden','true');swatch.innerHTML='<i></i><i></i><i></i><i></i>';button.append(swatch)}if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
+function updateBotPicker(select){const picker=select?.closest('.bot-picker');if(!picker)return;const label=picker.querySelector('.bot-picker-current'),list=picker.querySelector('.bot-picker-list'),selected=select.selectedOptions[0],otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null,other=otherId?document.getElementById(otherId):null;const signature=JSON.stringify([select.value,other?.value,[...select.options].map(option=>[option.value,option.textContent,option.selected,pickerBadges(select,option.value)])]);if(pickerSnapshots.get(select)===signature&&list.isConnected)return;pickerSnapshots.set(select,signature);label.replaceChildren(document.createTextNode(selected?.textContent || (!select.options.length && ['game-level','arena-white','arena-black'].includes(select.id) && botListMode === 'new' ? 'No released bots for this clock' : '')));if(selected)label.insertAdjacentHTML('beforeend',pickerBadges(select,selected.value));list.replaceChildren();for(const option of select.options){const otherId=select.id==='arena-white'?'arena-black':select.id==='arena-black'?'arena-white':null;const opponent=otherId?document.getElementById(otherId):null;if(opponent&&option.value===opponent.value)continue;const button=document.createElement('button');button.type='button';button.className='bot-picker-option';if(select.id==='settings-board'){const swatch=document.createElement('span');swatch.className='settings-board-swatch';swatch.dataset.boardTheme=option.value;swatch.setAttribute('aria-hidden','true');swatch.innerHTML='<i></i><i></i><i></i><i></i>';button.append(swatch)}if(select.id==='settings-pieces'){const icon=document.createElement('img');icon.className='settings-piece-icon';icon.alt='';icon.src='pieces/'+(option.value==='classic'?'':option.value+'/')+'wN.'+(option.value==='castle'?'png':'svg')+'?v=20261114-25';button.append(icon)}button.append(document.createTextNode(option.textContent));button.insertAdjacentHTML('beforeend',pickerBadges(select,option.value));button.setAttribute('aria-pressed',String(option.selected));button.onclick=()=>{const details=picker.querySelector('details'),summary=picker.querySelector('summary');details.open=false;select.value=option.value;updateBotPicker(select);summary.focus({preventScroll:true});select.dispatchEvent(new Event('change',{bubbles:true}));if(otherId&&opponent?.isConnected)updateBotPicker(opponent)};list.append(button)}}
 function fitWorkspacePicker(details){
   const list=details.querySelector('.bot-picker-list'), box=$('#content');
   if(!list||!box||!box.contains(details)||getComputedStyle(list).position!=='absolute')return;
@@ -2563,7 +2587,7 @@ function arrangeGameSetup() {
     fields.prepend(bot);
   }
 }
-function bindArena(){arrangeGameSetup();bindBotPickers();const botSelect=$('#game-level');if(botSelect)botSelect.onchange=()=>updateGameSetupPreview(botSelect.value);syncQuickTimes();$$("[data-quick-time]").forEach(button=>button.onclick=()=>{const select=$("#time-control");select.value=button.dataset.quickTime;updateBotPicker(select);select.dispatchEvent(new Event("change"))});if($('#game-settings'))$('#game-settings').onclick=openGameSettings;if($('#piece-theme'))$('#piece-theme').onchange=e=>selectPieceTheme(e.target.value);if($('#board-theme'))$('#board-theme').onchange=e=>selectBoardTheme(e.target.value);customClockInputs('arena').forEach(input=>{if(input)input.oninput=()=>refreshArenaBotChoices(setupControl('arena-control','arena'));});customClockInputs('game').forEach(input=>{if(input)input.oninput=()=>{refreshBotSelect($('#game-level'),setupControl('time-control','game'));syncQuickTimes();};});if($('#start-arena'))$('#start-arena').onclick=startArena;if($('#arena-control'))$('#arena-control').onchange=()=>{$('#arena-custom-field').hidden=$('#arena-control').value!=='custom';refreshArenaBotChoices(setupControl('arena-control','arena'))};if($('#time-control'))$('#time-control').onchange=()=>{$('#game-custom-field').hidden=$('#time-control').value!=='custom';refreshBotSelect($('#game-level'),setupControl('time-control','game'));syncQuickTimes()};if($('#start-game'))$('#start-game').onclick=()=>startMatch();if($('#arena-exit'))$('#arena-exit').onclick=()=>{stopArena();arenaMatch=null;go('arena')};if($('#arena-new'))$('#arena-new').onclick=()=>{stopArena();arenaMatch=null;go('arena')};if($('#arena-result-new'))$('#arena-result-new').onclick=()=>{stopArena();arenaMatch=null;go('arena')};if($('#arena-pause'))$('#arena-pause').onclick=()=>{const m=arenaMatch;if(!m)return;if(m.paused){m.paused=false;m.runningSince=Date.now();render();requestArenaMove()}else{tickArena();if(m.result)return render();m.paused=true;stopArena();render()}};if(view==='arena-live'&&arenaMatch){const moves=$('.live-moves-scroll');if(moves)moves.scrollTop=moves.scrollHeight}}
+function bindArena(){arrangeGameSetup();bindBotPickers();const botSelect=$('#game-level');if(botSelect)botSelect.onchange=()=>updateGameSetupPreview(botSelect.value);syncQuickTimes();$$("[data-quick-time]").forEach(button=>button.onclick=()=>{const select=$("#time-control");select.value=button.dataset.quickTime;updateBotPicker(select);select.dispatchEvent(new Event("change"))});if($('#game-settings'))$('#game-settings').onclick=openGameSettings;if($('#piece-theme'))$('#piece-theme').onchange=e=>selectPieceTheme(e.target.value);if($('#board-theme'))$('#board-theme').onchange=e=>selectBoardTheme(e.target.value);customClockInputs('arena').forEach(input=>{if(input)input.oninput=()=>refreshArenaBotChoices(setupControl('arena-control','arena'));});customClockInputs('game').forEach(input=>{if(input)input.oninput=()=>{refreshBotSelect($('#game-level'),setupControl('time-control','game'));syncQuickTimes();};});if($('#start-arena'))$('#start-arena').onclick=startArena;if($('#arena-control'))$('#arena-control').onchange=()=>{$('#arena-custom-field').hidden=$('#arena-control').value!=='custom';refreshArenaBotChoices(setupControl('arena-control','arena'))};if($('#time-control'))$('#time-control').onchange=()=>{$('#game-custom-field').hidden=$('#time-control').value!=='custom';refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,botListMode==='recommended'&&document.body.classList.contains('ipad-home-fit'));syncQuickTimes()};if($('#start-game'))$('#start-game').onclick=()=>startMatch();if($('#arena-exit'))$('#arena-exit').onclick=()=>{stopArena();arenaMatch=null;go('arena')};if($('#arena-new'))$('#arena-new').onclick=()=>{stopArena();arenaMatch=null;go('arena')};if($('#arena-result-new'))$('#arena-result-new').onclick=()=>{stopArena();arenaMatch=null;go('arena')};if($('#arena-pause'))$('#arena-pause').onclick=()=>{const m=arenaMatch;if(!m)return;if(m.paused){m.paused=false;m.runningSince=Date.now();render();requestArenaMove()}else{tickArena();if(m.result)return render();m.paused=true;stopArena();render()}};if(view==='arena-live'&&arenaMatch){const moves=$('.live-moves-scroll');if(moves)moves.scrollTop=moves.scrollHeight}}
 function makeMatch(level, control, extra = {}) {
   const time = controlInfo(control);
   return { id: Date.now(), moves: [], level, control, increment: time.increment,
@@ -3623,13 +3647,7 @@ function clearExpiredNewBadges() {
     if (game?.querySelector('option[value="43"]')) refreshBotSelect(game, setupControl('time-control', 'game'));
     if (arena?.querySelector('option[value="43"]')) refreshArenaBotChoices(setupControl('arena-control', 'arena'));
   }
-  if (botListMode !== 'new') return;
-  const game = $('#game-level');
-  const arena = $('#arena-white');
-  const keys = availableBotKeys('10');
-  const needsRefresh = select => select && [...select.options].map(option => option.value).join() !== keys.join();
-  if (needsRefresh(game)) refreshBotSelect(game, setupControl('time-control', 'game'));
-  if (needsRefresh(arena)) refreshArenaBotChoices(setupControl('arena-control', 'arena'));
+
 }
 document.addEventListener('visibilitychange', clearExpiredNewBadges);
 if (januaryTrialActive()) setTimeout(clearExpiredNewBadges, januaryTrialEnds - Date.now());
@@ -4096,8 +4114,14 @@ function openGameSettings(section){
      <label class="settings-toggle"><input type="checkbox" id="settings-power-ups" ${powerUpsEnabled?'checked':''}> <span>Casual power-ups<small>Show power-ups in the Store and in regular bot games.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-premoves" ${premovesEnabled?'checked':''}> <span>Enable premoves<small>Queue multiple moves while the computer is thinking. Each plays only if it is still legal.</small></span></label>
      <label class="settings-toggle"><input type="checkbox" id="settings-quick-play" ${state.homeQuickPlay!==false?'checked':''} aria-labelledby="quick-play-label" aria-describedby="quick-play-help"> <span><span id="quick-play-label">Quick Play</span><small id="quick-play-help">Move on the preview board to start a game in Play Computer or Bot of the Month. On the Board home layout, start a 10-minute game against a bot near your level.</small></span></label>
-     ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
      ${settingsPicker('settings-lesson-start','Start lessons',{watch:'Play the example first',practice:'Skip to practice'},lessonStartMode)}${demonstrationSpeedHTML('settings-demonstration-speed')}
+   `],
+   ['bots', 'Bot List', `
+     ${settingsPicker('settings-bot-list','Bots shown',botListLabels,botListMode)}
+     <p class="fine">Recommended updates to match your rating and the selected clock. New bots shows the latest releases, even after their NEW badge expires.</p>
+     ${[['recommended','Recommended bots'],['new','New bots']].map(([mode,label])=>`
+       <label class="settings-field bot-count-setting" for="settings-bot-count-${mode}"><span>${label}: <output id="settings-bot-count-${mode}-value" for="settings-bot-count-${mode}">${botListSize(mode)}</output></span>
+       <input id="settings-bot-count-${mode}" type="range" min="3" max="7" step="1" value="${botListSize(mode)}"></label>`).join('')}
    `],
    ['ranking', 'Ranking', `
      <fieldset class="settings-field"><legend>Your rating &amp; goal</legend><p class="fine muted">Starting estimate: ${ratingStartingPoint()==null?'not set':fmt(ratingStartingPoint())}. Your playing estimate updates from your games.</p><label class="settings-field" for="settings-rating-goal">The rating you’re working toward<input id="settings-rating-goal" type="number" min="100" max="3500" step="1" value="${state.profile?.goal||1500}"></label><button class="button secondary" id="settings-save-rating" type="button">Save goal</button><small id="settings-rating-status" role="status"></small></fieldset>
@@ -4148,7 +4172,27 @@ function openGameSettings(section){
    openReleaseNotes();
  };
  $('#settings-appearance').onchange=e=>{appearanceMode=['system','light','dark'].includes(e.target.value)?e.target.value:'system';try{localStorage.setItem('chess-appearance',appearanceMode)}catch{}applyAppearance()};
- $('#settings-bot-list').onchange=e=>{botListMode=Object.hasOwn(botListLabels,e.target.value)?e.target.value:'recommended';try{localStorage.setItem('chess-list-mode',botListMode)}catch{};if($('#game-level')&&$('#time-control'))refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,botListMode==='recommended');if($('#arena-white')&&$('#arena-control'))refreshArenaBotChoices(setupControl('arena-control','arena'));toast('Bot list updated.')};
+ const applyBotList = (reset = false) => {
+   if ($('#game-level') && $('#time-control')) refreshBotSelect($('#game-level'),setupControl('time-control','game'),false,reset);
+   if ($('#arena-white') && $('#arena-control')) refreshArenaBotChoices(setupControl('arena-control','arena'));
+ };
+ $('#settings-bot-list').onchange = event => {
+   botListMode = Object.hasOwn(botListLabels,event.target.value) ? event.target.value : 'recommended';
+   try {localStorage.setItem('chess-list-mode',botListMode)} catch {}
+   applyBotList(botListMode === 'recommended');
+ };
+ for (const mode of Object.keys(botListDefaults)) {
+   const input = $('#settings-bot-count-'+mode);
+   input.oninput = () => {
+     setBotListSize(mode,input.value);
+     $('#settings-bot-count-'+mode+'-value').value = botListSize(mode);
+   };
+   input.onchange = () => {
+     input.oninput();
+     try {localStorage.setItem('chess-bot-list-sizes',JSON.stringify(botListSizes))} catch {}
+     if (botListMode === mode) applyBotList();
+   };
+ }
  $('#settings-board').onchange=e=>selectBoardTheme(e.target.value);
  $('#settings-pieces').onchange=e=>selectPieceTheme(e.target.value);
  $('#settings-random-themes').onchange=e=>{randomThemesEnabled=e.target.checked;try{localStorage.setItem('chess-random-themes',randomThemesEnabled?'on':'off')}catch{}if(randomThemesEnabled)dailyRandomTheme();$('#settings-dislike-theme').disabled=!randomThemesEnabled;updateSettingsPreview();render()};

@@ -2916,3 +2916,31 @@ body:is(.layout-ipad,.layout-iphone).reviewing-game :is(#game-prev,#game-next,#r
     padding-inline: 8px;
   }
 }
+
+/* iPad has one clear place to pick a bot and a clock. The top nav already links the rest. */
+body.ipad-home-fit .game-setup .quick-game-panel :is(.quick-times,.setup-more) { display: none; }
+body.ipad-home-fit .game-setup > .quick-game-panel {
+  padding: clamp(14px, 2vw, 22px);
+}
+body.ipad-home-fit .game-setup .quick-game-panel .form-grid { gap: 10px 14px; }
+body.ipad-home-fit .game-setup .form-grid > .form-field > span { font-size: 15px; }
+body.ipad-home-fit .game-setup .bot-picker-details > summary {
+  min-height: 58px;
+  font-size: 17px;
+  padding: 10px 14px;
+}
+body.ipad-home-fit .game-setup .bot-picker-option {
+  min-height: 52px;
+  font-size: 16px;
+  padding: 10px 12px;
+}
+body.ipad-home-fit .game-setup .bot-picker-current {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+body.ipad-home-fit .game-setup #rapid-clock-hint { margin: 8px 0 12px; font-size: 13px; }
+body.ipad-home-fit .game-setup #start-game { min-height: 52px; }
+@media (orientation: landscape) {
+  body.ipad-home-fit .game-setup > .quick-game-panel .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.bot-count-setting output { font-weight: 800; font-variant-numeric: tabular-nums; }

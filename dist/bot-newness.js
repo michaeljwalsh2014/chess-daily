@@ -38,3 +38,11 @@ export function newestBotKeys(now = Date.now()) {
     .sort((a, b) => Date.parse(botReleasedAt.get(b)) - Date.parse(botReleasedAt.get(a)))
     .slice(0, 6);
 }
+
+// The New Bots list is a catalog of releases, not the expiring NEW badge.
+export function launchedBotKeys(now = Date.now()) {
+  return [...botReleasedAt.entries()]
+    .filter(([, released]) => Date.parse(released) <= now)
+    .sort((a, b) => Date.parse(b[1]) - Date.parse(a[1]))
+    .map(([key]) => key);
+}

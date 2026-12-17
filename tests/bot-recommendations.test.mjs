@@ -157,3 +157,16 @@ test('Home Quick Play prefers available new bots near the player until their bad
   assert.equal(quickPlayBotLevel([1, 2, 3, 30], 400, [], null, [], release), 1);
   assert.equal(quickPlayBotLevel([1, 2, 3, 30], 900, [], null, [], release + 48 * 3600000), 3);
 });
+
+test('a sized recommendation list respects clock eligibility and fills from the closest eligible bots', () => {
+  const available = ['1','2','3','4','5','6','7','8','9','10','12'];
+  for (const limit of [3,4,5,6,7]) {
+    const bullet = recommendedBotsForClock(available, 1650, null, 60, [], 0, limit);
+    assert.equal(bullet.length,limit);
+    assert.equal(bullet[0],'6');
+    assert.ok(bullet.includes('8'));
+    assert.ok(!bullet.includes('12'));
+    assert.equal(new Set(bullet).size,limit);
+    assert.equal(recommendedBotsForClock(available.filter(x=>!['6','7'].includes(x)), 1650, null, 600, [], 0, limit)[0],'12');
+  }
+});
