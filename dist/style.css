@@ -2784,3 +2784,6 @@ body.layout-iphone:not(.board-focus) .game-room[data-portrait-moves="true"] > .l
   body.layout-iphone:not(.board-focus) .game-room > .live-board-slot { grid-area: 1 / 1 / 7; }
   body.layout-iphone:not(.board-focus) .game-room > :not(.live-board-slot) { grid-column: 2; }
 }
+
+/* Feedback stays available on Home; never let its floating shortcut cover setup. */
+body:is(.layout-iphone,.ipad-home-fit):has(.game-setup) .site-feedback-button { display: none; }
