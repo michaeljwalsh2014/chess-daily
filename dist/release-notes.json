@@ -1,11 +1,10 @@
 {
   "date": "2026-12-17",
-  "revision": 4,
+  "revision": 5,
   "items": [
-    "Play Computer on iPad has bigger bot and clock selectors, without the duplicate buttons. Santa’s controls sit below his board.",
-    "Settings → Bot List lets you choose how many Recommended or New bots to show.",
-    "Game Review keeps the board big on iPad and iPhone. Tap Show moves to jump to any move.",
-    "Home and Play keep the board in view without the workspace page buttons.",
-    "Finish review offers to keep reviewing when you can still earn review coins."
+    "Blackwater and Checkmate Cove are now in the Coin Store.",
+    "Play Computer on iPad has bigger bot and clock selectors. Santa’s controls sit below his board.",
+    "In Settings → Bot List, choose how many Recommended or New bots to show.",
+    "On iPad and iPhone, Game Review keeps the board big with Show moves. Finish review lets you keep going if review coins are still available."
   ]
 }
