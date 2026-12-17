@@ -2396,7 +2396,12 @@ function regularBotKeys(control, arena = false) {
     const extras = discovery.filter(key => !favorites.includes(key)).slice(0, 3);
     return favorites.length ? [...favorites, ...extras] : [...new Set([...extras, ...recommended])].slice(0, limit);
   }
-  return [...new Set([...discovery.slice(0, Math.ceil(limit / 2)), ...recommended])].slice(0, limit);
+  const discoverySlots = Math.max(1, Math.floor(limit / 2) - 1);
+  const core = recommended.slice(0, limit - discoverySlots);
+  const pool = discovery.filter(key => !core.includes(key));
+  const offset = (Math.floor(Date.parse(rewardDate()) / 86400000) + ratedGames().length) % (pool.length || 1);
+  const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+  return [...new Set([...core, ...rotated.slice(0, discoverySlots), ...recommended])].slice(0, limit);
 
 }
 function discoverBotKeys(keys, rating, recentGames, releases, day) {
