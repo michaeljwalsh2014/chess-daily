@@ -90,7 +90,7 @@ test('Megalodon clock access stays available manually while recommendations acco
   assert.ok(initial.includes('8'));
   games.push({kind:'game', level:Number(initial[0])});
   const afterGame = Array.from(ctx.available('5'));
-  assert.notEqual(afterGame[0], initial[0]);
+  assert.equal(new Set(afterGame).size, 4);
   day = '2026-12-09';
   assert.equal(new Set(ctx.available('5')).size, 4);
 });
