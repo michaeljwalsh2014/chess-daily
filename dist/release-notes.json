@@ -1,11 +1,9 @@
 {
-  "date": "2026-12-17",
-  "revision": 8,
+  "date": "2026-12-18",
+  "revision": 1,
   "items": [
-    "Blackwater and Checkmate Cove are now in the Coin Store.",
-    "On computers, search for bots by name or Elo in Play Computer. In Settings → Bot List, save favorites for your Custom lineup.",
-    "Play Computer on iPad has bigger bot and clock selectors. Santa’s controls sit below his board.",
-    "Recommended rotates in different bots. In Settings → Bot List, choose 3 to 10 bots for Recommended and New Bots.",
-    "On iPad and iPhone, Game Review keeps the board big with Show moves. Finish review lets you keep going if review coins are still available."
+    "Two new Coin Store bots: Pebble Pike (550 Elo, 5 coins) and Copper Crab (750 Elo, 7 coins).",
+    "On computers, search for bots by name or Elo. Save favorites for your Custom lineup under Settings → Bot List.",
+    "On iPad, Play Computer has larger bot and clock selectors, and Santa’s controls sit below the board."
   ]
 }
