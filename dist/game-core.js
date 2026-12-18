@@ -26,6 +26,8 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   44:{name:'Frostbite Fox',depth:3,budget:1100,delay:320,boardTheme:'frostbite-pines'},
   45:{name:'Blackwater',depth:22,budget:2700,delay:250,elo:2650,engineElo:2750,engine:'stockfish',boardTheme:'storm-tide',playStyle:'Looks for strong tactical replies and converts material advantages.'},
   46:{name:'Checkmate Cove',depth:6,budget:1500,delay:290,elo:1100,boardTheme:'ghost-reef',playStyle:'Looks for quiet ways to cover the king’s escape squares and set up a mating attack.'},
+  47:{name:'Pebble Pike',depth:2,budget:450,delay:300,elo:550,boardTheme:'lantern-deep',playStyle:'Moves central pawns early and looks for simple ways to develop.'},
+  48:{name:'Copper Crab',depth:3,budget:550,delay:300,elo:750,boardTheme:'crab-reef',playStyle:'Likes to trade pawns when it spots an even exchange.'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};
