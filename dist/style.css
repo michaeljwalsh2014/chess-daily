@@ -3032,3 +3032,38 @@ body .board-home-side, body .review-move-panel, body .live-moves {
   border-radius: 50%;
   background: var(--green);
 }
+
+[data-bot-board="blackwater-slough"], [data-store-theme="blackwater-slough"] {
+  --bot-light: #a8b4ab;
+  --bot-dark: #202927;
+  --board-finish: repeating-linear-gradient(166deg, #ffffff10 0 1px, transparent 1px 9px);
+}
+
+[data-bot-board="checkmate-cavern"], [data-store-theme="checkmate-cavern"] {
+  --bot-light: #f3c7a6;
+  --bot-dark: #634063;
+  --board-finish: radial-gradient(ellipse at 75% 22%, #ffe1a528, transparent 68%);
+}
+
+[data-bot-board="pebble-shoal"], [data-store-theme="pebble-shoal"] {
+  --bot-light: #d6dfbc;
+  --bot-dark: #64734a;
+  --board-finish: radial-gradient(circle at 24% 27%, #ffffff26 0 1px, transparent 2px), radial-gradient(circle at 73% 69%, #25302120 0 1px, transparent 2px);
+}
+
+[data-bot-board="copper-tidepool"], [data-store-theme="copper-tidepool"] {
+  --bot-light: #f4d49b;
+  --bot-dark: #376860;
+  --board-finish: repeating-linear-gradient(45deg, #e9a76022 0 1px, transparent 1px 10px);
+}
+
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="blackwater-slough"] .square,
+body .store-bot-preview[data-store-theme="blackwater-slough"] .square,
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="checkmate-cavern"] .square,
+body .store-bot-preview[data-store-theme="checkmate-cavern"] .square,
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="pebble-shoal"] .square,
+body .store-bot-preview[data-store-theme="pebble-shoal"] .square,
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="copper-tidepool"] .square,
+body .store-bot-preview[data-store-theme="copper-tidepool"] .square {
+  background-image: var(--board-finish);
+}
