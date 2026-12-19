@@ -1,9 +1,7 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "revision": 1,
   "items": [
-    "Two new Coin Store bots: Pebble Pike (550 Elo, 5 coins) and Copper Crab (750 Elo, 7 coins).",
-    "On computers, search for bots by name or Elo. Save favorites for your Custom lineup under Settings → Bot List.",
-    "On iPad, Play Computer has larger bot and clock selectors, and Santa’s controls sit below the board."
+    "Blackwater, Checkmate Cove, Pebble Pike, and Copper Crab now have their own board designs. Preview each one in the Coin Store."
   ]
 }
