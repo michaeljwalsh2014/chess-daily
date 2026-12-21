@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Comet Squid knight </title>
+<style>.accent{fill:none;stroke:#b84562;stroke-width:3.3}.ink{fill:#47255c;stroke:none}</style>
+<g fill="#fff0d5" stroke="#47255c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M31 72c2-13 10-20 18-29l-12 5-12-9 16-13 5-12 9 9c22 3 27 19 21 49Z"/>
+<path class="accent" d="M28 70c14-9 25-8 37-4m-26 5c9-4 20-4 30-1"/><path class="ink" d="m77 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
+</g>
+</svg>

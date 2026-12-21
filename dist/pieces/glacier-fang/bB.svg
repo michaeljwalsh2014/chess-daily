@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Glacier Fang bishop </title>
+<style>.accent{fill:none;stroke:#72e1d6;stroke-width:3.3}.ink{fill:#dcf9ff;stroke:none}</style>
+<g fill="#17384e" stroke="#dcf9ff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 16c-5 8-20 18-20 33 0 10 6 15 13 17l-5 7h24l-5-7c7-2 13-7 13-17 0-15-15-25-20-33Z"/><path class="accent" d="m53 33-9 16"/>
+<path class="accent" d="m34 69 7-8 7 5 9-10 9 13M44 77l6 5 6-5"/>
+<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
+</g>
+</svg>

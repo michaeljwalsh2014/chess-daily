@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Glacier Fang rook </title>
+<style>.accent{fill:none;stroke:#72e1d6;stroke-width:3.3}.ink{fill:#dcf9ff;stroke:none}</style>
+<g fill="#17384e" stroke="#dcf9ff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M27 24h12v10h6V24h10v10h6V24h12v22l-9 7 4 20H32l4-20-9-7Z"/><path class="accent" d="M36 49h28"/>
+<path class="accent" d="m34 69 7-8 7 5 9-10 9 13M44 77l6 5 6-5"/>
+<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
+</g>
+</svg>

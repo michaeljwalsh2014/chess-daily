@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Glacier Fang queen </title>
+<style>.accent{fill:none;stroke:#72e1d6;stroke-width:3.3}.ink{fill:#dcf9ff;stroke:none}</style>
+<g fill="#17384e" stroke="#dcf9ff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="m24 34 8-10 8 19 10-25 10 25 8-19 8 10-9 39H33Z"/><path class="accent" d="m50 25-4 18 4 13 4-13Z"/><path class="accent" d="M37 57h26"/>
+<path class="accent" d="m34 69 7-8 7 5 9-10 9 13M44 77l6 5 6-5"/>
+<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
+</g>
+</svg>

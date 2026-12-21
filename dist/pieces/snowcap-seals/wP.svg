@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Snowcap Seal pawn </title>
+<style>.accent{fill:none;stroke:#3080a5;stroke-width:3.3}.ink{fill:#234b67;stroke:none}</style>
+<g fill="#f5fbff" stroke="#234b67" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M27 68c-1-11 8-20 16-21 2-11 8-17 17-17 9 0 15 7 15 14 0 7-4 11-9 13l-3 13H34Z"/><path class="accent" d="m43 61-8 8m30-23 6 1"/><circle class="ink" cx="62" cy="40" r="2.7"/>
+
+<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
+</g>
+</svg>

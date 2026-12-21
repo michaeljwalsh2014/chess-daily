@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>Comet Squid pawn </title>
+<style>.accent{fill:none;stroke:#b84562;stroke-width:3.3}.ink{fill:#47255c;stroke:none}</style>
+<g fill="#fff0d5" stroke="#47255c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M31 71c11-8 11-13 9-20-6-7 1-21 10-25 9 4 16 18 10 25-2 7-2 12 9 20Z"/><circle class="ink" cx="47" cy="43" r="2"/><circle class="ink" cx="54" cy="43" r="2"/>
+<path class="accent" d="m49 52 9 3-9 3-7 8m6-11-9 4"/>
+<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
+</g>
+</svg>
