@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
-<title>Snowcap Seal king </title>
-<style>.accent{fill:none;stroke:#3080a5;stroke-width:3.3}.ink{fill:#234b67;stroke:none}</style>
-<g fill="#f5fbff" stroke="#234b67" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M50 38c-7-14-26-10-26 4 0 12 9 19 12 30h28c3-11 12-18 12-30 0-14-19-18-26-4Z"/><path class="accent" d="M50 34V13m-9 8h18M38 60h24"/><path class="accent" d="m40 56 10-11 10 11"/>
-
-<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="g" x2="35%" y2="100%"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#c2e5f5"/></linearGradient></defs><path d="M46 31V19H38V11H46V4H54V11H62V19H54V31Z" fill="#1289a8" stroke="#102942" stroke-width="3"/><path d="M31 74C29 56 9 44 19 32Q31 19 50 36Q69 19 81 32C91 44 71 56 69 74Z" fill="url(#g)" stroke="#102942" stroke-width="3"/><path d="M50 43V63M41 48L59 58M41 58L59 48" fill="none" stroke="#1289a8" stroke-width="3.5"/><path d="M29 66Q50 70 71 66L73 74H27Z" fill="#1289a8" stroke="#102942" stroke-width="3"/><path d="M24 75Q50 78 76 75L84 85Q88 92 80 92H20Q12 92 16 85Z" fill="url(#g)" stroke="#102942" stroke-width="3"/><path d="M21 85H79" fill="none" stroke="#1289a8" stroke-width="3"/></svg>

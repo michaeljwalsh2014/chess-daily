@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
-<title>Snowcap Seal pawn </title>
-<style>.accent{fill:none;stroke:#3080a5;stroke-width:3.3}.ink{fill:#234b67;stroke:none}</style>
-<g fill="#f5fbff" stroke="#234b67" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M27 68c-1-11 8-20 16-21 2-11 8-17 17-17 9 0 15 7 15 14 0 7-4 11-9 13l-3 13H34Z"/><path class="accent" d="m43 61-8 8m30-23 6 1"/><circle class="ink" cx="62" cy="40" r="2.7"/>
-
-<path d="M32 72h36l6 9v6H26v-6Z"/><path class="accent" d="M33 82h34"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="g" x2="35%" y2="100%"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#c2e5f5"/></linearGradient></defs><g transform="translate(7 12) scale(.86)"><path d="M23 74Q19 66 25 53C13 25 36 18 50 18S87 25 75 53Q81 65 77 74Q50 85 23 74Z" fill="url(#g)" stroke="#102942" stroke-width="3"/><path d="M34 75Q50 48 66 75" fill="#fff" stroke="none" stroke-width="3"/><path d="M35 49C35 36 65 36 65 49S35 62 35 49" fill="#fff" stroke="none" stroke-width="3"/><circle cx="35" cy="41" r="5" fill="#102942"/><circle cx="34" cy="39.5" r="1.7" fill="white"/><ellipse cx="35" cy="49" rx="4" ry="2" fill="#ff999c"/><circle cx="65" cy="41" r="5" fill="#102942"/><circle cx="64" cy="39.5" r="1.7" fill="white"/><ellipse cx="65" cy="49" rx="4" ry="2" fill="#ff999c"/><path d="M45 44Q50 41 55 44Q50 53 45 44" fill="#102942" stroke="#102942" stroke-width="1"/><path d="M50 48Q47 54 43 50M50 48Q53 54 57 50M39 51L18 48M39 54L20 57M61 51L82 48M61 54L80 57" fill="none" stroke="#102942" stroke-width="1.7"/><path d="M25 60Q10 79 22 79Q34 77 36 68M75 60Q90 79 78 79Q66 77 64 68" fill="url(#g)" stroke="#102942" stroke-width="3"/></g><path d="M24 75Q50 78 76 75L84 85Q88 92 80 92H20Q12 92 16 85Z" fill="url(#g)" stroke="#102942" stroke-width="3"/><path d="M21 85H79" fill="none" stroke="#1289a8" stroke-width="3"/></svg>
