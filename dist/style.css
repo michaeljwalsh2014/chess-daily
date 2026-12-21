@@ -3069,9 +3069,14 @@ body .store-bot-preview[data-store-theme="copper-tidepool"] .square {
 }
 
 [data-bot-board="snowcap-shore"], [data-store-theme="snowcap-shore"] {
-  --bot-light: #f1ede2;
-  --bot-dark: #767c90;
-  --board-finish: radial-gradient(circle at 24% 30%, #ffffff2e 0 1px, transparent 2px);
+  --bot-light: #edf5fb;
+  --bot-dark: #748baa;
+  --board-finish:
+    radial-gradient(circle at 17% 23%, #ffffffa8 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 36%, #ffffff77 0 1px, transparent 2px),
+    radial-gradient(circle at 46% 77%, #ffffff78 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 83% 85%, #ffffff69 0 1px, transparent 2px),
+    radial-gradient(ellipse at 10% 100%, #e6f8ff55, transparent 66%);
 }
 body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="snowcap-shore"] .square,
 body .store-bot-preview[data-store-theme="snowcap-shore"] .square {
