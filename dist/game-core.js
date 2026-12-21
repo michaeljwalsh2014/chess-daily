@@ -28,6 +28,9 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   46:{name:'Checkmate Cove',depth:6,budget:1500,delay:290,elo:1100,boardTheme:'checkmate-cavern',pieceTheme:'ghost-reef',boardName:'Checkmate Cavern',playStyle:'Looks for quiet ways to cover the king’s escape squares and set up a mating attack.'},
   47:{name:'Pebble Pike',depth:2,budget:450,delay:300,elo:550,boardTheme:'pebble-shoal',pieceTheme:'lantern-deep',boardName:'Pebble Shoal',playStyle:'Moves central pawns early and looks for simple ways to develop.'},
   48:{name:'Copper Crab',depth:3,budget:550,delay:300,elo:750,boardTheme:'copper-tidepool',pieceTheme:'crab-reef',boardName:'Copper Tidepool',playStyle:'Likes to trade pawns when it spots an even exchange.'},
+  49:{name:'Snowcap Seal',depth:3,budget:520,delay:300,elo:650,boardTheme:'snowcap-shore',pieceTheme:'glass',boardName:'Snowcap Shore',playStyle:'Looks to castle early and keep its king tucked away.'},
+  50:{name:'Comet Squid',depth:5,budget:1050,delay:280,elo:1250,boardTheme:'comet-drift',pieceTheme:'ink-cloud',boardName:'Comet Drift',playStyle:'Looks for safe checks and tactical captures.'},
+  51:{name:'Glacier Fang',depth:7,budget:1700,delay:240,elo:1750,boardTheme:'glacier-ridge',pieceTheme:'riptide',boardName:'Glacier Ridge',playStyle:'Looks to advance its pawns in the endgame.'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};

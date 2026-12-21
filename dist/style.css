@@ -3067,3 +3067,33 @@ body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="copp
 body .store-bot-preview[data-store-theme="copper-tidepool"] .square {
   background-image: var(--board-finish);
 }
+
+[data-bot-board="snowcap-shore"], [data-store-theme="snowcap-shore"] {
+  --bot-light: #f1ede2;
+  --bot-dark: #767c90;
+  --board-finish: radial-gradient(circle at 24% 30%, #ffffff2e 0 1px, transparent 2px);
+}
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="snowcap-shore"] .square,
+body .store-bot-preview[data-store-theme="snowcap-shore"] .square {
+  background-image: var(--board-finish);
+}
+
+[data-bot-board="comet-drift"], [data-store-theme="comet-drift"] {
+  --bot-light: #eac29a;
+  --bot-dark: #44375d;
+  --board-finish: repeating-linear-gradient(155deg,#f8c47a20 0 1px,transparent 1px 13px);
+}
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="comet-drift"] .square,
+body .store-bot-preview[data-store-theme="comet-drift"] .square {
+  background-image: var(--board-finish);
+}
+
+[data-bot-board="glacier-ridge"], [data-store-theme="glacier-ridge"] {
+  --bot-light: #d8eff3;
+  --bot-dark: #2c5277;
+  --board-finish: repeating-linear-gradient(65deg,#e4f8ff18 0 1px,transparent 1px 8px);
+}
+body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="glacier-ridge"] .square,
+body .store-bot-preview[data-store-theme="glacier-ridge"] .square {
+  background-image: var(--board-finish);
+}

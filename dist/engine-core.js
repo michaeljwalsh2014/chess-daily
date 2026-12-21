@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261218-budget-bots';
+import { LEVELS } from './game-core.js?v=20261221-solstice-bots';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -328,7 +328,7 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
   }
-  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40, 41, 42, 47, 48].includes(level) && chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
+  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40, 41, 42, 47, 48, 49, 50, 51].includes(level) && chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
     const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
     const likesMove = {
       25: root => root.san.includes('x') || /^R[a-h]/.test(root.san),
@@ -346,6 +346,9 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       42: root => /^R/.test(root.san),
       47: root => historyMoves.length < 12 && /^[de][45]$/.test(root.san),
       48: root => /^[a-h]x/.test(root.san),
+      49: root => /^O-O/.test(root.san),
+      50: root => /[x+]/.test(root.san),
+      51: root => /^[a-h][2-7]$/.test(root.san) && chess.board().flat().filter(Boolean).length <= 12,
     }[level];
     const preferred = close.find(likesMove);
     if (preferred) selected = preferred;
