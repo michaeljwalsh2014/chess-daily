@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { SANTA_LEVEL } from './monthly-bot.js';
-import { LEVELS } from './game-core.js?v=20261221-solstice-bots';
+import { LEVELS } from './game-core.js?v=20261224-noel';
 
 const pieceValue = { p: 100, n: 325, b: 335, r: 500, q: 950, k: 0 };
 const mateScore = 100000;
@@ -328,8 +328,12 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       selected = openingChoices[Math.floor(seededFraction(seed, fen) * openingChoices.length)];
     }
   }
-  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40, 41, 42, 47, 48, 49, 50, 51].includes(level) && chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
-    const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= 24);
+  if ([25, 26, 27, 28, 29, 31, 32, 34, 35, 39, 40, 41, 42, 47, 48, 49, 50, 51, 52, 53, 54].includes(level) && chosen == null && completedDepth > 0 && Math.abs(best.score) < mateScore - 64) {
+    if (level === 52 && seededFraction(seed, fen) < .24) {
+      const choices = candidateRoots.filter(r => best.score-r.score <= 350).slice(0,8);
+      selected = choices.at(-1) || selected;
+    }
+    const close = candidateRoots.filter(root => candidateRoots[0].score - root.score <= (level === 53 ? 105 : 24));
     const likesMove = {
       25: root => root.san.includes('x') || /^R[a-h]/.test(root.san),
       26: root => /^[abgh]/.test(root.move.to),
@@ -348,6 +352,9 @@ export function chooseMove(fen, level = 2, chosen = null, budgetOverride = null,
       48: root => /^[a-h]x/.test(root.san),
       49: root => /^O-O/.test(root.san),
       50: root => /[x+]/.test(root.san),
+      52: root => /^O-O/.test(root.san),
+      53: root => historyMoves.length < 10 ? /^[cf]4$|^[cf]5$/.test(root.san) : /[x+]/.test(root.san),
+      54: root => /[+#]/.test(root.san),
       51: root => /^[a-h][2-7]$/.test(root.san) && chess.board().flat().filter(Boolean).length <= 12,
     }[level];
     const preferred = close.find(likesMove);

@@ -1,6 +1,6 @@
 import { DAY_LENGTH, localDate, streakDate, streakDates, STREAK_REWARD_INTERVAL } from './core.js?v=20261205-streak-milestones';
-import { lineup } from './daily-lineup.js?v=20261214-new-store-bots';
-import { recommendationRatings } from './bot-recommendations.js?v=20261214-skipper-current-ratings';
+import { lineup } from './daily-lineup.js?v=20261224-noel';
+import { recommendationRatings } from './bot-recommendations.js?v=20261224-noel';
 
 export const FREE_REVIEW_LIMIT = 2;
 export const CHECKLIST_REWARD = 5;

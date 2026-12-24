@@ -2,11 +2,11 @@ import {loadMembershipInvite} from './membership-invite.js?v=20261207-shareable-
 import {openProWelcome} from './pro-welcome.js';
 import {santaCelebrationHTML,SANTA_CELEBRATION_MS} from './santa-celebration.js';
 import {monthlyBot,MONTHLY_GAME,SANTA_LEVEL,SANTA_RATINGS,SANTA_GIFT_DATE,SANTA_GIFT_COINS,santaGiftClaimed,awardSantaGift} from './monthly-bot.js?v=20261209-santa-ratings';
-import {BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261221-solstice-bots';
-import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261217-bot-lists';
-import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261221-solstice-bots';
+import {christmasActive,halfPriceBots,BOT_OFFER_EXPIRATIONS,lineup,rewardDate} from './daily-lineup.js?v=20261224-noel';
+import {CHECKLIST_REWARD, checklistRewardEarned, awardChecklist, FREE_BOTS,FREE_BOARDS,FREE_PIECES,FREE_REVIEW_LIMIT,newWallet,balance,reviewCount,reviewedForCoins,reviewQualifies,awardReview,startChallenge,awardChallenge,assignedChallengeBot,challengeBotFits,challengeNormalBot,rematchOpponent,wonChallenge,challengeCoinsEarned,triedChallenge,availableChallengeRound,boughtRematch,buyRematch,CHALLENGE_REWARDS,REMATCH_COST,REMATCH_REWARD,STREAK_REWARD,awardStreakMilestones,STREAK_REDEEM_PRICE,STREAK_REDEEM_LIMIT,streakRedeemCount,buyStreakRedeem,redeemedStreakDays,pendingStreakRedeems,applyStreakRedeems,buyBot,STORE_UNLOCKS,ownsUnlock,buyUnlock,dynamiteCount,dynamitePrice,buyDynamite,spendDynamite,awardMysteryBotWin,TOURNAMENT_ENTRY_COST,TOURNAMENT_ROUNDS,tournamentLineup,tournamentStatus,enterTournamentRun,settleTournamentRound} from './coins.js?v=20261224-noel';
+import {recommendedBotsForClock, recommendationClockGroup, recommendationRatings, challengeBotForRating, dailyChallengeLineup, quickPlayBotLevel} from './bot-recommendations.js?v=20261224-noel';
 import {CUSTOM_CLOCK_MIN_SECONDS,CUSTOM_CLOCK_MAX_MINUTES,CUSTOM_CLOCK_MAX_INCREMENT,customClockKey,customClockInfo} from './custom-clock.js?v=20261206';
-import {botNewBadgeUntil,launchedBotKeys} from './bot-newness.js?v=20261221-solstice-bots';
+import {botNewBadgeUntil,launchedBotKeys} from './bot-newness.js?v=20261224-noel';
 import {todayGoals, recoverDailyGoals, awardGoal, undoGoal, countPuzzle, restorePuzzleSolves, rapidGameWon, rapidClockHint, celebrateGoal, celebrateVictory} from './daily-goals.js?v=20261212-rapid-clock-hint';
 import {forcedMateLine} from './puzzle-mate.js';
 import {learnGame,learnMoveChoice,positionKey as learningPositionKey} from './megalodon-learning.js?v=20261116-background-learning';
@@ -24,7 +24,7 @@ let demonstrationSpeed=1;try{const speed=Number(localStorage.getItem('chess-demo
 import {ENDGAME_DEMOS} from './endgame-demos.js?v=20261122-endgame-plans';
 import {moveGrade,evaluation,whiteScore,moveInsight,gamePerformance,reviewDisplayElo} from './review-core.js?v=20261217-strong-review';
 import {Chess,DEFAULT_POSITION} from './vendor/chess.js';
-import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261221-solstice-pieces';
+import {LEVELS,CONTROLS,ENDGAMES,PRACTICAL_ENDGAMES,botTiming,resultMessage,executePremove,pendingPremoves,clearPremoves,queuePremove,premoveBoard,gameFrom,dynamitePosition,settleClock,commitMove,gameSummary,moveNotes} from './game-core.js?v=20261224-noel';
 import {canSaveForLater,isTemporaryPause,savedGameSnapshot,resumeSavedGameSnapshot} from './save-game.js';
 import {SKILLS,LESSONS,clamp,startingTarget,newCoach,adapt,recommendSkill,pickPuzzle,positionKey,lessonFor,weekKey,localDate,practiceDates,dailyStreak,streakHistory,nextStreakRewardDate,normalize,validBackup} from './core.js?v=20261213-save-later';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -804,7 +804,7 @@ function updatePuzzleReviewEngine() {
       if (view === 'review') updatePuzzleReviewEngine();
     };
     try {
-      puzzleReviewWorker = new Worker('opponent.js?v=20261221-solstice-bots', {type:'module'});
+      puzzleReviewWorker = new Worker('opponent.js?v=20261224-noel', {type:'module'});
       puzzleReviewWorker.onmessage = ({data}) => { if (data.id === id && !data.streaming) receive(data); };
       puzzleReviewWorker.onerror = () => receive(null);
       puzzleReviewWorker.postMessage({id, fen, review:true, level:7, budget:450});
@@ -1543,7 +1543,7 @@ function storePage() {
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
   const pro = hasPlan();
-  const tabs = Object.entries(storeTabs).filter(([key]) => key !== 'bots' || !pro);
+  const tabs = Object.entries(storeTabs).filter(([key]) => key !== 'bots' || !pro || christmasActive(date));
   const tab = tabs.some(([key]) => key === storeTab) ? storeTab : 'boards';
   const available = Object.entries(STORE_UNLOCKS)
     .filter(([id, offer]) => !offer.bot && (pro || !offer.proOnly) && !(pro && offer.entitlement) && (offer.extra || !ownsUnlock(wallet,id)));
@@ -1554,15 +1554,18 @@ function storePage() {
     pro || (!wallet.owned.includes(level) && !FREE_BOTS.includes(level)));
   const botsByTier = Object.fromEntries(storeBotTiers.map(tier => [tier.id, []]));
   for (const offer of botOffers) botsByTier[storeTierForBot(offer[0])].push(offer);
-  const botTier = storeBotTier ?? storeBotTiers.find(tier => botsByTier[tier.id].length)?.id ?? 'easy';
+  const holiday = christmasActive(date);
+  const holidayOffers = botOffers.filter(([id])=>[52,53,54,...halfPriceBots].includes(id)).sort(([a],[b])=>Number(halfPriceBots.includes(a))-Number(halfPriceBots.includes(b)));
+  const botTier = (storeBotTier==='holiday' && !holiday ? null : storeBotTier) ?? (holiday && holidayOffers.length ? 'holiday' : null) ?? storeBotTiers.find(tier => botsByTier[tier.id].length)?.id ?? 'easy';
   const mysteryBotIncluded = pro || ownsUnlock(wallet, 'mystery_elo');
   const mysteryOffer = [38, STORE_UNLOCKS.mystery_elo.price];
   const recommendationTab = botTier === 'recommended';
   const playerRating = tab==='bots' && recommendationTab ? currentRating() : null;
-  const visibleBotOffers = tab!=='bots' ? [] : recommendationTab
+  const visibleBotOffers = tab!=='bots' ? [] : botTier==='holiday' ? holidayOffers : recommendationTab
     ? recommendedStoreOffers(botOffers, playerRating)
     : [...botsByTier[botTier], mysteryOffer];
-  return `<div class="simple-home"><h1>Store</h1><p>${fmt(coins)} coins available.</p>
+  return `<div class="simple-home"><h1>Store</h1>
+    ${holiday ? `<button type="button" class="xmas-sale" data-store-bot-tier="holiday"><strong>❄ ${pro ? "Christmas bots included with Pro" : "50% OFF select bots"} ❄</strong><span>Christmas specials · Limited time only through Dec 31 (Central)</span><b>${pro ? "Play the Christmas bots" : "See all deals &amp; 3 Christmas bots"} →</b></button>` : ''}<p>${fmt(coins)} coins available.</p>
     <div class="store-tabs" role="group" aria-label="Store sections">
       ${tabs.map(([key,label])=>
         `<button class="button secondary" data-store-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}
@@ -1582,6 +1585,7 @@ function storePage() {
       `<h2 class="section-space">${label}</h2>${grid(available.filter(([,offer])=>offer.extra===kind))}`).join('') : ''}
     ` : ''}
     ${tab==='bots' ? `<div class="store-tabs store-bot-tiers" role="group" aria-label="Bot difficulty">
+      ${holiday ? `<button type="button" class="button secondary" data-store-bot-tier="holiday" aria-pressed="${botTier==='holiday'}">Christmas specials</button>` : ''}
       <button type="button" class="button secondary" data-store-bot-tier="recommended" aria-pressed="${recommendationTab}">Recommended</button>
       ${storeBotTiers.map(tier => `<button type="button" class="button secondary" data-store-bot-tier="${tier.id}" aria-pressed="${tier.id===botTier}">${tier.label} (${botsByTier[tier.id].length + 1})</button>`).join('')}
     </div>` : ''}
@@ -1590,6 +1594,7 @@ function storePage() {
       : visibleBotOffers.length
         ? `Based on your ${fmt(playerRating)} Elo. New bots near your level appear first.`
         : 'No available offers are close to your Elo right now. Browse the difficulty tabs for more bots.'}</p>` : ''}
+    ${tab==='bots' && botTier==='holiday' && !holidayOffers.length ? '<p>You already own all the Christmas specials.</p>' : ''}
     ${visibleBotOffers.map(([level, price]) => {
       const cutoff = BOT_OFFER_EXPIRATIONS[level];
       const daysLeft = cutoff ? (Date.parse(cutoff) - Date.parse(date)) / 86400000 : 0;
@@ -1598,7 +1603,7 @@ function storePage() {
       const canPlay = pro || (mystery && mysteryBotIncluded);
       const priceLabel = pro ? 'Included with Pro' : canPlay ? 'Unlocked' : price+' coins';
       const purchaseAttributes = mystery ? 'data-buy-unlock="mystery_elo"' : `data-buy-bot="${level}" data-offer-date="${date}"`;
-      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${priceLabel}${!mystery && recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
+      return `<section class="panel section-space row wrap">${preview}<div><h2>${LEVELS[level].name} ${newBadge(level)}</h2><p>${holiday && halfPriceBots.includes(level) && !canPlay ? `<strong>50% OFF</strong> <s>${price*2} coins</s> → ` : ''}${priceLabel}${!mystery && recommendationRatings[level] ? ` · ${recommendationRatings[level]} Elo` : ''}</p>
         ${LEVELS[level].boardName ? `<p class="fine">${LEVELS[level].boardName} board${LEVELS[level].pieceTheme ? ' and themed pieces appear' : ' appears'} during matches against this bot.</p>` : ''}
         ${mystery ? `<p class="fine">${esc(STORE_UNLOCKS.mystery_elo.description)}</p>` : ''}
         ${LEVELS[level].playStyle ? `<p class="fine">${LEVELS[level].playStyle}</p>` : ''}
@@ -1872,9 +1877,10 @@ $$('[data-store-tab]').forEach(button=>button.onclick=()=>{
   $(`[data-store-tab="${storeTab}"]`)?.focus();
 });
 $$('[data-store-bot-tier]').forEach(button => button.onclick = () => {
+  storeTab = 'bots';
   storeBotTier = button.dataset.storeBotTier;
   render();
-  $(`[data-store-bot-tier="${storeBotTier}"]`)?.focus();
+  $(`.secondary[data-store-bot-tier="${storeBotTier}"]`)?.focus();
 });
 $$('[data-trophy-action]').forEach(b=>b.onclick=()=>startTrophyAction(b.dataset.trophyAction));
 $$('[data-pack-buy]').forEach(b=>b.onclick=()=>buyChallengePack(b.dataset.packBuy));
@@ -2234,7 +2240,7 @@ function runRatingAnalysis() {
   ratingAnalysisBusy = true;
   ratingAnalysisStatus = '';
   try {
-    ratingAnalysisWorker ||= new Worker('opponent.js?v=20261221-solstice-bots',{type:'module'});
+    ratingAnalysisWorker ||= new Worker('opponent.js?v=20261224-noel',{type:'module'});
   } catch {
     ratingAnalysisBusy = false;
     ratingAnalysisStatus = 'Game analysis could not start. Reload this page to try again.';
@@ -2322,7 +2328,7 @@ const botKeysByMode = {
   advanced: ['3','24','20','34','10','25','31','28','21','4','17','18','26','39','40','41','42','38'],
   master: ['35','4','17','26','29','18','22','32','19','5','15','16','36','37','11','38'],
 };
-const allBotKeys = ['9','1','2','33','27','30','3','24','20','34','10','25','31','28','21','35','4','17','26','18','22','32','19','29','5','12','15','16','36','37','11','6','7','39','40','41','42','38','45','46','47','48','49','50','51'];
+const allBotKeys = ['9','1','2','33','27','30','3','24','20','34','10','25','31','28','21','35','4','17','26','18','22','32','19','29','5','12','15','16','36','37','11','6','7','39','40','41','42','38','45','46','47','48','49','50','51','52','53','54'];
 function megalodonClockAllowed(level, control, wallet = readWallet()) {
   return ![12, 13, 14].includes(Number(level)) || String(control) === '10' ||
     hasPlan('premium_bots') || ownsUnlock(wallet, 'megalodon_clocks');
@@ -2700,7 +2706,7 @@ function stopArena(){arenaToken++;arenaWorker?.terminate();arenaWorker=null;clea
 function startArena(){if(!hasPlan('bot_arena'))return go('arena');const control=selectedControl('arena-control','arena');if(!control)return;if([$('#arena-white').value,$('#arena-black').value].some(level=>!megalodonClockAllowed(level,control)))return toast('Megalodon is available for 10-minute games.');if(!hyperAllowed(control)&&[$('#arena-white').value,$('#arena-black').value].some(level=>['6','7'].includes(level)))return toast('Hyper Bullet bots are available for games of one minute or less.');const t=controlInfo(control);if($('#arena-white').value===$('#arena-black').value){toast('Choose two different bots for Bot Arena.');return}const whiteLevel=Number($('#arena-white').value),blackLevel=Number($('#arena-black').value),autoStates={};for(const [side,level] of [['w',whiteLevel],['b',blackLevel]])if(level===38){autoStates[side]=autoStartingState(currentRating(),state.games||[]);autoStates[side].fixed=true}arenaMatch={whiteLevel,blackLevel,autoStates,control,increment:t.increment,clock:t.seconds?{w:t.seconds,b:t.seconds}:null,seed:Math.floor(Math.random()*0x100000000),moves:[],turn:'w',runningSince:Date.now(),paused:false,result:null,winner:null};view='arena-live';render();requestArenaMove()}
 function learnArenaGame(m){if(m.learned||!m.result||!['finished','timeout'].includes(m.result))return;m.learned=true;const result=m.winner==null?'draw':m.winner==='w'?'win':'loss';state.megalodonLearning=learnGame(state.megalodonLearning,{moves:m.moves,result,side:'both'});save()}
 function tickArena(now=Date.now()){const m=arenaMatch;if(!m||!m.clock||m.paused||m.result)return false;const side=m.turn;m.clock[side]=Math.max(0,m.clock[side]-(now-m.runningSince)/1000);m.runningSince=now;if(m.clock[side]===0){m.result='timeout';m.winner=side==='w'?'b':'w';learnArenaGame(m);stopArena();return true}return false}
-function requestArenaMove(){const m=arenaMatch;if(!m||m.paused||m.result||arenaWorker)return;const c=arenaPosition(),side=c.turn(),level=side==='w'?m.whiteLevel:m.blackLevel,remaining=m.clock?m.clock[side]:Infinity,config=LEVELS[level],timing=botTiming(Number(level),m.clock?{b:remaining}:null,m.increment,m.moves.length),budget=timing.budget,id=++arenaToken,start=Date.now();arenaWorker=new Worker('opponent.js?v=20261221-solstice-bots',{type:'module'});arenaWorker.onmessage=({data})=>{if(data.id!==arenaToken||arenaMatch!==m)return;arenaWorker?.terminate();arenaWorker=null;if(data.error||!data.move){m.result='error';stopArena();render();return}const wait=Number(level)===9?Math.min(Math.max(0,timing.delay-(Date.now()-start)),Math.max(0,remaining*1000-(Date.now()-start)-50)):[6,7].includes(Number(level))?0:Math.min(140,Math.max(0,remaining*1000-(Date.now()-start)-50));arenaTimer=setTimeout(()=>{if(arenaMatch!==m||m.paused||m.result)return;if(tickArena())return render();try{const position=arenaPosition(),played=position.move(data.move);if(!played)throw Error();m.moves.push(played.san);if(data.autoState){m.autoStates||={};m.autoStates[side]=data.autoState;}if(m.clock)m.clock[side]+=m.increment;m.turn=position.turn();m.runningSince=Date.now();if(position.isGameOver()){m.result='finished';m.winner=position.isCheckmate()?side:null;m.reason=position.isCheckmate()?'Checkmate':position.isStalemate()?'Stalemate':position.isThreefoldRepetition()?'Threefold repetition':position.isInsufficientMaterial()?'Insufficient material':'Draw';learnArenaGame(m);stopArena()}render();if(!m.result)requestArenaMove()}catch{m.result='error';stopArena();render()}},wait)};arenaWorker.onerror=()=>{if(id!==arenaToken)return;arenaWorker?.terminate();arenaWorker=null;m.result='error';stopArena();render()};arenaWorker.postMessage({id,fen:c.fen(),level,autoState:m.autoStates?.[side],budget,thinkMs:budget,history:m.moves,arena:true,variety:true,seed:m.seed,learning:[12,13,14].includes(Number(level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null})}
+function requestArenaMove(){const m=arenaMatch;if(!m||m.paused||m.result||arenaWorker)return;const c=arenaPosition(),side=c.turn(),level=side==='w'?m.whiteLevel:m.blackLevel,remaining=m.clock?m.clock[side]:Infinity,config=LEVELS[level],timing=botTiming(Number(level),m.clock?{b:remaining}:null,m.increment,m.moves.length),budget=timing.budget,id=++arenaToken,start=Date.now();arenaWorker=new Worker('opponent.js?v=20261224-noel',{type:'module'});arenaWorker.onmessage=({data})=>{if(data.id!==arenaToken||arenaMatch!==m)return;arenaWorker?.terminate();arenaWorker=null;if(data.error||!data.move){m.result='error';stopArena();render();return}const wait=Number(level)===9?Math.min(Math.max(0,timing.delay-(Date.now()-start)),Math.max(0,remaining*1000-(Date.now()-start)-50)):[6,7].includes(Number(level))?0:Math.min(140,Math.max(0,remaining*1000-(Date.now()-start)-50));arenaTimer=setTimeout(()=>{if(arenaMatch!==m||m.paused||m.result)return;if(tickArena())return render();try{const position=arenaPosition(),played=position.move(data.move);if(!played)throw Error();m.moves.push(played.san);if(data.autoState){m.autoStates||={};m.autoStates[side]=data.autoState;}if(m.clock)m.clock[side]+=m.increment;m.turn=position.turn();m.runningSince=Date.now();if(position.isGameOver()){m.result='finished';m.winner=position.isCheckmate()?side:null;m.reason=position.isCheckmate()?'Checkmate':position.isStalemate()?'Stalemate':position.isThreefoldRepetition()?'Threefold repetition':position.isInsufficientMaterial()?'Insufficient material':'Draw';learnArenaGame(m);stopArena()}render();if(!m.result)requestArenaMove()}catch{m.result='error';stopArena();render()}},wait)};arenaWorker.onerror=()=>{if(id!==arenaToken)return;arenaWorker?.terminate();arenaWorker=null;m.result='error';stopArena();render()};arenaWorker.postMessage({id,fen:c.fen(),level,autoState:m.autoStates?.[side],budget,thinkMs:budget,history:m.moves,arena:true,variety:true,seed:m.seed,learning:[12,13,14].includes(Number(level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null})}
 function arrangeGameSetup() {
   const panel = $('.quick-game-panel');
   if (!panel) return;
@@ -2842,7 +2848,7 @@ function startMatch(exercise = null, openingMove = null) {
   }
   beginMatch(game);
 }
-function requestReply(){const m=state.match;if(thinking||!m||m.paused||m.result||m.error)return;const c=match();if(c.turn()!=='b'||c.isGameOver())return;thinking=true;const id=++job,start=Date.now(),timing=botTiming(m.level,m.clock,m.increment,!m.fen||m.fen===DEFAULT_POSITION?m.moves.length:undefined);engine=new Worker('opponent.js?v=20261221-solstice-bots',{type:'module'});engine.onmessage=({data})=>{if(data.id!==job||state.match!==m)return;engine?.terminate();engine=null;if(data.error||!data.move){thinking=false;m.error=true;save();if(view==='game')render();return}const remaining=m.clock?Math.max(0,m.clock.b*1000-(Date.now()-m.runningSince)-150):Infinity;const wait=Math.min(Math.max(0,timing.delay-(Date.now()-start)),remaining);const applyReply=()=>{if(id!==job||state.match!==m||m.paused)return;thinking=false;if(settleMatch())return render();try{commitMove(m,data.move);if(data.autoState)m.autoState=data.autoState;if(m.premove&&!premovesEnabled)clearPremoves(m);if(m.premove&&!m.result){const queued=m.premove;if(executePremove(m)){followPlayedPremove(queued,m.moves.at(-1))}}if(m.result)recordGame();save()}catch{m.error=true;save()}if(view==='game'){if(dragGesture?.board?.isConnected&&!m.result&&!m.error)renderGameDuringDrag();else{if(dragGesture)clearDrag();render()}}};replyTimer=setTimeout(applyReply,wait)};engine.onerror=(e)=>{thinking=false;m.error=true;toast(e.message||'Computer could not load. Please retry.');engine?.terminate();engine=null;save();if(view==='game')render()};engine.postMessage({id,fen:c.fen(),level:m.level,santaDifficulty:m.santaDifficulty,autoState:m.autoState,initialFen:m.fen,history:c.history({verbose:true}).map(x=>x.san),learning:[12,13,14].includes(Number(m.level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null,variety:m.kind==='game',seed:m.seed,thinkMs:timing.budget,budget:timing.budget})}
+function requestReply(){const m=state.match;if(thinking||!m||m.paused||m.result||m.error)return;const c=match();if(c.turn()!=='b'||c.isGameOver())return;thinking=true;const id=++job,start=Date.now(),timing=botTiming(m.level,m.clock,m.increment,!m.fen||m.fen===DEFAULT_POSITION?m.moves.length:undefined);engine=new Worker('opponent.js?v=20261224-noel',{type:'module'});engine.onmessage=({data})=>{if(data.id!==job||state.match!==m)return;engine?.terminate();engine=null;if(data.error||!data.move){thinking=false;m.error=true;save();if(view==='game')render();return}const remaining=m.clock?Math.max(0,m.clock.b*1000-(Date.now()-m.runningSince)-150):Infinity;const wait=Math.min(Math.max(0,timing.delay-(Date.now()-start)),remaining);const applyReply=()=>{if(id!==job||state.match!==m||m.paused)return;thinking=false;if(settleMatch())return render();try{commitMove(m,data.move);if(data.autoState)m.autoState=data.autoState;if(m.premove&&!premovesEnabled)clearPremoves(m);if(m.premove&&!m.result){const queued=m.premove;if(executePremove(m)){followPlayedPremove(queued,m.moves.at(-1))}}if(m.result)recordGame();save()}catch{m.error=true;save()}if(view==='game'){if(dragGesture?.board?.isConnected&&!m.result&&!m.error)renderGameDuringDrag();else{if(dragGesture)clearDrag();render()}}};replyTimer=setTimeout(applyReply,wait)};engine.onerror=(e)=>{thinking=false;m.error=true;toast(e.message||'Computer could not load. Please retry.');engine?.terminate();engine=null;save();if(view==='game')render()};engine.postMessage({id,fen:c.fen(),level:m.level,santaDifficulty:m.santaDifficulty,autoState:m.autoState,initialFen:m.fen,history:c.history({verbose:true}).map(x=>x.san),learning:[12,13,14].includes(Number(m.level))?state.megalodonLearning?.positions?.[learningPositionKey(c.fen())]||null:null,variety:m.kind==='game',seed:m.seed,thinkMs:timing.budget,budget:timing.budget})}
 function toggleGamePause(){
   if(!state.match||settleMatch()||state.match.result)return render();
   const game=state.match;
@@ -2936,7 +2942,7 @@ async function offerBotDraw() {
   render();
   try {
     const score = await new Promise((resolve, reject) => {
-      worker = new Worker('opponent.js?v=20261221-solstice-bots', {type:'module'});
+      worker = new Worker('opponent.js?v=20261224-noel', {type:'module'});
       timer = setTimeout(reject, 6000);
       worker.onerror = reject;
       worker.onmessage = ({data}) => {
@@ -3056,7 +3062,7 @@ function commitSkillCompletion(d, id) {
   save();
 }
 function lessonFinish(c){const d=lessonState;if(!c.isGameOver())return false;d.waiting=false;if(c.isCheckmate()&&c.turn()==='b'){d.phase='complete';d.message='Checkmate! You solved it your own way.';commitSkillCompletion(d,lessonCurrent().lesson.id)}else d.message=c.isStalemate()?'Stalemate: the king has no legal move but is not in check. Watch again or restart to try a different finish.':'This attempt ended in a draw. Restart and try a different approach.';return true}
-function lessonRequestReply(c,d){d.waiting=true;d.message=d.premove?'Computer is thinking. Your premove is queued.':'The computer is defending…';render();const worker=new Worker('opponent.js?v=20261221-solstice-bots',{type:'module'});lessonWorker=worker;const fail=()=>{worker.terminate();if(lessonWorker===worker)lessonWorker=null;if(view!=='learn'||lessonState!==d)return;d.attempt.pop();d.premove=null;d.waiting=false;d.message='The computer could not respond. Please try your move again.';render()};worker.onerror=fail;worker.onmessage=({data})=>{if(view!=='learn'||lessonState!==d){worker.terminate();return}if(data.error||!data.move)return fail();try{const reply=c.move(data.move);d.attempt.push(reply.from+reply.to+(reply.promotion||''))}catch{return fail()}worker.terminate();if(lessonWorker===worker)lessonWorker=null;if(lessonFinish(c)){d.premove=null;render();return}const queued=d.premove;d.premove=null;if(queued){let played;try{played=c.move(queued)}catch{}if(!played){d.waiting=false;d.message='Your premove was no longer legal after that reply. Make your move now.';selectedSquare=null;render();return}d.attempt.push(played.from+played.to+(played.promotion||''));if(lessonFinish(c)){render();return}lessonRequestReply(c,d);return}d.waiting=false;d.message='Your turn. Find your own way to mate.';render()};worker.postMessage({id:1,fen:c.fen(),initialFen:lessonCurrent().exercise.fen,history:c.history(),level:5,budget:250})}
+function lessonRequestReply(c,d){d.waiting=true;d.message=d.premove?'Computer is thinking. Your premove is queued.':'The computer is defending…';render();const worker=new Worker('opponent.js?v=20261224-noel',{type:'module'});lessonWorker=worker;const fail=()=>{worker.terminate();if(lessonWorker===worker)lessonWorker=null;if(view!=='learn'||lessonState!==d)return;d.attempt.pop();d.premove=null;d.waiting=false;d.message='The computer could not respond. Please try your move again.';render()};worker.onerror=fail;worker.onmessage=({data})=>{if(view!=='learn'||lessonState!==d){worker.terminate();return}if(data.error||!data.move)return fail();try{const reply=c.move(data.move);d.attempt.push(reply.from+reply.to+(reply.promotion||''))}catch{return fail()}worker.terminate();if(lessonWorker===worker)lessonWorker=null;if(lessonFinish(c)){d.premove=null;render();return}const queued=d.premove;d.premove=null;if(queued){let played;try{played=c.move(queued)}catch{}if(!played){d.waiting=false;d.message='Your premove was no longer legal after that reply. Make your move now.';selectedSquare=null;render();return}d.attempt.push(played.from+played.to+(played.promotion||''));if(lessonFinish(c)){render();return}lessonRequestReply(c,d);return}d.waiting=false;d.message='Your turn. Find your own way to mate.';render()};worker.postMessage({id:1,fen:c.fen(),initialFen:lessonCurrent().exercise.fen,history:c.history(),level:5,budget:250})}
 function lessonTryMove(c,move,d){const {lesson,moves}=lessonCurrent();if(lesson.moves){const expected=moves[d.attempt.length],code=move.from+move.to+(move.promotion&&c.get(move.from)?.type==='p'&&['1','8'].includes(move.to[1])?move.promotion:'');if(code!==expected){d.message='Try another move. '+lesson.tip;render();return}const played=c.move(move);d.attempt.push(expected);if(d.attempt.length<moves.length){const reply=moves[d.attempt.length];c.move(uci(reply));d.attempt.push(reply)}if(d.attempt.length>=moves.length){d.phase='complete';d.message='You found the whole idea!';commitSkillCompletion(d,lesson.id)}else d.message='Correct. Find the next move.';selectedSquare=null;render();return}let played;try{played=c.move(move)}catch{}if(!played){d.message='That move is not legal. Keep your king safe and choose a highlighted square.';render();return}selectedSquare=null;d.attempt.push(played.from+played.to+(played.promotion||''));if(lessonFinish(c)){render();return}lessonRequestReply(c,d)}
 function lessonSquare(sq){const d=lessonState;if(!d||d.phase!=='try')return;if(d.waiting){if(d.premove)return;const c=lessonPremovePosition(),p=c.get(sq);if(p?.color==='w'){selectedSquare=selectedSquare===sq?null:sq;d.message='Choose where the piece should go after the computer moves.';render();return}if(!selectedSquare)return;const from=selectedSquare;selectedSquare=null;try{const move=c.move({from,to:sq,promotion:'q'});d.premove={from:move.from,to:move.to,...(move.promotion?{promotion:move.promotion}:{})};d.message='Premove queued. It will play if it is still legal after the computer moves.'}catch{d.message='That premove is not legal from this position.'}render();return}const c=lessonBoard();if(c.isGameOver()||c.turn()!=='w')return;const p=c.get(sq);if(p?.color==='w'){selectedSquare=selectedSquare===sq?null:sq;d.message='';render();return}if(!selectedSquare)return;const from=selectedSquare;lessonTryMove(c,{from,to:sq,promotion:'q'},d)}
 
@@ -3164,7 +3170,7 @@ function requestEndgameMove(game,hint=false){
  if(endgameWorker)return;
  const d=endgameDemo;
  let worker;
- try{worker=new Worker('opponent.js?v=20261221-solstice-bots',{type:'module'})}catch{
+ try{worker=new Worker('opponent.js?v=20261224-noel',{type:'module'})}catch{
   d.message=hint?'Could not find a hint. Try Hint again.':'The computer could not reply. Try Retry computer.';
   render();return;
  }
@@ -3564,7 +3570,7 @@ function prepareLiveReview() {
   };
   liveReviewJob = {id, timeout: setTimeout(fail, 9000)};
   try {
-    liveReviewWorker ||= new Worker('opponent.js?v=20261221-solstice-bots', {type:'module'});
+    liveReviewWorker ||= new Worker('opponent.js?v=20261224-noel', {type:'module'});
     liveReviewWorker.onmessage = ({data}) => {
       if (liveReviewJob?.id !== id || data.id !== id || data.streaming) return;
       if (!readyReviewPosition(data)) return fail();
@@ -3624,7 +3630,7 @@ function startReviewAnalysis(gameIndex, step, mode = reviewMode(), position, var
     toast('Analysis could not finish. Change moves to try again.');
   };
   try {
-    analysisWorker ||= new Worker('opponent.js?v=20261221-solstice-bots',{type:'module'});
+    analysisWorker ||= new Worker('opponent.js?v=20261224-noel',{type:'module'});
   } catch {
     failed();
     return;
