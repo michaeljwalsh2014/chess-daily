@@ -1543,7 +1543,7 @@ function storePage() {
   const redeemFull = redeems >= STREAK_REDEEM_LIMIT;
   const date = rewardDate();
   const pro = hasPlan();
-  const tabs = Object.entries(storeTabs).filter(([key]) => key !== 'bots' || !pro || christmasActive(date));
+  const tabs = Object.entries(storeTabs).filter(([key]) => key !== 'bots' || !pro);
   const tab = tabs.some(([key]) => key === storeTab) ? storeTab : 'boards';
   const available = Object.entries(STORE_UNLOCKS)
     .filter(([id, offer]) => !offer.bot && (pro || !offer.proOnly) && !(pro && offer.entitlement) && (offer.extra || !ownsUnlock(wallet,id)));
@@ -1554,7 +1554,7 @@ function storePage() {
     pro || (!wallet.owned.includes(level) && !FREE_BOTS.includes(level)));
   const botsByTier = Object.fromEntries(storeBotTiers.map(tier => [tier.id, []]));
   for (const offer of botOffers) botsByTier[storeTierForBot(offer[0])].push(offer);
-  const holiday = christmasActive(date);
+  const holiday = !pro && christmasActive(date);
   const holidayOffers = botOffers.filter(([id])=>[52,53,54,...halfPriceBots].includes(id)).sort(([a],[b])=>Number(halfPriceBots.includes(a))-Number(halfPriceBots.includes(b)));
   const botTier = (storeBotTier==='holiday' && !holiday ? null : storeBotTier) ?? (holiday && holidayOffers.length ? 'holiday' : null) ?? storeBotTiers.find(tier => botsByTier[tier.id].length)?.id ?? 'easy';
   const mysteryBotIncluded = pro || ownsUnlock(wallet, 'mystery_elo');
@@ -1565,7 +1565,7 @@ function storePage() {
     ? recommendedStoreOffers(botOffers, playerRating)
     : [...botsByTier[botTier], mysteryOffer];
   return `<div class="simple-home"><h1>Store</h1>
-    ${holiday ? `<button type="button" class="xmas-sale" data-store-bot-tier="holiday"><strong>❄ ${pro ? "Christmas bots included with Pro" : "50% OFF select bots"} ❄</strong><span>Christmas specials · Limited time only through Dec 31 (Central)</span><b>${pro ? "Play the Christmas bots" : "See all deals &amp; 3 Christmas bots"} →</b></button>` : ''}<p>${fmt(coins)} coins available.</p>
+    ${holiday ? `<button type="button" class="xmas-sale" data-store-bot-tier="holiday"><strong>❄ 50% OFF select bots ❄</strong><span>Christmas specials · Limited time only through Dec 31 (Central)</span><b>See all deals &amp; 3 Christmas bots →</b></button>` : ''}<p>${fmt(coins)} coins available.</p>
     <div class="store-tabs" role="group" aria-label="Store sections">
       ${tabs.map(([key,label])=>
         `<button class="button secondary" data-store-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}
