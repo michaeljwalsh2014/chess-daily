@@ -3112,3 +3112,11 @@ body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="tins
 body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="sugar-lane"] .square,body .store-bot-preview[data-store-theme="sugar-lane"] .square{background-image:var(--board-finish)}
 [data-bot-board="midnight-sleigh"],[data-store-theme="midnight-sleigh"]{--bot-light:#c8defb;--bot-dark:#343465;--board-finish:radial-gradient(circle at 20% 17%,#fff8 0 1%,transparent 2%),radial-gradient(circle at 77% 81%,#fff9 0 1.5%,transparent 2.5%),linear-gradient(130deg,#a088ff33,transparent,#36d6be33)}
 body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="midnight-sleigh"] .square,body .store-bot-preview[data-store-theme="midnight-sleigh"] .square{background-image:var(--board-finish)}
+
+/* Arena squares share the palette and finish of the corresponding bot preview. */
+body[data-board-theme] .arena-room .game-board .board .square[data-store-theme] {
+  background:var(--board-finish,none) var(--bot-light);
+}
+body[data-board-theme] .arena-room .game-board .board .square.dark[data-store-theme] {background-color:var(--bot-dark)}
+.arena-room .board .square[data-store-theme].last {box-shadow:inset 0 0 0 3px #ffce53,inset 0 0 0 5px #38250066}
+.arena-room .board .square[data-store-theme] .coord {color:white;text-shadow:0 1px 2px #09111d,0 0 3px #09111d}
