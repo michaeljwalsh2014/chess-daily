@@ -34,6 +34,8 @@ export const LEVELS={8:{name:'Auto',description:'Automatically adjusts to your l
   52:{name:'Tinsel Turtle',depth:2,budget:400,delay:320,elo:500,boardTheme:'tinsel-grove',pieceTheme:'tinsel-grove',boardName:'Tinsel Grove',playStyle:'Likes a cozy castle and sometimes leaves a piece behind.'},
   53:{name:'Gingerbread Gambit',depth:5,budget:850,delay:280,elo:1050,boardTheme:'sugar-lane',pieceTheme:'sugar-lane',boardName:'Sugar Lane',playStyle:'Offers pawns for quick attacks and sets traps.'},
   54:{name:"Santa's Revenge",depth:8,budget:2200,delay:250,elo:2000,boardTheme:'midnight-sleigh',pieceTheme:'midnight-sleigh',boardName:'Midnight Sleigh',playStyle:'Hunts for forcing checks and mating attacks.'},
+  55:{name:'Peppermint Penguin',depth:3,budget:650,delay:300,elo:800,boardTheme:'mint-floe',pieceTheme:'mint-floe',boardName:'Peppermint Floe',playStyle:'Slides bishops onto long diagonals and likes an early castle.'},
+  56:{name:'Nutcracker Knight',depth:6,budget:1450,delay:260,elo:1500,boardTheme:'toy-palace',pieceTheme:'toy-palace',boardName:'Toy Palace',playStyle:'Looks for knight checks and captures.'},
   [SANTA_LEVEL]:{name:'Santa Claus',depth:2,budget:450,delay:650,elo:800,boardTheme:'christmas',pieceTheme:'christmas'},
 };
 export const CONTROLS={'30s':{name:'30 seconds · Hyperbullet',seconds:30,increment:0},'1':{name:'1 minute',seconds:60,increment:0},'0':{name:'Untimed',seconds:0,increment:0},'5':{name:'5 minutes',seconds:300,increment:0},'10':{name:'10 minutes',seconds:600,increment:0},'15+10':{name:'15 minutes + 10 seconds',seconds:900,increment:10},'30':{name:'30 minutes',seconds:1800,increment:0}};
