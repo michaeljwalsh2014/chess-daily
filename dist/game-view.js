@@ -22,7 +22,21 @@ export function syncBoard(oldBoard,newBoard){
  // keep their image nodes even when the source square is updated first.
  const images=[...oldBoard.querySelectorAll('img')],used=new Set();
  const unchanged=new Set();
- [...newBoard.children].forEach((fresh,i)=>{const old=oldBoard.children[i];if(old&&old.innerHTML===fresh.innerHTML){unchanged.add(i);const image=old.querySelector('img');if(image)used.add(image)}});
+ // The ready bit belongs to the live image; the fresh template hasn't loaded.
+ // Ignoring only this bit avoids tearing down every occupied square each move.
+ function sameContent(old,fresh){
+  if(old.innerHTML===fresh.innerHTML)return true;
+  if(old.childNodes.length!==fresh.childNodes.length)return false;
+  return [...old.childNodes].every((node,i)=>{
+   const next=fresh.childNodes[i];
+   if(node.nodeName==='IMG'&&next.nodeName==='IMG'){
+    const clone=node.cloneNode();clone.removeAttribute('data-piece-ready');
+    return clone.isEqualNode(next);
+   }
+   return node.isEqualNode(next);
+  });
+ }
+ [...newBoard.children].forEach((fresh,i)=>{const old=oldBoard.children[i];if(old&&sameContent(old,fresh)){unchanged.add(i);const image=old.querySelector('img');if(image)used.add(image)}});
  if(oldBoard.dataset.fen!==newBoard.dataset.fen)for(const image of images)for(const animation of image.getAnimations?.()||[])animation.cancel();
  for(const a of [...oldBoard.attributes])if(!newBoard.hasAttribute(a.name))oldBoard.removeAttribute(a.name);
  for(const a of newBoard.attributes)oldBoard.setAttribute(a.name,a.value);

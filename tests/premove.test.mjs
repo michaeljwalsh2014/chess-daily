@@ -1,5 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {pieceHTML,pieceImageSource} from '../dist/piece-assets.js';
 import {executePremove,commitMove,gameFrom,pendingPremoves,premoveBoard,queuePremove,clearPremoves} from '../dist/game-core.js';
 test('queued move waits for the computer reply and then executes once',()=>{const m={moves:['e4'],turn:'b',premove:{from:'g1',to:'f3'}};assert.equal(executePremove(m),false);assert.deepEqual(m.premove,{from:'g1',to:'f3'});commitMove(m,'e5');assert.ok(executePremove(m));assert.deepEqual(m.moves,['e4','e5','Nf3']);assert.equal(executePremove(m),false)});
 test('premove is cancelled when its piece was captured',()=>{const m={fen:'4k3/8/8/8/8/8/r7/N3K3 b - - 0 1',moves:[],turn:'b',premove:{from:'a1',to:'b3'}};commitMove(m,'Rxa1+');assert.equal(executePremove(m),false);assert.equal(m.premove,undefined);assert.equal(gameFrom(m).turn(),'w')});
@@ -15,7 +16,7 @@ test('the board previews queued destinations while the real position waits for t
     state:{match:m},match:()=>gameFrom(m),pendingPremoves,premoveBoard,queuePremove,
     liveHistoryStep:null,selectedSquare:null,gameSelection:null,premovesEnabled:true,
     dragDropInProgress:false,settleMatch:()=>false,save(){},render(){},renderGameBoardSelection(){},
-    esc:String,names:{n:'knight'},effectivePieceTheme:()=> 'classic',pieceURL:(_,color,type)=>color+type+'.svg',
+    pieceHTML,esc:String,names:{n:'knight'},effectivePieceTheme:()=> 'classic',pieceURL:(_,color,type)=>color+type+'.svg',
   });
   vm.runInContext(source.slice(source.indexOf('function boardHTML('),source.indexOf('function sessionHeader(')),ctx);
   vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('),source.indexOf('function bindGame(')),ctx);
@@ -133,7 +134,7 @@ test('promotion premoves preview and play the chosen piece, including underpromo
     gameSelection:null, liveHistoryStep:null, premovesEnabled:true, dragDropInProgress:false,
     renderGameBoardSelection(){}, settleMatch:() => false, save(){}, render(){},
     $: selector => selector === '#promotion' ? modal : {},
-    $$: () => [choice], names:{}, matchPieceImage:() => '',
+    $$: () => [choice], names:{}, pieceImageSource, matchPieceImage:() => '',
   });
   vm.runInContext(source.slice(source.indexOf('function gameBoardPosition('), source.indexOf('function bindGame(')), context);
   vm.runInContext("handleGameSquare('a7');handleGameSquare('a8')", context);

@@ -23,3 +23,36 @@ test('all piece asset URLs exist, including promotion pieces',async()=>{
   const url=pieceURL(theme,color,type);await access(new URL('../dist/'+url.split('?')[0],import.meta.url));
  }
 });
+
+test('bundled SVG artwork stays synchronized with every original piece file', async()=>{
+ const {execFileSync}=await import('node:child_process');
+ execFileSync(process.execPath,['scripts/inline-pieces.mjs','--check'],{cwd:new URL('..',import.meta.url)});
+});
+test('all themed queens use embedded source and a correct same-color classic fallback',async()=>{
+ const {pieceHTML,pieceImageSource,pieceFallbackSource}=await import('../dist/piece-assets.js');
+ const {LEVELS}=await import('../dist/game-core.js');
+ const {readFile}=await import('node:fs/promises');
+ for(const theme of new Set(['classic','mint-floe','toy-palace',...Object.values(LEVELS).map(level=>level.pieceTheme||level.boardTheme).filter(Boolean)])){
+  for(const color of ['w','b']) for(const type of 'pnbrqk'){
+   const url=pieceURL(theme,color,type),src=pieceImageSource(url);
+   const html=pieceHTML(url,color,type);
+   const classic=await readFile(new URL('../dist/pieces/'+color+type.toUpperCase()+'.svg',import.meta.url),'utf8');
+   assert.ok(html.includes(classic.replace('<svg ','<svg class="piece-fallback" aria-hidden="true" focusable="false" ')));
+   assert.equal(Buffer.from(pieceFallbackSource(color,type).split(',')[1],'base64').toString(),classic);
+   if(src.startsWith('data:')) {
+    const original=await readFile(new URL('../dist/'+url.split('?')[0],import.meta.url),'utf8');
+    assert.equal(Buffer.from(src.split(',')[1],'base64').toString(),original);
+   }
+  }
+ }
+ assert.match(pieceImageSource(pieceURL('mint-floe','b','q')), /^data:image\/svg\+xml;base64,/);
+});
+test('readiness never hides the fallback for incomplete or broken images',async()=>{
+ const {markPieceReady}=await import('../dist/piece-assets.js');
+ let ready;
+ const img={classList:{contains:()=>true},complete:false,naturalWidth:0,toggleAttribute:(attr,value)=>{assert.equal(attr,'data-piece-ready');ready=value}};
+ markPieceReady(img);assert.equal(ready,false);
+ img.complete=true;markPieceReady(img);assert.equal(ready,false);
+ img.naturalWidth=100;markPieceReady(img);assert.equal(ready,true);
+ img.naturalWidth=0;markPieceReady(img);assert.equal(ready,false);
+});

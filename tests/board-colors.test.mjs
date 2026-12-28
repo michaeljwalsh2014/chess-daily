@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {Chess} from '../dist/vendor/chess.js';
+import {pieceHTML,pieceImageSource} from '../dist/piece-assets.js';
 
 const source = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../dist/style.css', import.meta.url), 'utf8');
@@ -10,7 +11,7 @@ const game = new Chess(), preview = {innerHTML: ''};
 const context = vm.createContext({
   Chess, game, $: () => preview, esc: s => s, selectedSquare: null,
   names: {k: 'king', q: 'queen', p: 'pawn', n: 'knight', r: 'rook', b: 'bishop'},
-  pieceURL: () => '#', effectivePieceTheme: () => 'classic',
+  pieceHTML,pieceImageSource,pieceURL: () => '#', effectivePieceTheme: () => 'classic',
 });
 for (const name of ['boardHTML', 'updateSettingsPreview']) {
   const line = source.split('\n').find(line => line.startsWith('function ' + name + '('));

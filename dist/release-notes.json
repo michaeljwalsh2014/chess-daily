@@ -1,8 +1,7 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "revision": 1,
   "items": [
-    "Meet Peppermint Penguin (800 Elo) and Nutcracker Knight (1500 Elo), two new Christmas bots with festive boards and illustrated pieces.",
-    "The Christmas Coin Store special now includes five holiday bots, plus 50% off four select opponents through Dec 31 (Central)."
+    "Chess pieces now appear immediately when starting a game, and remain recognizable during moves, captures and Game Review, even if artwork fails to load."
   ]
 }

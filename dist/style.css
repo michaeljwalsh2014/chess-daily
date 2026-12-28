@@ -3126,3 +3126,8 @@ body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="mint
 
 [data-bot-board="toy-palace"],[data-store-theme="toy-palace"]{--bot-light:#ffe1a5;--bot-dark:#7e2346;--board-finish:linear-gradient(45deg,#ffc04d26 25%,transparent 25% 75%,#ffc04d26 75%),radial-gradient(circle at center,#ffe69040,transparent 70%)}
 body[data-board-theme] :is(.game-board,.game-setup-preview)[data-bot-board="toy-palace"] .square,body .store-bot-preview[data-store-theme="toy-palace"] .square{background-image:var(--board-finish)}
+
+/* Correct, immediately visible fallback for a slow or failed piece image. */
+.board img.piece-img:not([data-piece-ready]){opacity:0}
+.board .piece-fallback{position:absolute;inset:8%;width:84%;height:84%;z-index:1;pointer-events:none;user-select:none}
+.board img.piece-img[data-piece-ready] + .piece-fallback,.board .drag-origin .piece-fallback{visibility:hidden}

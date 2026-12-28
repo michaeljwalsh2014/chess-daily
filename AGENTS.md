@@ -8,3 +8,5 @@ For each player-facing release, update `dist/release-notes.json` in the same rel
 - Before an approved GitHub Pages release, run `node --test tests/*.test.mjs`. Verify the live note matches the release.
 
 - When featuring a new bot with a blue NEW badge, register its first public release time (UTC) in `dist/bot-newness.js`. The badge expires 48 hours later without changing access, ownership, or Store availability. Never reset that time on unrelated deployments.
+
+- After changing or adding chess piece SVG artwork, run `node scripts/inline-pieces.mjs` to regenerate the embedded piece bundle. Keep it in the same release; the board uses immediate classic silhouettes while any image decodes.
