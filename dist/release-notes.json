@@ -1,7 +1,8 @@
 {
-  "date": "2026-12-28",
+  "date": "2027-01-01",
   "revision": 1,
   "items": [
-    "Chess pieces now appear immediately when starting a game, and remain recognizable during moves, captures and Game Review, even if artwork fails to load."
+    "Meet Countdown (1000 Elo), January’s featured opponent, and Frostbite Fox (1100 Elo). Both have their own boards and pieces.",
+    "Watch Countdown’s rook launch a firework every ten moves and celebrate New Year’s Day above the board."
   ]
 }

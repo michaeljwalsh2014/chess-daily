@@ -373,7 +373,9 @@ test('the Streak page distinguishes redeemed days and keeps past rewards unmarke
     .map(match => match[1]), []);
   assert.equal((page.match(/earned 15 streak coins/g) || []).length, 0);
   assert.match(page, /↻ Redeem used/);
-  assert.match(page, /November 10, streak redeem used/);
+  const redeemed = entries.find(entry => entry.kind === 'streak-redeem-use');
+  const month = new Date(redeemed.date + 'T12:00:00').toLocaleString('en-US', {month:'long'});
+  assert.ok(page.includes(`${month} 10, streak redeem used`));
   assert.match(store, /data-buy-streak-redeem\s*>Buy for 7 coins/);
 });
 

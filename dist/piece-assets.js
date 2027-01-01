@@ -1,4 +1,4 @@
-import {embeddedPieceImages,classicPieceSVG} from './piece-inline.js?v=20261228-visible-pieces';
+import {embeddedPieceImages,classicPieceSVG} from './piece-inline.js?v=20270101';
 const sets=new Map();
 const redesignedBotThemes = new Set(['brass-gears', 'volcanic-ash', 'walnut-library', 'dune-camp', 'mystery-vault']);
 export function pieceURL(theme,color,type){return `pieces/${theme==='classic'?'':theme+'/'}${color}${type.toUpperCase()}.${theme==='castle'?'png':'svg'}?v=${theme==='snowcap-seals'?'20261221-sealpups':['mint-floe','toy-palace'].includes(theme)?'holiday-classic-3':redesignedBotThemes.has(theme)?'20261209-themed-bot-pieces':theme==='megalodon'&&type.toLowerCase()==='b'?'20261205-pearl-bishop':theme==='christmas'?'20261205-north-pole':theme==='ghost-reef'?'20261205-contrast':'20261114-25'}`}

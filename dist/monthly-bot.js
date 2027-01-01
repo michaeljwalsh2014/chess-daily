@@ -17,6 +17,7 @@ export function monthlyBot(date = rewardDate()) {
   const label = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
     month: 'long', year: 'numeric', timeZone: 'UTC',
   });
+  if (month === '2027-01') return {level:43,rating:1000,theme:'countdown-night',month,label};
   return { ...lineup[Number(month.slice(5)) - 1], month, label };
 }
 
